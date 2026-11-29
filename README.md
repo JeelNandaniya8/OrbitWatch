@@ -52,3 +52,5 @@ The Demo workspace has five manually navigable chapters, a browser fullscreen co
 ## Production checks
 
 Pass predictions run in a cancellable web worker where available; route-level code splitting reduces initial loading. Orbital feed merges preserve newer per-satellite elements. Cloudflare static assets use `public/_headers` for CSP, clickjacking protection, restricted browser permissions, and immutable hashed assets; the local preview applies the same security policy. CI audits production dependencies and exercises the built application in Chromium at desktop, tablet and phone widths. Browser tests use the bundled real orbital snapshot and a mocked AWS response to avoid paid requests; they do not verify the public deployment or physical receivers.
+
+The browser regression suite explicitly disables WebGL for its software-renderer checks and separately runs the WebGL path with Chromium SwiftShader. Test artifacts include screenshots and route heading-ready timings; these are CI measurements, not network performance or real-device benchmarks.

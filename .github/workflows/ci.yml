@@ -26,6 +26,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser smoke checks (desktop, tablet, phone)
         run: node scripts/browser-smoke.mjs
+      - name: WebGL renderer smoke (SwiftShader)
+        if: success()
+        run: node scripts/webgl-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
