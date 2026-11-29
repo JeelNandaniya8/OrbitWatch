@@ -1,0 +1,32 @@
+# OrbitWatch AWS MVP — free-plan-first
+
+No AWS resources are created by committing this code. Do not deploy on a paid account without approval. Check your AWS Free account plan, remaining credits, expiry and eligible services before proceeding. AWS Budgets alerts are not hard spending limits. Public API traffic can consume credits; CORS is not authentication. Do not enable paid-only services.
+
+## Setup
+
+Use an authorized AWS account and role/SSO. Never share or commit access keys. Install AWS CLI and SAM CLI. Choose an eligible AWS region (example: ap-south-1).
+
+From the repository root:
+```sh
+aws sts get-caller-identity
+sam validate --lint --template-file aws/template.yaml --region ap-south-1
+sam build --template-file aws/template.yaml
+sam deploy --guided --stack-name orbitwatch-aws --region ap-south-1
+```
+
+Review every resource and IAM change; keep the default frontend origin if correct. Retrieve outputs:
+```sh
+aws cloudformation describe-stacks --stack-name orbitwatch-aws --region ap-south-1 --query 'Stacks[0].Outputs'
+aws s3 cp public/data/camp-fire.json s3://YOUR_BUCKET/archive/camp-fire.json --region ap-south-1
+curl https://YOUR_API_ID.execute-api.ap-south-1.amazonaws.com/status
+```
+
+Replace placeholders using stack outputs. Expect 350 historical observations, 303 retained. Update public/aws-config.json apiUrl to the actual ApiUrl output (not a secret), commit, and redeploy Cloudflare. In Methods > AWS access, click Check AWS services. Review Lambda metrics and seven-day CloudWatch logs. The site continues working without AWS.
+
+## Cleanup
+
+Remove the API URL from the frontend config, then empty only this project bucket and delete the stack when testing ends. Verify billing and resources afterward. Do not remove shared resources.
+
+## Senior team handoff
+
+Ground Station Digital Twin, satellite onboarding, physical contacts, RF licensing, and any billable or paid-only services are explicitly excluded from this stack. Historical archive files are not live satellite downlinks. Contact AWS Ground Station support and confirm access and costs before adding those features.

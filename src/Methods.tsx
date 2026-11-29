@@ -5,6 +5,7 @@ import {
 } from './mission';
 import elements from './ephemeris.json';
 import './methods.css';
+import AwsStatus from './AwsStatus';
 
 const exampleRate = 0.10;
 
@@ -113,7 +114,7 @@ export default function Methods() {
 
           <section id="mw-aws" tabIndex={-1} aria-labelledby="mw-aws-heading">
             <h2 id="mw-aws-heading">AWS Ground Station access</h2>
-            <div className="mw-status"><strong>Local simulation only</strong><span>No AWS connection or contact record</span></div>
+            <AwsStatus />
             <p>With approved satellite onboarding, Ground Station Digital Twin can exercise scheduling, contact states and API events. It provides neither satellite payload data nor antenna telemetry. A physical downlink requires its own approval, configuration and cost agreement. The team must confirm free access before enabling either mode.</p>
             <div className="mw-links">
               <SourceLink href="https://docs.aws.amazon.com/ground-station/latest/ug/digital-twin.html">AWS Ground Station Digital Twin guide</SourceLink>

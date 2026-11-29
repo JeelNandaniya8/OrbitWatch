@@ -14,7 +14,7 @@ An interactive satellite mission studio combining calculated NOAA-20 orbital pos
 
 ## Scientific scope
 
-Orbital positions use SGP4 and a frozen orbital record. Delivery sizes, transfer rates and receiver setup are exercise assumptions. Historical observations and simulated delivery have separate dates. AWS is not connected.
+Orbital positions use SGP4 and a frozen orbital record. Delivery sizes, transfer rates and receiver setup are exercise assumptions. Historical observations and simulated delivery have separate dates. AWS Ground Station is not connected. An optional read-only S3/Lambda/API Gateway backend is provided; see [AWS setup](aws/README.md). The historical data is not a live satellite downlink.
 
 ## Credits
 
