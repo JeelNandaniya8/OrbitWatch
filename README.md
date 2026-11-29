@@ -11,6 +11,9 @@ An interactive satellite mission studio combining calculated NOAA-20 orbital pos
 - **Lab** explores receiver elevation constraints and saves or restores validated mission settings.
 - **Archive** provides inspectable thermal detections, confidence filters, imagery and source records.
 - **Methods** documents the scientific model, assumptions and evidence provenance.
+- **Tracker** compares current-time orbital predictions and hypothetical receiver contact plans.
+- **History** stores and exports saved model outcomes locally.
+- **Demo** provides a guided stage presentation.
 
 ## Scientific scope
 
@@ -35,7 +38,7 @@ Use **Check AWS services** to verify the historical cloud archive on demand. No 
 
 ## Current orbital tracking
 
-Tracker supports NOAA-20, Suomi NPP, NOAA-21 and ISS. A scheduled GitHub Actions job caches published CelesTrak GP JSON in the separate `orbital-data` branch every six hours; the browser reads only that snapshot, never polls CelesTrak directly, and locally propagates positions once per second. Upstream failures retain previous valid records; expired epochs block current tracking. Manual GP JSON import is supported. Contact windows and payload plans are simulated with a fictional Ahmedabad receiver, not actual contact reservations. The historical mission remains unchanged.
+Tracker supports NOAA-20, Suomi NPP, NOAA-21 and ISS. A scheduled GitHub Actions job caches published CelesTrak GP JSON in the separate `orbital-data` branch every six hours; the browser reads only that snapshot, never polls CelesTrak directly, and locally propagates positions once per second. Upstream failures retain previous valid records; expired epochs block current tracking. Manual GP JSON import is supported. Contact windows and payload plans use hypothetical receiver locations, not actual contact reservations. The historical mission remains unchanged.
 
 The initial verified four-satellite snapshot is bundled as an offline fallback. Its epoch remains visible and the same seven-day expiration guard applies; it is never presented as freshly downloaded data.
 
@@ -54,3 +57,8 @@ The Demo workspace has five manually navigable chapters, a browser fullscreen co
 Pass predictions run in a cancellable web worker where available; route-level code splitting reduces initial loading. Orbital feed merges preserve newer per-satellite elements. Cloudflare static assets use `public/_headers` for CSP, clickjacking protection, restricted browser permissions, and immutable hashed assets; the local preview applies the same security policy. CI audits production dependencies and exercises the built application in Chromium at desktop, tablet and phone widths. Browser tests use the bundled real orbital snapshot and a mocked AWS response to avoid paid requests; they do not verify the public deployment or physical receivers.
 
 The browser regression suite explicitly disables WebGL for its software-renderer checks and separately runs the WebGL path with Chromium SwiftShader. Test artifacts include screenshots and route heading-ready timings; these are CI measurements, not network performance or real-device benchmarks.
+
+## Event documentation
+
+- [Architecture, data flow and scientific boundaries](docs/architecture.md)
+- [Event walkthrough, preflight checklist and judges' Q&A](docs/event-demo.md)
