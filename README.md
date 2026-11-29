@@ -62,3 +62,5 @@ The browser regression suite explicitly disables WebGL for its software-renderer
 
 - [Architecture, data flow and scientific boundaries](docs/architecture.md)
 - [Event walkthrough, preflight checklist and judges' Q&A](docs/event-demo.md)
+
+- [Measured browser validation and performance record](docs/validation.md)
