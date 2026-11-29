@@ -25,6 +25,8 @@ export default function ElevationChart({ time, deadline }: { time: number; deadl
       if (element.height !== pixelHeight) element.height = pixelHeight;
       plot.width = pixelWidth;
       plot.height = pixelHeight;
+      const theme = getComputedStyle(element);
+      const color = (role: string, fallback: string) => theme.getPropertyValue('--color-' + role).trim() || fallback;
       const ctx = plot.getContext('2d');
       const visible = element.getContext('2d');
       if (!ctx || !visible) return;
@@ -36,10 +38,10 @@ export default function ElevationChart({ time, deadline }: { time: number; deadl
       ctx.fillRect(x(PASS.rise), top, x(PASS.set) - x(PASS.rise), bottom - top);
       ctx.font = '11px "IBM Plex Mono", monospace';
       for (const value of [0, 10, 20]) {
-        ctx.strokeStyle = '#30465d';
+        ctx.strokeStyle = color('line', '#304156');
         ctx.setLineDash(value === ELEVATION_MASK ? [3, 4] : []);
         ctx.beginPath(); ctx.moveTo(left, y(value)); ctx.lineTo(right, y(value)); ctx.stroke();
-        ctx.fillStyle = '#91a8c0'; ctx.fillText(value + '°', 0, y(value) + 4);
+        ctx.fillStyle = color('muted', '#b2c0cf'); ctx.fillText(value + '°', 0, y(value) + 4);
       }
       ctx.setLineDash([]);
       ctx.beginPath();
@@ -47,14 +49,14 @@ export default function ElevationChart({ time, deadline }: { time: number; deadl
         if (index === 0) ctx.moveTo(x(sample.time), y(sample.elevation));
         else ctx.lineTo(x(sample.time), y(sample.elevation));
       });
-      ctx.strokeStyle = '#91d8ec'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = color('accent', '#a1d9ea'); ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath(); ctx.setLineDash([3, 4]);
       ctx.moveTo(x(deadline), top); ctx.lineTo(x(deadline), bottom);
-      ctx.strokeStyle = '#efbc7b'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#efbc7b';
+      ctx.strokeStyle = color('amber', '#f1c58a'); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = color('amber', '#f1c58a');
       const label = 'BRIEFING ' + formatTime(deadline, false);
       ctx.fillText(label, Math.min(x(deadline) + 6, right - ctx.measureText(label).width), top + 10);
-      ctx.fillStyle = '#91a8c0'; ctx.textAlign = 'center';
+      ctx.fillStyle = color('muted', '#b2c0cf'); ctx.textAlign = 'center';
       for (const second of [REPLAY_START, REPLAY_START + 180, REPLAY_START + 360, REPLAY_START + 540]) {
         ctx.fillText(formatTime(second, false), x(second), height - 5);
       }
@@ -65,9 +67,9 @@ export default function ElevationChart({ time, deadline }: { time: number; deadl
         visible.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
         const current = currentTime.current;
         visible.beginPath(); visible.moveTo(x(current), top); visible.lineTo(x(current), bottom);
-        visible.strokeStyle = '#eef5ff'; visible.lineWidth = 1; visible.stroke();
+        visible.strokeStyle = color('text', '#edf1f5'); visible.lineWidth = 1; visible.stroke();
         visible.beginPath(); visible.arc(x(current), y(positionAt(current).elevation), 4, 0, Math.PI * 2);
-        visible.fillStyle = '#c2edfb'; visible.fill();
+        visible.fillStyle = color('accent-hover', '#c4ebf5'); visible.fill();
       };
       paintCursor.current();
     };

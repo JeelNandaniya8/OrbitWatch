@@ -1,13 +1,13 @@
-.evidence-check { display:grid; grid-template-columns: .85fr 1.15fr; gap:36px; padding:28px; margin:24px 0; border:1px solid var(--line); border-radius:14px; background:linear-gradient(120deg,#111b2b,#111b2b); }
+.evidence-check { display:grid; grid-template-columns: .85fr 1.15fr; gap:36px; padding:28px; margin:24px 0; border:1px solid var(--line); border-radius:14px; background:linear-gradient(120deg,var(--color-surface),var(--color-surface)); }
 .evidence-check-intro h2 { margin:8px 0 12px; font-size:1.5rem; }
 .evidence-check-intro>p:last-child { color:var(--muted); font-size:.875rem; }
 .evidence-check-answers { display:grid; gap:10px; align-content:start; }
-.evidence-check-answers>button { display:flex; align-items:center; gap:14px; border:1px solid #1b293c; border-radius:8px; background:#111b2b; text-align:left; padding:14px 16px; font-size:13px; line-height:1.6; }
+.evidence-check-answers>button { display:flex; align-items:center; gap:14px; border:1px solid var(--color-line); border-radius:8px; background:var(--color-surface); text-align:left; padding:14px 16px; font-size:13px; line-height:1.6; }
 .evidence-check-answers>button>span { font:12px var(--mono); color:var(--accent); }
-.evidence-check-answers>button:hover,.evidence-check-answers>button.selected { border-color:var(--accent); background:#1b293c; }
-.evidence-check-feedback { padding:16px; border-left:2px solid var(--amber); background:#111b2b; border-radius:4px; }
+.evidence-check-answers>button:hover,.evidence-check-answers>button.selected { border-color:var(--accent); background:var(--color-line); }
+.evidence-check-feedback { padding:16px; border-left:2px solid var(--amber); background:var(--color-surface); border-radius:4px; }
 .evidence-check-feedback.correct { border-color:var(--accent); }
 .evidence-check-feedback strong { font-size:13px; }
-.evidence-check-feedback p { font-size:13px; color:#8bd3e9; margin:7px 0; }
+.evidence-check-feedback p { font-size:13px; color:var(--color-text); margin:7px 0; }
 .evidence-check-feedback button { min-height:44px; background:transparent; padding:8px 0; color:var(--accent); font-size:12px; text-decoration:underline; text-underline-offset:4px; }
 @media(max-width:700px) { .evidence-check { grid-template-columns:1fr; gap:20px; padding:20px; } }

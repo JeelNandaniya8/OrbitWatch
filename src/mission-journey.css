@@ -1,9 +1,9 @@
 
 .mission-journey { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:0 0 24px; background:var(--line); }
-.mission-journey button { display:flex; align-items:center; gap:14px; text-align:left; padding:17px 20px; background:#111b2b; min-height:76px; }
-.mission-journey button:hover { background:#111b2b; }
+.mission-journey button { display:flex; align-items:center; gap:14px; text-align:left; padding:17px 20px; background:var(--color-surface); min-height:76px; }
+.mission-journey button:hover { background:var(--color-surface); }
 .mission-journey button:focus-visible { outline-offset:-4px; }
-.mission-journey button>span { color:var(--accent); font:12px var(--mono); border:1px solid #59758c; width:32px; height:32px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; }
+.mission-journey button>span { color:var(--accent); font:12px var(--mono); border:1px solid var(--color-edge); width:32px; height:32px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; }
 .mission-journey strong { font-size:13px; font-weight:500; display:block; }
 .mission-journey small { color:var(--muted); display:block; font-size:11px; line-height:1.5; margin-top:3px; }
 @media(max-width:700px) { .mission-journey { grid-template-columns:1fr; } .mission-journey button { min-height:64px; padding:12px 16px; } }

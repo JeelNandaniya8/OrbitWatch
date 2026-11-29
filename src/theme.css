@@ -1,0 +1,22 @@
+/* Shared dark palette: semantic roles, not workspace-specific colors. */
+:root {
+  --color-canvas: #0b101a;
+  --color-glow: #172538;
+  --color-surface: #121b28;
+  --color-inset: #0e1521;
+  --color-raised: #182333;
+  --color-hover: #223247;
+  --color-selected: #203b4c;
+  --color-line: #304156;
+  --color-edge: #607a94;
+  --color-text: #edf1f5;
+  --color-muted: #b2c0cf;
+  --color-faint: #91a3b8;
+  --color-accent: #a1d9ea;
+  --color-accent-hover: #c4ebf5;
+  --color-inverse: #10202b;
+  --color-amber: #f1c58a;
+  --color-amber-surface: #352b20;
+  --color-success: #a7dac5;
+  --color-success-surface: #19362d;
+}
