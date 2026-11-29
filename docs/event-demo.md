@@ -65,3 +65,7 @@ OrbitWatch helps a mission operator explore how predicted satellite visibility c
 **What is the next milestone?** Authorized Ground Station / Digital Twin integration, validated receiver and radio constraints, independent geometry verification and actual measured performance.
 
 Optional stage sound: click **Sound off** to enable quiet synthesized event cues. Test venue audio first; the demo begins muted and never depends on audio. Disable it at any time.
+
+## Latest public service check
+
+On 29 November 2026 at 13:48:18 UTC the existing read-only AWS endpoint returned schemaVersion 1, source aws-lambda, archive available, 350 observations, 303 retained, groundStation not-connected, receivedFromGroundStation false. This is a point-in-time endpoint check, not billing verification or a permanent availability guarantee. Browser regression tests separately exercise mocked success/failure and cached feed fallback.

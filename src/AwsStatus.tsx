@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import './aws-status.css';
 
 type Status = { schemaVersion: 1; source: 'aws-lambda'; checkedAt: string; groundStation: 'not-connected'; archive: { status: 'available' | 'unavailable'; retained?: number; observations?: number } };
@@ -7,11 +7,14 @@ export default function AwsStatus() {
   const [message, setMessage] = useState('Not checked in this session.');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Status | null>(null);
+  const active=useRef<AbortController|null>(null);
+  useEffect(()=>()=>{active.current?.abort();active.current=null;},[]);
   async function check() {
+    if(active.current)return;
     setLoading(true);
     setResult(null);
     setMessage('Checking AWS services…');
-    const controller = new AbortController();
+    const controller = new AbortController();active.current=controller;
     const timer = window.setTimeout(() => controller.abort(), 15000);
     try {
       const config = await fetch('./aws-config.json', { cache: 'no-store', signal: controller.signal });
@@ -25,10 +28,9 @@ export default function AwsStatus() {
       const data = await response.json() as Status;
       if (data.schemaVersion !== 1 || data.source !== 'aws-lambda' || data.groundStation !== 'not-connected' || !Number.isFinite(Date.parse(data.checkedAt)) || !['available', 'unavailable'].includes(data.archive?.status)) throw new Error('Invalid API response');
       if (data.archive.status === 'available' && (data.archive.retained !== 303 || data.archive.observations !== 350)) throw new Error('Unexpected archive');
-      setResult(data);
-      setMessage('AWS API responded.');
-    } catch { setMessage('AWS connection could not be verified. Try again.'); }
-    finally { window.clearTimeout(timer); setLoading(false); }
+      if(active.current===controller){setResult(data);setMessage('AWS API responded.');}
+    } catch { if(active.current===controller)setMessage('AWS connection could not be verified. Try again.'); }
+    finally { window.clearTimeout(timer); if(active.current===controller){active.current=null;setLoading(false);} }
   }
   return <div className="aws-status" data-check-state={loading ? 'checking' : result?.archive.status === 'available' ? 'verified' : result ? 'unavailable' : 'idle'}>
     <p className="aws-kicker">CLOUD OPERATIONS / MUMBAI</p>

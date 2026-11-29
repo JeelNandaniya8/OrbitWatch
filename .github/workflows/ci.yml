@@ -18,6 +18,17 @@ jobs:
       - run: npm test
       - run: npm run imagery:prepare -- --require-hd
       - run: npm run build
+      - name: Package offline stage preview
+        run: |
+          mkdir -p offline-demo/scripts
+          cp -R dist offline-demo/dist
+          cp scripts/preview.mjs offline-demo/scripts/preview.mjs
+          printf '%s\n' 'OrbitWatch offline demonstration' 'Requires Node.js 22+ (no npm install needed).' 'Run: node scripts/preview.mjs' 'Open http://127.0.0.1:3000' 'Historical replay and archive work locally; current elements may expire. AWS check requires internet.' > offline-demo/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbitwatch-offline-demo
+          path: offline-demo/
+          retention-days: 14
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
       - name: Install pinned browser test tooling
