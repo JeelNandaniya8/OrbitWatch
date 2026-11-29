@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import earthImageUrl from '/images/earth.jpg?url';
 import { projectEarth } from './earthView';
-import { bindEarthNavigation, clampLatitude, clampZoom, dragEarth, wrapLongitude, type EarthActions } from './earthNavigation';
+import { bindEarthNavigation, clampLatitude, clampZoom, createEarthFlight, dragEarth, wrapLongitude, type EarthActions } from './earthNavigation';
 import { drawPlaceLabels } from './earthPlaces';
+import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
 import { ELEVATION_MASK, OBSERVER, positionAt, REPLAY_START } from './mission';
 
@@ -163,10 +164,10 @@ export default function CanvasGlobe({ time }: { time: number }) {
     let width = 0, height = 0, radius = 0, cx = 0, cy = 0, ratio = 1;
     let frame = 0, disposed = false, dirty = true;
     let texture: ImageData | null = null;
-    let dragging=false, showLabels=true, focusedPlace='';
+    let dragging=false, flying=false, following=false, showBorders=true, showLabels=true, focusedPlace='';
 
     const drawSurface = () => {
-      const size = Math.min(dragging ? 336 : 1200, Math.max(100, Math.ceil(2 * radius * ratio)));
+      const size = Math.min(dragging || flying || following ? 400 : 1200, Math.max(100, Math.ceil(2 * radius * ratio)));
       if (planet.width !== size || planet.height !== size) {
         planet.width = size;
         planet.height = size;
@@ -251,6 +252,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
       drawSurface();
       background.drawImage(planet, cx - radius, cy - radius, radius * 2, radius * 2);
       graticule.forEach((line) => path(line, 'rgba(174,219,239,0.025)', 0.7));
+      if(showBorders) borders.forEach(line=>path(line,'rgba(212,223,242,.42)',.7));
       path(coverageRim, 'rgba(135,235,229,0.66)', 0.95, [2, 4]);
       path(orbitTrack, 'rgba(12,57,89,0.64)', 2.4);
       path(orbitTrack, 'rgba(169,225,253,0.95)', 1.05);
@@ -258,10 +260,11 @@ export default function CanvasGlobe({ time }: { time: number }) {
     const draw = () => {
       frame = 0;
       if (disposed || !width || !height) return;
+      const sat = positionAt(clock.current);
+      if(following){const lat=clampLatitude(sat.latitude),lon=wrapLongitude(sat.longitude);if(Math.abs(lat-latitude)+Math.abs(wrapLongitude(lon-longitude))>.12){latitude=lat;longitude=lon;dirty=true;}}
       if (dirty) { drawScenery(); dirty = false; }
       context.clearRect(0, 0, width, height);
       context.drawImage(scenery, 0, 0, width, height);
-      const sat = positionAt(clock.current);
       const spacecraft = project(sat.latitude, sat.longitude, sat.altitude);
       const station = project(OBSERVER.latitude, OBSERVER.longitude);
       if (station.visible && spacecraft.visible && sat.elevation >= ELEVATION_MASK) {
@@ -297,11 +300,15 @@ export default function CanvasGlobe({ time }: { time: number }) {
       background.setTransform(ratio, 0, 0, ratio, 0, 0);
       invalidate();
     };
-    const zoomBy=(factor:number)=>{zoom=clampZoom(zoom*factor);resize();};
+    const flight=createEarthFlight((next,moving)=>{flying=moving;latitude=next.latitude;longitude=next.longitude;zoom=next.zoom;radius=Math.min(width*.436,height*.448)*zoom;invalidate();});
+    const cancelFlight=()=>{flight.cancel();flying=false;};
+    const zoomBy=(factor:number)=>{cancelFlight();zoom=clampZoom(zoom*factor);resize();};
     actions.current={
-      reset:()=>{latitude=HOME_VIEW.latitude;longitude=HOME_VIEW.longitude;zoom=1;focusedPlace='';resize();},
-      zoom:zoomBy,focus:(lat,lon,name)=>{latitude=clampLatitude(lat);longitude=wrapLongitude(lon);zoom=2.5;focusedPlace=name;resize();},
+      reset:()=>{following=false;focusedPlace='';flight.fly({latitude,longitude,zoom},{...HOME_VIEW,zoom:1});},
+      zoom:zoomBy,focus:(lat,lon,name)=>{following=false;focusedPlace=name;flight.fly({latitude,longitude,zoom},{latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5});},
       labels:visible=>{showLabels=visible;schedule();},
+      borders:visible=>{showBorders=visible;invalidate();},
+      follow:enabled=>{cancelFlight();following=enabled;focusedPlace='';invalidate();},
     };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
@@ -320,12 +327,12 @@ export default function CanvasGlobe({ time }: { time: number }) {
     };
     retryImage.current = loadTexture;
     loadTexture();
-    const unbind=bindEarthNavigation(element,{drag:(dx,dy)=>{dragging=true;const next=dragEarth({latitude,longitude,zoom},dx,dy,height);latitude=next.latitude;longitude=next.longitude;invalidate();},zoom:zoomBy,release:()=>{if(dragging){dragging=false;invalidate();}}});
+    const unbind=bindEarthNavigation(element,{drag:(dx,dy)=>{if(following)return;cancelFlight();dragging=true;const next=dragEarth({latitude,longitude,zoom},dx,dy,height);latitude=next.latitude;longitude=next.longitude;invalidate();},zoom:zoomBy,release:()=>{if(dragging){dragging=false;invalidate();}}});
     const key = (event: KeyboardEvent) => {
       const steps: Record<string, [number, number]> = { ArrowLeft: [0, 8], ArrowRight: [0, -8], ArrowUp: [8, 0], ArrowDown: [-8, 0] };
       const step = steps[event.key];
       if (!step) return;
-      event.preventDefault();
+      event.preventDefault();if(following)return;cancelFlight();
       latitude = Math.max(-85, Math.min(85, latitude + step[0]));
       longitude = ((longitude + step[1] + 540) % 360) - 180;
       invalidate();
@@ -338,6 +345,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       unbind();
+      cancelFlight();
       element.removeEventListener('keydown', key);
       redraw.current = null;
       actions.current = null;

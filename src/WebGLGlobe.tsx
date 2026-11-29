@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { bindEarthNavigation, clampLatitude, clampZoom, dragEarth, wrapLongitude, type EarthActions } from './earthNavigation';
+import { bindEarthNavigation, clampLatitude, clampZoom, createEarthFlight, dragEarth, wrapLongitude, type EarthActions } from './earthNavigation';
 import { drawPlaceLabels } from './earthPlaces';
+import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
 import CanvasGlobe, { coverageRim, drawMissionMarkers, drawStarfield, EARTH_RADIUS_KM, HOME_VIEW, loadEarthImage, orbitTrack } from './CanvasGlobe';
 import { ELEVATION_MASK, OBSERVER, positionAt } from './mission';
@@ -57,7 +58,7 @@ export default function Globe({ time }: { time: number }) {
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
     camera.position.copy(location(HOME_VIEW.latitude, HOME_VIEW.longitude, 5));
     let earthView = { ...HOME_VIEW, zoom: 1 };
-    let showLabels = true, focusedPlace = '';
+    let showLabels = true, focusedPlace = '', following = false;
     const updateCamera = () => {
       camera.position.copy(location(earthView.latitude, earthView.longitude, 5));
       camera.lookAt(0,0,0); camera.zoom=earthView.zoom;
@@ -141,6 +142,18 @@ export default function Globe({ time }: { time: number }) {
     for (let lon = -180; lon < 180; lon += 45) {
       line(Array.from({ length: 61 }, (_, i) => location(i * 3 - 90, lon, 1.001)), grid);
     }
+    const borderPositions:number[]=[];
+    for(const points of borders)for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],dl=wrapLongitude(b.longitude-a.longitude),steps=Math.max(1,Math.ceil(Math.max(Math.abs(dl),Math.abs(b.latitude-a.latitude))/1.5));
+      for(let j=0;j<steps;j++)for(const t of [j/steps,(j+1)/steps]){
+        const point=location(a.latitude+(b.latitude-a.latitude)*t,a.longitude+dl*t,1.002);
+        borderPositions.push(point.x,point.y,point.z);
+      }
+    }
+    const boundaryGeometry=new THREE.BufferGeometry();
+    boundaryGeometry.setAttribute('position',new THREE.Float32BufferAttribute(borderPositions,3));
+    const boundaryMesh=new THREE.LineSegments(boundaryGeometry,new THREE.LineBasicMaterial({color:0xd4dff2,transparent:true,opacity:.38,depthWrite:false}));
+    scene.add(boundaryMesh);
     line(orbitTrack.map(p => location(p.latitude, p.longitude, 1 + p.altitude / EARTH_RADIUS_KM)),
       new THREE.LineBasicMaterial({ color: 0xa9e1fd, transparent: true, opacity: 0.95 }));
     line(coverageRim.map(p => location(p.latitude, p.longitude, 1.002)),
@@ -163,6 +176,7 @@ export default function Globe({ time }: { time: number }) {
       frame = 0;
       if (disposed || !width || !height) return;
       const sat = positionAt(clock.current);
+      if(following){earthView.latitude=clampLatitude(sat.latitude);earthView.longitude=wrapLongitude(sat.longitude);updateCamera();}
       const spacecraft = location(sat.latitude, sat.longitude, 1 + sat.altitude / EARTH_RADIUS_KM);
       signal.visible = sat.elevation >= ELEVATION_MASK;
       if (signal.visible) {
@@ -178,13 +192,14 @@ export default function Globe({ time }: { time: number }) {
       drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height);
     }
     const apply=()=>{updateCamera();schedule();};
-    const zoom=(factor:number)=>{earthView.zoom=clampZoom(earthView.zoom*factor);apply();};
-    const reset=()=>{earthView={...HOME_VIEW,zoom:1};focusedPlace='';apply();};
-    controller.current={reset,zoom,focus:(lat,lon,name)=>{earthView={latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5};focusedPlace=name;apply();},labels:visible=>{showLabels=visible;schedule();}};
-    const unbind=bindEarthNavigation(view,{drag:(dx,dy)=>{earthView=dragEarth(earthView,dx,dy,height);apply();},zoom,release:()=>{}});
+    const flight=createEarthFlight(next=>{earthView=next;apply();});
+    const zoom=(factor:number)=>{flight.cancel();earthView.zoom=clampZoom(earthView.zoom*factor);apply();};
+    const reset=()=>{following=false;focusedPlace='';flight.fly(earthView,{...HOME_VIEW,zoom:1});};
+    controller.current={reset,zoom,focus:(lat,lon,name)=>{following=false;focusedPlace=name;flight.fly(earthView,{latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5});},labels:visible=>{showLabels=visible;schedule();},borders:visible=>{boundaryMesh.visible=visible;schedule();},follow:enabled=>{flight.cancel();following=enabled;focusedPlace='';schedule();}};
+    const unbind=bindEarthNavigation(view,{drag:(dx,dy)=>{if(following)return;flight.cancel();earthView=dragEarth(earthView,dx,dy,height);apply();},zoom,release:()=>{}});
     const key=(event:KeyboardEvent)=>{
       const offsets:Record<string,[number,number]>={ArrowLeft:[0,8],ArrowRight:[0,-8],ArrowUp:[8,0],ArrowDown:[-8,0]};
-      const delta=offsets[event.key];if(!delta)return;event.preventDefault();
+      const delta=offsets[event.key];if(!delta)return;event.preventDefault();if(following)return;flight.cancel();
       earthView.latitude=clampLatitude(earthView.latitude+delta[0]);earthView.longitude=wrapLongitude(earthView.longitude+delta[1]);apply();
     };
     const resize = () => {
@@ -223,6 +238,7 @@ export default function Globe({ time }: { time: number }) {
       view.removeEventListener('keydown', key);
       view.removeEventListener('webglcontextlost', lost);
       unbind();
+      flight.cancel();
       texture.dispose();
       const materials = new Set<THREE.Material>();
       scene.traverse((object) => {

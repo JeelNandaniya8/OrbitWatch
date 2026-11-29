@@ -6,7 +6,7 @@ export function dragEarth(v:EarthView,dx:number,dy:number,height:number):EarthVi
   const speed=140/Math.max(180,height)/v.zoom;
   return {...v,longitude:wrapLongitude(v.longitude-dx*speed),latitude:clampLatitude(v.latitude+dy*speed)};
 }
-export type EarthActions={reset:()=>void;zoom:(factor:number)=>void;focus:(lat:number,lon:number,name:string)=>void;labels:(visible:boolean)=>void};
+export type EarthActions={reset:()=>void;zoom:(factor:number)=>void;focus:(lat:number,lon:number,name:string)=>void;labels:(visible:boolean)=>void;borders:(visible:boolean)=>void;follow:(enabled:boolean)=>void};
 export function bindEarthNavigation(el:HTMLElement, cb:{drag:(dx:number,dy:number)=>void;zoom:(factor:number)=>void;release:()=>void}) {
   const pointers=new Map<number,{x:number;y:number}>(); let moved=false;
   const distance=()=>{const [a,b]=[...pointers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
@@ -18,4 +18,22 @@ export function bindEarthNavigation(el:HTMLElement, cb:{drag:(dx:number,dy:numbe
   const blur=()=>{pointers.clear();el.classList.remove('dragging');cb.release();};
   el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('dblclick',double);window.addEventListener('blur',blur);
   return ()=>{el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('wheel',wheel);el.removeEventListener('dblclick',double);window.removeEventListener('blur',blur);pointers.clear();el.classList.remove('dragging');};
+}
+
+// Interpolate along the shortest longitude arc, including across the antimeridian.
+export function interpolateEarth(from:EarthView,to:EarthView,progress:number):EarthView {
+  const p=Math.max(0,Math.min(1,progress)), t=p*p*(3-2*p);
+  return {latitude:from.latitude+(to.latitude-from.latitude)*t,longitude:wrapLongitude(from.longitude+wrapLongitude(to.longitude-from.longitude)*t),zoom:from.zoom*Math.pow(to.zoom/from.zoom,t)};
+}
+export function createEarthFlight(apply:(view:EarthView,moving:boolean)=>void){
+ let frame=0;
+ const cancel=()=>{cancelAnimationFrame(frame);frame=0;};
+ const fly=(from:EarthView,to:EarthView)=>{
+   cancel();
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){apply(to,false);return;}
+   const start=performance.now(),duration=950;
+   const tick=(now:number)=>{const p=Math.min(1,(now-start)/duration);apply(interpolateEarth(from,to,p),p<1);if(p<1)frame=requestAnimationFrame(tick);else frame=0;};
+   frame=requestAnimationFrame(tick);
+ };
+ return {fly,cancel};
 }
