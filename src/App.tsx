@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QuickNavigation from './QuickNavigation';
-import WorkspaceIcon from './WorkspaceIcon';
 import EarthFocus from './EarthFocus';
 import Welcome from './Welcome';
 import MissionShare from './MissionShare';
@@ -280,13 +279,10 @@ function App() {
           <span className="brand-mark" aria-hidden="true"><i /></span>
           <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION STUDIO</small></span>
         </a>
-        <div className="workspace-context"><span>ORBITOPS / WORKSPACE</span><strong>{viewLabels[view]}</strong></div>
         <nav className="header-nav" aria-label="Main navigation">
-          <span className="rail-heading">OPERATIONS</span>
-          {(['home','mission','tracker','history','presentation','lab','evidence','methods'] as View[]).map((item,index) => <button key={item}
+          {(Object.keys(viewLabels) as View[]).filter(item => item !== 'home').map((item) => <button key={item}
             className={view === item ? 'active' : ''} aria-current={view === item ? 'page' : undefined}
-            onClick={() => changeView(item)}><WorkspaceIcon view={item}/><span>{item==='home'?'Overview':viewLabels[item]}</span><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small></button>)}
-          <div className="rail-footer"><span>TEAM ORBITOPS</span><strong>Mission studio</strong><p>Simulation + published elements</p><p>Ground Station not connected</p></div>
+            onClick={() => changeView(item)}>{viewLabels[item]}</button>)}
         </nav>
         <div className="header-right">
           <QuickNavigation onNavigate={changeView} />
@@ -314,7 +310,6 @@ function App() {
             <button className="text-button" onClick={() => { setGuide(false); briefTrigger.current?.focus(); }}>Got it</button>
           </section>}
 
-          <div className="mission-briefing-strip" aria-label="Mission parameters"><div><span>REPLAY</span><strong>28 NOV 2026</strong></div><div><span>CONTACT WINDOW</span><strong>{formatDuration(PASS.set-PASS.rise)}</strong></div><div><span>BRIEFING DEADLINE</span><strong>{formatTime(deadline,false)} UTC</strong></div><div><span>MODEL</span><strong>SGP4 / SIMULATION</strong></div></div>
           <ol className="mission-steps" aria-label="Mission progress">
             {['Plan', 'Simulate', 'Review'].map((label, index) => {
               const stage = !started ? 0 : resultReady ? 2 : 1;
