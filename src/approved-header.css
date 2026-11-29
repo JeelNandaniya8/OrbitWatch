@@ -1,0 +1,26 @@
+/* User-approved header only. All body and workspace styles remain intact. */
+.app-header .header-nav{background:transparent;border:0;border-radius:0;padding:5px 0;gap:clamp(5px,1.2vw,18px);justify-content:flex-start;scrollbar-width:thin}
+.app-header .header-nav button{background:transparent;border:1px solid transparent;border-radius:10px;color:#edf1fb;min-height:40px;padding:9px clamp(10px,1.05vw,16px);font-size:14px;font-weight:500;white-space:nowrap;box-shadow:none}
+.app-header .header-nav button:hover{background:#14243a;border-color:#31486b;color:#fff}
+.app-header .header-nav button.active{background:linear-gradient(180deg,#1d436d,#173354);border-color:#335f98;color:#f6faff;box-shadow:inset 0 1px 0 #ffffff12,0 0 16px #3e87df35}
+.app-header .approved-header-controls{position:relative;gap:13px;flex-shrink:0}
+.header-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;min-height:44px;min-width:44px;padding:6px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e1e8f8}
+.header-icon-button:hover,.header-icon-button[aria-expanded=true]{background:#182b46;border-color:#385579}
+.header-avatar{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#293d60;color:#a9c0e3}
+.header-notification-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#f4c78b;border:1px solid #101320}
+.header-popover{position:absolute;z-index:25;right:0;top:calc(100% + 12px);width:min(280px,calc(100vw - 24px));padding:16px;background:#141b2d;border:1px solid #405779;border-radius:14px;box-shadow:0 18px 45px #0008;color:#edf1fb;text-align:left}
+.header-popover[hidden]{display:none}
+.header-popover h2{font-size:16px;font-weight:600;margin:0 0 5px}
+.header-popover-note{font-size:12px;color:#acb9cf;margin:0 0 14px}
+.header-popover-status{display:grid;gap:5px;border-top:1px solid #35435c;padding:12px 0 4px;font-size:13px}
+.header-popover-status span{color:#bac8df;font-size:12px}
+.header-menu-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:12px 8px;color:#e5ebf8;font-size:13px;min-height:44px}
+.header-menu-item:hover,.header-menu-item[aria-current=page]{background:#263a57;color:#fff}
+.approved-header-controls>.quick-nav-trigger{display:none}
+.approved-header-controls[data-workspace-open=true]>.quick-nav-trigger{position:absolute;display:flex;right:16px;top:calc(100% + 232px);width:calc(min(280px,100vw - 24px) - 32px);z-index:26;justify-content:space-between;border-radius:8px;background:#223451;color:#edf1fb}
+#orbitwatch-workspace-menu{padding-bottom:70px}
+.app-header .brand{margin-right:0}
+@media(min-width:1101px){.app-header .header-nav{margin-left:auto;margin-right:auto}.app-header .approved-header-controls{padding-left:14px;border-left:1px solid #2b3c58}}
+@media(max-width:850px){.app-header .header-nav{gap:6px;padding:10px 1px 8px;justify-content:flex-start}.app-header .header-nav button{flex:0 0 auto;min-height:44px;font-size:13px;padding:9px 13px}.app-header .approved-header-controls{margin-left:auto;gap:4px}}
+@media(max-width:400px){.app-header .header-nav button{min-width:0;padding-inline:12px}.header-icon-button{padding:4px}.header-avatar{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.app-header .header-nav button,.header-icon-button{transition:none;transform:none}}

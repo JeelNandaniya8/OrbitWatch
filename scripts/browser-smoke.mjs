@@ -23,6 +23,14 @@ try{
   await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({schemaVersion:1,source:'aws-lambda',checkedAt:fixture.attemptedAt,groundStation:'not-connected',archive:{status:'available',retained:303,observations:350}})}));
   const visit=async(hash,heading)=>{const start=performance.now();await page.goto(origin+'/#'+hash);await page.getByRole('heading',{name:heading,exact:false}).first().waitFor({timeout:30000});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=3,hash+' horizontal overflow '+overflow+'px at '+viewport.width);metrics.push({viewport:viewport.width,workspace:hash,headingReadyMs:Math.round(performance.now()-start),horizontalOverflowPx:overflow});console.log(viewport.width+'px '+hash+' ready');};
   await visit('home','Earth moves.');
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  assert.deepEqual(await nav.getByRole('button').allTextContents(),['Home','Mission','Lab','Archive','Tracker','Demo']);
+  assert.equal(await nav.getByRole('button',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
+  await page.getByRole('button',{name:'Notifications',exact:true}).click();await page.getByRole('heading',{name:'Notifications',exact:true}).waitFor();await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Workspace menu',exact:true}).click();await page.getByRole('button',{name:'History',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Open quick navigation'}).click();await page.getByRole('heading',{name:'Where next?'}).waitFor();await page.getByRole('button',{name:'Close navigation'}).click();
+  await page.getByRole('button',{name:'Workspace menu',exact:true}).click();
+  await page.screenshot({path:out+'/approved-header-'+viewport.width+'.png'});
   if(viewport.width===1440){
    await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
    await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.abort('failed'));
