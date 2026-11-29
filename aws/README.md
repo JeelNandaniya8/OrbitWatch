@@ -2,7 +2,11 @@
 
 No AWS resources are created by committing this code. Do not deploy on a paid account without approval. Check your AWS Free account plan, remaining credits, expiry and eligible services before proceeding. AWS Budgets alerts are not hard spending limits. Public API traffic can consume credits; CORS is not authentication. Do not enable paid-only services.
 
-## Setup
+## Existing Mumbai demonstration (manual console setup)
+
+The team already created a private S3 archive bucket, a Python Lambda with read-only access to the archive object, and an HTTP API with GET /status, default stage auto-deployment, origin-specific CORS and rate/burst settings of 1/2. On 29 November 2026 the operator reported successful browser verification of 350 observations and 303 retained. The deployed console Lambda is the simplified handler, not the stricter repository reference implementation. Verify CloudWatch log retention (seven days), invocations and errors in the console. Monitor free-plan credits and expiry. Do not create a duplicate SAM stack for the existing demo.
+
+## Setup for a separate, authorized environment
 
 Use an authorized AWS account and role/SSO. Never share or commit access keys. Install AWS CLI and SAM CLI. Choose an eligible AWS region (example: ap-south-1).
 

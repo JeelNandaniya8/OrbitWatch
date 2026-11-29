@@ -11,6 +11,7 @@ import { validateCaseData } from './caseData';
 import ElevationChart from './ElevationChart';
 import Evidence, { type CaseData } from './Evidence';
 import Methods from './Methods';
+import AwsStatus from './AwsStatus';
 import MissionDebrief from './MissionDebrief';
 import {
   calculateDelivery, calculateTransferProgress, downloadFile, EARLY_DEADLINE, ELEVATION_MASK, formatDuration, formatTime,
@@ -267,7 +268,7 @@ function App() {
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page">
         {view !== 'home' && <nav className="page-trail" aria-label="Breadcrumb"><button onClick={() => changeView('home')}>Overview</button><span aria-hidden="true">/</span><span aria-current="page">{viewLabels[view]}</span></nav>}
-        {view === 'home' && <Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} />}
+        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} /><section className="aws-home" aria-label="AWS cloud integration"><AwsStatus /></section></>}
         {view === 'mission' && <>
           <div className="mission-intro page-intro">
             <div>

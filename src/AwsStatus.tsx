@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './aws-status.css';
 
 type Status = { schemaVersion: 1; source: 'aws-lambda'; checkedAt: string; groundStation: 'not-connected'; archive: { status: 'available' | 'unavailable'; retained?: number; observations?: number } };
 
@@ -29,9 +30,14 @@ export default function AwsStatus() {
     } catch { setMessage('AWS connection could not be verified. Try again.'); }
     finally { window.clearTimeout(timer); setLoading(false); }
   }
-  return <div className="mw-status" style={{display:'block', marginTop:'1rem'}}>
-    <h3>AWS cloud archive</h3>
+  return <div className="aws-status">
+    <p className="aws-kicker">CLOUD OPERATIONS / MUMBAI</p>
+    <h2>AWS cloud archive</h2>
     <p>Read-only API Gateway, Lambda and S3 integration. No satellite contact is scheduled.</p>
+    <ol className="aws-chain" aria-label="Cloud architecture">
+      {['OrbitWatch', 'API Gateway', 'Lambda', 'Amazon S3'].map((service, i) => <li key={service}><strong>{service}</strong><small>{i === 0 ? 'Frontend' : !result ? 'Not checked' : i === 3 && result.archive.status !== 'available' ? 'Unavailable' : 'Responded'}</small></li>)}
+    </ol>
+    {result?.archive.status === 'available' && <dl className="aws-numbers"><div><dt>Historical observations</dt><dd>{result.archive.observations}</dd></div><div><dt>Retained observations</dt><dd>{result.archive.retained}</dd></div></dl>}
     <button className="secondary" disabled={loading} onClick={check}>{loading ? 'Checking…' : 'Check AWS services'}</button>
     <div aria-live="polite"><p>{message}</p>{result && <><p>Historical S3 archive: {result.archive.status === 'available' ? '303 of 350 observations retained' : 'unavailable'}</p><p>Checked {new Date(result.checkedAt).toLocaleString()} · Ground Station not connected.</p></>}</div>
   </div>;
