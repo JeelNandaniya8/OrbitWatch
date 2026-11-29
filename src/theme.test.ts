@@ -14,7 +14,7 @@ test('every shared CSS color token resolves', () => {
   }
 });
 test('key foreground and background pairs meet 4.5:1 contrast', () => {
-  for (const [fg,bg] of [['text','canvas'],['text','surface'],['muted','surface'],['faint','surface'],['accent','surface'],['inverse','accent'],['amber','amber-surface'],['success','success-surface'],['text','selected']]) {
+  for (const [fg,bg] of [['text','canvas'],['text','surface'],['muted','surface'],['faint','surface'],['accent','surface'],['inverse','accent'],['inverse','action'],['amber','amber-surface'],['success','success-surface'],['text','selected']]) {
     const [a,b]=[luminance(colors.get(fg)!),luminance(colors.get(bg)!)].sort((a,b)=>b-a);
     assert.ok((a+.05)/(b+.05)>=4.5, fg+' on '+bg);
   }

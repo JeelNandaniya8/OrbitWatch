@@ -1,0 +1,39 @@
+/* Clear visual hierarchy without changing scientific visualizations or controls. */
+body { background: radial-gradient(ellipse at 78% 6%, #302658 0, transparent 50rem), var(--color-canvas); }
+.app-header { background: #10111df5; border-bottom-color: var(--color-line); }
+.header-nav { background: var(--color-inset); border-color: var(--color-line); }
+.header-nav button.active { background: var(--color-selected); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-edge); }
+.header-reset, .primary, .skip-link { background: var(--color-action); color: var(--color-inverse); border-color: transparent; font-weight: 600; }
+.header-reset:hover, .primary:hover:not(:disabled) { background: var(--color-accent-hover); color: var(--color-inverse); }
+:focus-visible { outline-color: var(--color-accent); }
+.welcome-copy h1 { color: var(--color-text); }
+.welcome-copy .home-headline-accent { color: var(--color-action); }
+.home-kicker, .home-path-kicker { color: var(--color-accent); }
+.home-kicker>span { background: var(--color-action); box-shadow: 0 0 16px #8499ff80; }
+.welcome-description { color: var(--color-muted); }
+.welcome-actions .primary { box-shadow: 0 8px 30px #8499ff30; }
+.welcome-secondary { color: var(--color-text); }
+.welcome-secondary>span { color: var(--color-accent); }
+.home-mission-specs { max-width: 100%; padding: 17px 18px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; }
+.home-mission-specs dt, .home-mission-specs small { color: var(--color-muted); }
+.home-mission-specs dd { color: var(--color-text); }
+.home-mission-specs>div+div { border-color: var(--color-line); }
+.home-replay-note, .home-section-rule, .home-section-rule>span:last-child, .welcome-earth-caption { color: var(--color-faint); }
+.welcome-halo { background: radial-gradient(ellipse, #8068ed40 20%, #6550c32a 48%, transparent 74%); opacity: .85; }
+.home-stage-label, .welcome-motion-button { background: var(--color-raised); border-color: var(--color-edge); color: var(--color-text); }
+.home-stage-label>span { background: var(--color-accent); }
+.home-window-label { background: var(--color-inset); border: 1px solid var(--color-line); border-left: 3px solid var(--color-action); border-radius: 8px; }
+.home-window-label>span, .home-window-label small { color: var(--color-muted); }
+.home-window-label strong { color: var(--color-text); }
+.welcome-paths { gap: 16px; }
+.welcome-paths>button { background: linear-gradient(140deg, var(--color-raised), var(--color-surface)); border: 1px solid var(--color-line); padding-block: 24px; min-height: 140px; color: var(--color-text); }
+.welcome-paths>button:hover { background: var(--color-hover); border-color: var(--color-accent); }
+.home-path-number, .welcome-paths>button>i { color: var(--color-action); }
+.welcome-paths p:not(.home-path-kicker) { color: var(--color-muted); }
+.package-card.selected, .package-card:has(input:checked) { background: var(--color-selected); border-color: var(--color-accent); box-shadow: inset 3px 0 var(--color-action); }
+.aws-status { background: linear-gradient(135deg, var(--color-raised), var(--color-surface)); }
+.aws-status .secondary { background: var(--color-action); color: var(--color-inverse); border-color: transparent; }
+.aws-status .secondary:hover:not(:disabled) { background: var(--color-accent-hover); color: var(--color-inverse); }
+@media(max-width:760px) { .welcome-paths { gap: 10px; } .welcome-paths>button { min-height: 0; padding-block: 19px; } }
+@media(max-width:400px) { .home-mission-specs { padding: 12px 9px; } }
+@media(prefers-reduced-transparency:reduce) { .app-header { background: var(--color-canvas); } }
