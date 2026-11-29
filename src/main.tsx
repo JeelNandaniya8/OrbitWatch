@@ -12,6 +12,7 @@ import './report-history.css';
 import './presentation.css';
 import './production.css';
 import './observatory.css';
+import './appearance.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -76,7 +76,8 @@ export default function ElevationChart({ time, deadline }: { time: number; deadl
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(element);
-    return () => { observer.disconnect(); paintCursor.current = null; };
+    const themeObserver=new MutationObserver(draw);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    return () => { observer.disconnect(); themeObserver.disconnect(); paintCursor.current = null; };
   }, [deadline]);
 
   useEffect(() => { paintCursor.current?.(); }, [time]);

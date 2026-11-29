@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QuickNavigation from './QuickNavigation';
+import Appearance from './Appearance';
 import EarthFocus from './EarthFocus';
 import Welcome from './Welcome';
 import MissionShare from './MissionShare';
@@ -285,6 +286,7 @@ function App() {
             onClick={() => changeView(item)}>{viewLabels[item]}</button>)}
         </nav>
         <div className="header-right">
+          <Appearance />
           <QuickNavigation onNavigate={changeView} />
           <button className="header-reset" onClick={newMission}>{view === 'home' ? 'Start mission' : 'New mission'}<span aria-hidden="true">↗</span></button>
         </div>
