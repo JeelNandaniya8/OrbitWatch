@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { earthLocation, projectEarth } from './earthView';
 import { validateCaseData } from './caseData';
 import {
-  calculateDelivery, calculateTransferProgress, EARLY_DEADLINE, ELEVATION_MASK, findPass, formatTime,
+  calculateDelivery, calculateTransferProgress, orbitGuideAt, EARLY_DEADLINE, ELEVATION_MASK, findPass, formatTime,
   LATE_DEADLINE, PASS, positionAt, REPLAY_END, REPLAY_START,
 } from './mission';
 
@@ -142,4 +142,14 @@ test('malformed local archive shows the unavailable state instead of reaching th
   assert.throws(() => validateCaseData({ ...valid, bounds: undefined }));
   assert.throws(() => validateCaseData({ ...valid, points: [{ ...valid.points[0], latitude: null }, ...valid.points.slice(1)] }));
   assert.throws(() => validateCaseData(null));
+});
+
+
+test('instantaneous orbit guide closes and remains near NOAA-20 altitude throughout replay',()=>{
+ for(const time of [REPLAY_START,PASS.peak,REPLAY_END]){
+  const guide=orbitGuideAt(time);assert.equal(guide.length,241);assert.deepEqual(guide[0],guide[240]);
+  for(const p of guide){assert.ok(Number.isFinite(p.latitude)&&Number.isFinite(p.longitude));assert.ok(p.altitude>700&&p.altitude<950);}
+  const satellite=positionAt(time);assert.ok(Math.abs(guide[0].latitude-satellite.latitude)<.3);assert.ok(Math.abs(guide[0].altitude-satellite.altitude)<30);
+  for(let i=1;i<guide.length;i++){const a=guide[i-1],b=guide[i];const rad=Math.PI/180;const dot=Math.sin(a.latitude*rad)*Math.sin(b.latitude*rad)+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.cos((a.longitude-b.longitude)*rad);assert.ok(Math.acos(Math.max(-1,Math.min(1,dot)))/rad<2);}
+ }
 });

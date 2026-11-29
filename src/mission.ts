@@ -55,6 +55,28 @@ export function positionAt(seconds: number): Position {
   };
 }
 
+// An instantaneous two-body (osculating) guide from the SGP4 state.
+// Freeze Earth's orientation at the selected replay instant for the whole ring.
+export const VISUAL_EARTH_RADIUS_KM = 6378.137;
+export type OrbitPoint = { latitude:number; longitude:number; altitude:number };
+export function orbitGuideAt(seconds:number):OrbitPoint[] {
+  const date=new Date(seconds*1000), state=propagate(satellite,date);
+  if(!state || !state.position || !state.velocity || typeof state.position==='boolean' || typeof state.velocity==='boolean') throw new Error('Orbit guide state unavailable');
+  const angle=gstime(date), r=eciToEcf(state.position,angle), v=eciToEcf(state.velocity,angle);
+  const radius=Math.hypot(r.x,r.y,r.z), u={x:r.x/radius,y:r.y/radius,z:r.z/radius};
+  const radial=v.x*u.x+v.y*u.y+v.z*u.z;
+  const tangent={x:v.x-radial*u.x,y:v.y-radial*u.y,z:v.z-radial*u.z};
+  const speed=Math.hypot(tangent.x,tangent.y,tangent.z);
+  const q={x:tangent.x/speed,y:tangent.y/speed,z:tangent.z/speed};
+  const mu=398600.8, h=radius*speed, p=h*h/mu, ex=p/radius-1, ey=-radial*h/mu;
+  const points=Array.from({length:240},(_,i)=>{
+    const a=i*2*Math.PI/240, ca=Math.cos(a), sa=Math.sin(a), length=p/(1+ex*ca+ey*sa);
+    const x=u.x*ca+q.x*sa,y=u.y*ca+q.y*sa,z=u.z*ca+q.z*sa;
+    return {latitude:Math.atan2(z,Math.hypot(x,y))*180/Math.PI,longitude:Math.atan2(y,x)*180/Math.PI,altitude:length-VISUAL_EARTH_RADIUS_KM};
+  });
+  return [...points,points[0]];
+}
+
 function crossingBetween(left: number, right: number, mask: number): number {
   const startsAbove = positionAt(left).elevation >= mask;
   for (let step = 0; step < 20; step += 1) {

@@ -6,7 +6,7 @@ export function dragEarth(v:EarthView,dx:number,dy:number,height:number):EarthVi
   const speed=140/Math.max(180,height)/v.zoom;
   return {...v,longitude:wrapLongitude(v.longitude-dx*speed),latitude:clampLatitude(v.latitude+dy*speed)};
 }
-export type EarthActions={reset:()=>void;zoom:(factor:number)=>void;focus:(lat:number,lon:number,name:string)=>void;labels:(visible:boolean)=>void;borders:(visible:boolean)=>void;follow:(enabled:boolean)=>void};
+export type EarthActions={reset:()=>void;zoom:(factor:number)=>void;focus:(lat:number,lon:number,name:string)=>void;labels:(visible:boolean)=>void;borders:(visible:boolean)=>void;orbit:(visible:boolean)=>void;follow:(enabled:boolean)=>void};
 export function bindEarthNavigation(el:HTMLElement, cb:{drag:(dx:number,dy:number)=>void;zoom:(factor:number)=>void;release:()=>void}) {
   const pointers=new Map<number,{x:number;y:number}>(); let moved=false;
   const distance=()=>{const [a,b]=[...pointers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};

@@ -5,7 +5,7 @@ import { bindEarthNavigation, clampLatitude, clampZoom, createEarthFlight, dragE
 import { drawPlaceLabels } from './earthPlaces';
 import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
-import { ELEVATION_MASK, OBSERVER, positionAt, REPLAY_START } from './mission';
+import { ELEVATION_MASK, OBSERVER, positionAt, orbitGuideAt, VISUAL_EARTH_RADIUS_KM, type OrbitPoint } from './mission';
 
 let earthImage: Promise<HTMLImageElement> | undefined;
 
@@ -30,9 +30,7 @@ export function loadEarthImage() {
 
 const DEG = Math.PI / 180;
 export const HOME_VIEW = { latitude: 17, longitude: 65 };
-export const EARTH_RADIUS_KM = 6378.137;
-export const orbitTrack = Array.from({ length: 301 }, (_, index) =>
-  positionAt(REPLAY_START + 400 - 3000 + index * 20));
+export const EARTH_RADIUS_KM = VISUAL_EARTH_RADIUS_KM;
 
 const maskRadians = ELEVATION_MASK * DEG;
 const coverageAngle = Math.acos(Math.cos(maskRadians) / (1 + 830 / EARTH_RADIUS_KM)) - maskRadians;
@@ -69,6 +67,27 @@ export function drawStarfield(ctx: CanvasRenderingContext2D, width: number, heig
     ctx.arc(x, y, 0.35 + brightness ** 3 * 0.55, 0, Math.PI * 2);
     ctx.fill();
   }
+}
+
+// Same projected guide for WebGL and software. The far-side arc is deliberately
+// dashed and subdued, so it reads as hidden rather than an abrupt broken line.
+export function drawOrbitGuide(ctx:CanvasRenderingContext2D, points:OrbitPoint[], project:(lat:number,lon:number,alt:number)=>ScreenPoint) {
+  const projected=points.map(p=>project(p.latitude,p.longitude,p.altitude));
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  for(const hidden of [true,false]){
+    ctx.beginPath();
+    let drawing=false;
+    for(let i=1;i<projected.length;i++){
+      const a=projected[i-1],b=projected[i],aMatch=(!a.visible)===hidden,bMatch=(!b.visible)===hidden;
+      if(!aMatch&&!bMatch){drawing=false;continue;}
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      if(!drawing)ctx.moveTo(aMatch?a.x:mx,aMatch?a.y:my);
+      ctx.lineTo(bMatch?b.x:mx,bMatch?b.y:my);drawing=bMatch;
+    }
+    ctx.strokeStyle=hidden?'rgba(195,220,246,.25)':'rgba(206,231,255,.92)';
+    ctx.lineWidth=hidden?1:1.55;ctx.setLineDash(hidden?[3,5]:[]);ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: ScreenPoint, spacecraft: ScreenPoint, width: number, height: number) {
@@ -164,7 +183,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
     let width = 0, height = 0, radius = 0, cx = 0, cy = 0, ratio = 1;
     let frame = 0, disposed = false, dirty = true;
     let texture: ImageData | null = null;
-    let dragging=false, flying=false, following=false, showBorders=true, showLabels=true, focusedPlace='';
+    let dragging=false, flying=false, following=false, showOrbit=true, showBorders=true, showLabels=true, focusedPlace='';
 
     const drawSurface = () => {
       const size = Math.min(dragging || flying || following ? 400 : 1200, Math.max(100, Math.ceil(2 * radius * ratio)));
@@ -254,8 +273,6 @@ export default function CanvasGlobe({ time }: { time: number }) {
       graticule.forEach((line) => path(line, 'rgba(174,219,239,0.025)', 0.7));
       if(showBorders) borders.forEach(line=>path(line,'rgba(212,223,242,.42)',.7));
       path(coverageRim, 'rgba(135,235,229,0.66)', 0.95, [2, 4]);
-      path(orbitTrack, 'rgba(12,57,89,0.64)', 2.4);
-      path(orbitTrack, 'rgba(169,225,253,0.95)', 1.05);
     };
     const draw = () => {
       frame = 0;
@@ -265,7 +282,9 @@ export default function CanvasGlobe({ time }: { time: number }) {
       if (dirty) { drawScenery(); dirty = false; }
       context.clearRect(0, 0, width, height);
       context.drawImage(scenery, 0, 0, width, height);
-      const spacecraft = project(sat.latitude, sat.longitude, sat.altitude);
+      const guide=orbitGuideAt(clock.current), current=guide[0];
+      if(showOrbit)drawOrbitGuide(context,guide,project);
+      const spacecraft = project(current.latitude,current.longitude,current.altitude);
       const station = project(OBSERVER.latitude, OBSERVER.longitude);
       if (station.visible && spacecraft.visible && sat.elevation >= ELEVATION_MASK) {
         context.beginPath();
@@ -308,6 +327,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
       zoom:zoomBy,focus:(lat,lon,name)=>{following=false;focusedPlace=name;flight.fly({latitude,longitude,zoom},{latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5});},
       labels:visible=>{showLabels=visible;schedule();},
       borders:visible=>{showBorders=visible;invalidate();},
+      orbit:visible=>{showOrbit=visible;schedule();},
       follow:enabled=>{cancelFlight();following=enabled;focusedPlace='';invalidate();},
     };
     const observer = new ResizeObserver(resize);

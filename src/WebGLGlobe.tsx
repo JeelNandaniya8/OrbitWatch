@@ -4,8 +4,8 @@ import { bindEarthNavigation, clampLatitude, clampZoom, createEarthFlight, dragE
 import { drawPlaceLabels } from './earthPlaces';
 import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
-import CanvasGlobe, { coverageRim, drawMissionMarkers, drawStarfield, EARTH_RADIUS_KM, HOME_VIEW, loadEarthImage, orbitTrack } from './CanvasGlobe';
-import { ELEVATION_MASK, OBSERVER, positionAt } from './mission';
+import CanvasGlobe, { coverageRim, drawMissionMarkers, drawOrbitGuide, drawStarfield, EARTH_RADIUS_KM, HOME_VIEW, loadEarthImage } from './CanvasGlobe';
+import { ELEVATION_MASK, OBSERVER, positionAt, orbitGuideAt } from './mission';
 
 const DEG = Math.PI / 180;
 
@@ -58,7 +58,7 @@ export default function Globe({ time }: { time: number }) {
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
     camera.position.copy(location(HOME_VIEW.latitude, HOME_VIEW.longitude, 5));
     let earthView = { ...HOME_VIEW, zoom: 1 };
-    let showLabels = true, focusedPlace = '', following = false;
+    let showLabels = true, showOrbit = true, focusedPlace = '', following = false;
     const updateCamera = () => {
       camera.position.copy(location(earthView.latitude, earthView.longitude, 5));
       camera.lookAt(0,0,0); camera.zoom=earthView.zoom;
@@ -154,8 +154,6 @@ export default function Globe({ time }: { time: number }) {
     boundaryGeometry.setAttribute('position',new THREE.Float32BufferAttribute(borderPositions,3));
     const boundaryMesh=new THREE.LineSegments(boundaryGeometry,new THREE.LineBasicMaterial({color:0xd4dff2,transparent:true,opacity:.38,depthWrite:false}));
     scene.add(boundaryMesh);
-    line(orbitTrack.map(p => location(p.latitude, p.longitude, 1 + p.altitude / EARTH_RADIUS_KM)),
-      new THREE.LineBasicMaterial({ color: 0xa9e1fd, transparent: true, opacity: 0.95 }));
     line(coverageRim.map(p => location(p.latitude, p.longitude, 1.002)),
       new THREE.LineDashedMaterial({ color: 0x87ebe5, dashSize: 0.011, gapSize: 0.019, transparent: true, opacity: 0.66 }));
 
@@ -177,7 +175,8 @@ export default function Globe({ time }: { time: number }) {
       if (disposed || !width || !height) return;
       const sat = positionAt(clock.current);
       if(following){earthView.latitude=clampLatitude(sat.latitude);earthView.longitude=wrapLongitude(sat.longitude);updateCamera();}
-      const spacecraft = location(sat.latitude, sat.longitude, 1 + sat.altitude / EARTH_RADIUS_KM);
+      const guide=orbitGuideAt(clock.current), current=guide[0];
+      const spacecraft = location(current.latitude,current.longitude,1+current.altitude/EARTH_RADIUS_KM);
       signal.visible = sat.elevation >= ELEVATION_MASK;
       if (signal.visible) {
         const positions = signal.geometry.getAttribute('position');
@@ -188,6 +187,7 @@ export default function Globe({ time }: { time: number }) {
       renderer.render(scene, camera);
       look.copy(camera.position).normalize();
       annotation.clearRect(0, 0, width, height);
+      if(showOrbit)drawOrbitGuide(annotation,guide,(lat,lon,alt)=>screenPoint(location(lat,lon,1+alt/EARTH_RADIUS_KM)));
       if(showLabels) drawPlaceLabels(annotation,(lat,lon)=>screenPoint(location(lat,lon,1)),width,height,earthView.zoom,focusedPlace,[screenPoint(station),screenPoint(spacecraft)]);
       drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height);
     }
@@ -195,7 +195,7 @@ export default function Globe({ time }: { time: number }) {
     const flight=createEarthFlight(next=>{earthView=next;apply();});
     const zoom=(factor:number)=>{flight.cancel();earthView.zoom=clampZoom(earthView.zoom*factor);apply();};
     const reset=()=>{following=false;focusedPlace='';flight.fly(earthView,{...HOME_VIEW,zoom:1});};
-    controller.current={reset,zoom,focus:(lat,lon,name)=>{following=false;focusedPlace=name;flight.fly(earthView,{latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5});},labels:visible=>{showLabels=visible;schedule();},borders:visible=>{boundaryMesh.visible=visible;schedule();},follow:enabled=>{flight.cancel();following=enabled;focusedPlace='';schedule();}};
+    controller.current={reset,zoom,focus:(lat,lon,name)=>{following=false;focusedPlace=name;flight.fly(earthView,{latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5});},labels:visible=>{showLabels=visible;schedule();},borders:visible=>{boundaryMesh.visible=visible;schedule();},orbit:visible=>{showOrbit=visible;schedule();},follow:enabled=>{flight.cancel();following=enabled;focusedPlace='';schedule();}};
     const unbind=bindEarthNavigation(view,{drag:(dx,dy)=>{if(following)return;flight.cancel();earthView=dragEarth(earthView,dx,dy,height);apply();},zoom,release:()=>{}});
     const key=(event:KeyboardEvent)=>{
       const offsets:Record<string,[number,number]>={ArrowLeft:[0,8],ArrowRight:[0,-8],ArrowUp:[8,0],ArrowDown:[-8,0]};

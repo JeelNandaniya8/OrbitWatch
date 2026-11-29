@@ -306,7 +306,7 @@ function App() {
                 </div>
                 <div className={'visibility-tag ' + (inView ? 'in-view' : '')}><i />{time >= PASS.set ? 'Receiver window closed' : inView ? 'Within receiver window' : 'Below receiver mask'}</div>
                 <div className="receiver-label"><span className="receiver-dot" /><div><strong>Ahmedabad</strong><span>Fictional receiver · 10° elevation mask</span></div></div>
-                <div className="globe-legend"><span><i className="legend-line" />Predicted orbit</span><span><i className="legend-dashed" />Illustrative coverage</span></div>
+                <div className="globe-legend"><span><i className="legend-line" />Orbit guide</span><span><i className="legend-dashed" />Illustrative coverage</span></div>
               </div>
 
               <dl className="orbital-readouts">
