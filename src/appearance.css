@@ -62,3 +62,11 @@ body{background:var(--color-canvas);color:var(--color-text)}
 @media(max-width:370px){.app-header .brand-copy strong{font-size:16px}.appearance-control svg{display:none}.app-header .header-reset{padding-inline:7px}}
 @supports not (backdrop-filter:blur(1px)){.app-header{background:var(--glass-solid)}.globe-controls,.home-stage-label,.home-window-label,.welcome-motion-button{background:#19232f}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.app-header{background:var(--glass-solid);border-color:var(--color-edge);backdrop-filter:none;-webkit-backdrop-filter:none}.globe-controls,.home-stage-label,.home-window-label,.welcome-motion-button{background:#19232f;border-color:#9aa9b7;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* The fixed-color historical plot is intentionally a dark scientific viewing surface. */
+.evidence-workspace .ev-chart canvas{background:#101822;border-radius:8px}
+.evidence-workspace .ev-image-unavailable{color:var(--color-muted)}
+.mission-steps>li[data-complete=true]>span{color:var(--color-success);border-color:var(--color-success)}
+.header-nav button:focus-visible{outline-offset:-3px}
+.home-stage-label>span,.receiver-dot{background:#b8cce3}
+:root[data-theme=light] .welcome-planet .globe-instruction{color:var(--stage-muted)}
