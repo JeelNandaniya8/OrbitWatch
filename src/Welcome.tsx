@@ -1,18 +1,9 @@
-import { useEffect, useState, type PointerEvent } from 'react';
+import { useEffect, useState } from 'react';
 import Globe from './Globe';
 import Onboarding from './Onboarding';
 import type {AppView} from './appRoute';
 import { formatDuration, formatTime, PASS, REPLAY_START } from './mission';
 import './welcome.css';
-
-function moveSpotlight(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
-  const card = event.target.closest<HTMLButtonElement>('button');
-  if (!card || !event.currentTarget.contains(card)) return;
-  const bounds = card.getBoundingClientRect();
-  card.style.setProperty('--spot-x', (event.clientX - bounds.left) + 'px');
-  card.style.setProperty('--spot-y', (event.clientY - bounds.top) + 'px');
-}
 
 function initialMotion() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -42,31 +33,24 @@ export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
   return <section className={'welcome ' + (motion && !reducedMotion ? 'welcome-motion' : '')} aria-label="Welcome to OrbitWatch">
     <div className="welcome-hero">
       <div className="welcome-copy">
-        <p className="home-kicker"><span />MISSION 001 <i>/</i> A NEW PERSPECTIVE</p>
+        <p className="home-kicker"><span />28 November 2026 · Mission replay</p>
         <h1><span>Earth moves.</span><span className="home-headline-accent">You decide.</span></h1>
-        <p className="welcome-description">A satellite has minutes to connect. Make the call on what reaches Earth before the briefing.</p>
+        <p className="welcome-description">One satellite pass. Two possible payloads. Explore what can reach a receiver before the briefing deadline.</p>
         <div className="welcome-actions">
           <button className="primary" onClick={onMission}>Enter mission control <span aria-hidden="true">↗</span></button>
           <button className="welcome-secondary" onClick={onArchive}>Explore the evidence <span aria-hidden="true">↗</span></button>
         </div>
-        <div className="welcome-extra-actions"><button className="welcome-secondary" onClick={()=>onNavigate('presentation')}>Stage presentation ↗</button><Onboarding onNavigate={onNavigate}/></div>
+        <div className="welcome-extra-actions"><button className="welcome-secondary" onClick={()=>onNavigate('presentation')}>Watch the demo <span aria-hidden="true">↗</span></button><Onboarding onNavigate={onNavigate}/></div>
         <dl className="home-mission-specs">
           <div><dt>Spacecraft</dt><dd>NOAA-20</dd></div>
           <div><dt>Receiver</dt><dd>Ahmedabad<small>Fictional site</small></dd></div>
           <div><dt>Calculated window</dt><dd>{formatDuration(PASS.set - PASS.rise)}</dd></div>
         </dl>
-        <p className="home-replay-note">28 NOV 2026 <span>/</span> Dated orbit replay · Historical evidence</p>
+        <p className="home-replay-note">SGP4 simulation · Independent 2018 NASA archive</p>
       </div>
       <div className="welcome-stage">
         <div className="welcome-halo" aria-hidden="true" />
-        <div className="cinema-stars" aria-hidden="true">
-          {Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: ((i * 37 + 13) % 97) + '%', top: ((i * 53 + 9) % 91) + '%' }} />)}
-        </div>
-        <svg className="cinema-hud" viewBox="0 0 600 600" fill="none" aria-hidden="true">
-          <circle cx="300" cy="300" r="281" strokeDasharray="2 13" className="hud-ticks" />
-          <path d="M300 14 A286 286 0 0 1 586 300 M300 586 A286 286 0 0 1 14 300" className="hud-arcs" />
-          <path d="M300 6v21 M300 573v21 M6 300h21 M573 300h21" className="hud-cross" />
-        </svg>
+        <svg className="observatory-reticle" viewBox="0 0 600 600" fill="none" aria-hidden="true"><circle cx="300" cy="300" r="276" strokeDasharray="1 11"/><path d="M300 8v14M300 578v14M8 300h14M578 300h14"/></svg>
         <div className="welcome-planet"><Globe time={REPLAY_START} /></div>
         <div className="home-stage-label"><span />NOAA-20 <i>/</i> PAUSED REPLAY</div>
         <div className="home-window-label"><span>AHMEDABAD RECEIVER WINDOW</span><strong>{formatTime(PASS.rise)}—{formatTime(PASS.set)} <small>UTC</small></strong></div>
@@ -77,11 +61,17 @@ export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
         <span className="welcome-earth-caption">Click and drag Earth · scroll to zoom after focus</span>
       </div>
     </div>
-    <div className="home-section-rule"><span>THREE WAYS TO EXPLORE</span><i /><span>CHOOSE YOUR PERSPECTIVE</span></div>
-    <div className="welcome-paths" onPointerMove={motion && !reducedMotion ? moveSpotlight : undefined}>
-      <button onClick={onMission}><span className="home-path-number">01</span><div><p className="home-path-kicker">THE MISSION</p><h2>Make the call.</h2><p>Choose a payload. Beat the briefing.</p></div><i aria-hidden="true">↗</i></button>
-      <button onClick={onLab}><span className="home-path-number">02</span><div><p className="home-path-kicker">THE LAB</p><h2>Test the limits.</h2><p>Change one constraint. See the difference.</p></div><i aria-hidden="true">↗</i></button>
-      <button onClick={onArchive}><span className="home-path-number">03</span><div><p className="home-path-kicker">THE ARCHIVE</p><h2>Follow the evidence.</h2><p>Explore the observations behind the story.</p></div><i aria-hidden="true">↗</i></button>
-    </div>
+    <section className="observatory-directory" aria-label="Explore OrbitWatch">
+      <div className="directory-intro"><p className="eyebrow">The observatory</p><h2>From orbit<br/>to evidence.</h2><p>Follow a calculated pass, then investigate the independent observations behind the exercise.</p></div>
+      <div className="welcome-paths">
+        {([
+          ['01','Mission control','Decide which file to send before the briefing.',onMission],
+          ['02','Satellite tracker','Explore four spacecraft and predicted visibility.',()=>onNavigate('tracker')],
+          ['03','Experiment lab','Change receiver constraints and compare outcomes.',onLab],
+          ['04','Historical archive','Inspect NASA thermal detections and imagery.',onArchive],
+          ['05','Mission history','Revisit saved plans and export your results.',()=>onNavigate('history')]
+        ] as const).map(([number,title,description,action])=><button key={number} onClick={action}><span className="home-path-number">{number}</span><div><h2>{title}</h2><p>{description}</p></div><i aria-hidden="true">↗</i></button>)}
+      </div>
+    </section>
   </section>;
 }

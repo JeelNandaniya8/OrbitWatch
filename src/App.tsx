@@ -280,7 +280,7 @@ function App() {
           <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION STUDIO</small></span>
         </a>
         <nav className="header-nav" aria-label="Main navigation">
-          {(Object.keys(viewLabels) as View[]).filter(item => item !== 'home').map((item) => <button key={item}
+          {(['home','mission','tracker','lab','evidence','history','presentation','methods'] as View[]).map((item) => <button key={item}
             className={view === item ? 'active' : ''} aria-current={view === item ? 'page' : undefined}
             onClick={() => changeView(item)}>{viewLabels[item]}</button>)}
         </nav>

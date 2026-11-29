@@ -1,23 +1,24 @@
-/* Graphite and indigo: shared semantic color roles. */
+/* OrbitWatch Observatory: mineral-black, lunar white and atmospheric blue.
+ * Semantic roles keep scientific data distinct from decorative surfaces. */
 :root {
-  --color-canvas: #0c0c16;
-  --color-glow: #29234c;
-  --color-surface: #181b2c;
-  --color-inset: #111321;
-  --color-raised: #20253c;
-  --color-hover: #2b3250;
-  --color-selected: #303964;
-  --color-line: #383e59;
-  --color-edge: #7581a4;
-  --color-text: #f5f3ef;
-  --color-muted: #c0c4d5;
-  --color-faint: #a0a8c0;
-  --color-accent: #b4c0ff;
-  --color-accent-hover: #d0d7ff;
-  --color-inverse: #101327;
+  --color-canvas: #090f15;
+  --color-glow: #15313e;
+  --color-surface: #151e27;
+  --color-inset: #10171e;
+  --color-raised: #202c35;
+  --color-hover: #2b3a45;
+  --color-selected: #344b59;
+  --color-line: #36434e;
+  --color-edge: #8496a3;
+  --color-text: #f1f5f4;
+  --color-muted: #c0cbd1;
+  --color-faint: #a2b2bd;
+  --color-accent: #b9e1f0;
+  --color-accent-hover: #e1f5ff;
+  --color-inverse: #101b22;
   --color-amber: #f4c78b;
   --color-amber-surface: #392d24;
   --color-success: #a4e1c5;
   --color-success-surface: #19362d;
-  --color-action: #8499ff;
+  --color-action: #b9e1f0;
 }

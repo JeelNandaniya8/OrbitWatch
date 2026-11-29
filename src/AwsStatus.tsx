@@ -33,11 +33,11 @@ export default function AwsStatus() {
     finally { window.clearTimeout(timer); if(active.current===controller){active.current=null;setLoading(false);} }
   }
   return <div className="aws-status" data-check-state={loading ? 'checking' : result?.archive.status === 'available' ? 'verified' : result ? 'unavailable' : 'idle'}>
-    <p className="aws-kicker">CLOUD OPERATIONS / MUMBAI</p>
+    <p className="aws-kicker">Cloud archive · Mumbai</p>
     <h2>AWS cloud archive</h2>
-    <p>Read-only API Gateway, Lambda and S3 integration. No satellite contact is scheduled.</p>
+    <p>Check the independent historical archive. No satellite contact is scheduled.</p>
     <ol className="aws-chain" aria-label="Cloud architecture">
-      {['OrbitWatch', 'API Gateway', 'Lambda', 'Amazon S3'].map((service, i) => <li key={service} data-service-state={i === 0 ? 'local' : loading ? 'checking' : !result ? 'idle' : i === 3 && result.archive.status !== 'available' ? 'unavailable' : 'verified'}><strong>{service}</strong><small>{i === 0 ? 'Frontend' : !result ? 'Not checked' : i === 3 && result.archive.status !== 'available' ? 'Unavailable' : 'Responded'}</small></li>)}
+      {['OrbitWatch', 'API Gateway', 'Lambda', 'Amazon S3'].map((service, i) => <li key={service} data-service-state={i === 0 ? 'local' : loading ? 'checking' : !result ? 'idle' : i === 3 && result.archive.status !== 'available' ? 'unavailable' : 'verified'}><span className="archive-node" aria-hidden="true">0{i+1}</span><strong>{service}</strong><small>{i === 0 ? 'Frontend' : !result ? 'Not checked' : i === 3 && result.archive.status !== 'available' ? 'Unavailable' : 'Responded'}</small></li>)}
     </ol>
     {result?.archive.status === 'available' && <dl className="aws-numbers"><div><dt>Historical observations</dt><dd>{result.archive.observations}</dd></div><div><dt>Retained observations</dt><dd>{result.archive.retained}</dd></div></dl>}
     <button className="secondary" disabled={loading} onClick={check}>{loading ? 'Checking…' : 'Check AWS services'}</button>
