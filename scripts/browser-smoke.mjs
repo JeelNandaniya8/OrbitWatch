@@ -25,6 +25,7 @@ try{
   await visit('home','Earth moves.');
   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).waitFor();
   await page.getByRole('button',{name:/Track the orbit/}).waitFor();
+  if(viewport.width===1440){const rail=await page.getByRole('navigation',{name:'Main navigation'}).boundingBox();assert.ok(rail&&rail.x===0&&rail.height>600&&rail.width>=200,'desktop rail must be anchored to viewport');const content=await page.locator('main').boundingBox();assert.ok(content&&content.x>=rail.width,'workspace must not overlap rail');}
   await page.screenshot({path:out+'/home-'+viewport.width+'.png',fullPage:true});
   if(viewport.width===1440){
    await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();

@@ -7,7 +7,7 @@
 .header-nav button.active{color:#e8eaff}
 @media(min-width:1200px){
  .workspace-shell{margin-left:var(--rail-width)!important;min-width:0;width:auto}
- .app-header{height:72px;justify-content:space-between;padding:0 30px;gap:18px}
+ .app-header{height:72px;justify-content:space-between;padding:0 30px;gap:18px;backdrop-filter:none;background:#101320}
  .app-header>.brand{position:fixed;left:0;top:0;width:var(--rail-width);height:72px;padding:0 20px;gap:12px;background:#101320;border-right:1px solid var(--command-edge);border-bottom:1px solid var(--command-edge);z-index:22}
  .brand-copy strong{font-size:20px}.brand-copy small{font-size:9px}
  .workspace-context{display:grid;gap:5px}.workspace-context>span{font:9px var(--mono);letter-spacing:.1em;color:var(--color-faint)}.workspace-context strong{font-size:19px;font-weight:500}
