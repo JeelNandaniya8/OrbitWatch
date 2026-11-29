@@ -1,0 +1,61 @@
+name: Publish verified event MVP
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/event-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: orbitwatch-event-release-v0-1-0
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERIFIED_RUN: '46269798024'
+      VERIFIED_SHA: 'd054e739b9ee45d2fcccaf96e29864ad21f4e4ef'
+      RELEASE_TAG: 'v0.1.0'
+    steps:
+      - name: Confirm exact successful CI source
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$VERIFIED_RUN" > run.json
+          jq -e --arg sha "$VERIFIED_SHA" '.head_sha == $sha and .conclusion == "success" and .status == "completed"' run.json
+      - name: Publish the verified package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 0
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Existing tag without a release; refusing to overwrite."
+            exit 1
+          fi
+          mkdir offline-demo
+          gh run download "$VERIFIED_RUN" --repo "$GH_REPO" --name orbitwatch-offline-demo --dir offline-demo
+          test -f offline-demo/dist/index.html
+          test -f offline-demo/scripts/preview.mjs
+          test -f offline-demo/README.txt
+          (cd offline-demo && zip -q -r ../OrbitWatch-v0.1.0-Offline-Demo.zip .)
+          sha256sum OrbitWatch-v0.1.0-Offline-Demo.zip > SHA256SUMS.txt
+          cat > release-notes.md <<'EOF'
+          ## Event MVP — Team OrbitOps
+
+          Verified source: d054e739b9ee45d2fcccaf96e29864ad21f4e4ef
+          Successful CI: https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/46269798024
+
+          - Interactive Earth, dated replay, four-satellite orbital tracker, hypothetical contact planning, reports and guided presentation.
+          - Read-only AWS historical archive integration. No actual Ground Station, Digital Twin or physical downlink.
+          - 46 JavaScript tests passed, browser smoke tests passed, software WebGL passed, offline acceptance passed with external browser requests blocked, npm audit reported zero known vulnerabilities.
+          - Offline ZIP contains the compiled application and local server. Extract, use Node.js 22+, run `node scripts/preview.mjs`. No npm install required. Historical replay remains available offline; current orbital elements may expire.
+          - Physical-device rehearsal, AWS account credit verification and independent security review remain outside these CI claims.
+          EOF
+          gh release create "$RELEASE_TAG" OrbitWatch-v0.1.0-Offline-Demo.zip SHA256SUMS.txt --repo "$GH_REPO" --target "$VERIFIED_SHA" --title "OrbitWatch v0.1.0 — Event MVP" --notes-file release-notes.md
