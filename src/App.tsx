@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QuickNavigation from './QuickNavigation';
 import EarthFocus from './EarthFocus';
 import Welcome from './Welcome';
@@ -10,17 +10,22 @@ import EvidenceCheck from './EvidenceCheck';
 import { validateCaseData } from './caseData';
 import ElevationChart from './ElevationChart';
 import Evidence, { type CaseData } from './Evidence';
-import Methods from './Methods';
+
 import AwsStatus from './AwsStatus';
-import LiveTracker from './LiveTracker';
+
 import MissionDebrief from './MissionDebrief';
-import MissionHistory from './MissionHistory';
-import Presentation from './Presentation';
+
+
 import {downloadReportPdf,saveHistory,type Report} from './missionReports';
 import {
   calculateDelivery, calculateTransferProgress, downloadFile, EARLY_DEADLINE, ELEVATION_MASK, formatDuration, formatTime,
   LATE_DEADLINE, PACKAGE_SIZES, type PackageId, PASS, positionAt, REPLAY_END, REPLAY_START, SETUP_SECONDS,
 } from './mission';
+
+const LiveTracker=lazy(()=>import('./LiveTracker'));
+const MissionHistory=lazy(()=>import('./MissionHistory'));
+const Presentation=lazy(()=>import('./Presentation'));
+const Methods=lazy(()=>import('./Methods'));
 
 type View = AppView;
 const viewLabels: Record<View, string> = {
@@ -458,10 +463,12 @@ function App() {
 
         {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Change one thing.<br />Discover the difference.</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
         {view === 'evidence'  && <Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} />}
+        <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
         {view === 'tracker' && <LiveTracker />}
         {view === 'history' && <MissionHistory />}
         {view === 'presentation' && <Presentation onNavigate={changeView} />}
         {view === 'methods' && <Methods />}
+        </Suspense>
       </main>
       <footer className="app-footer"><span>Developed by <strong>Team OrbitOps</strong></span><span className="footer-environment"><i />Local simulation · Independent observation dates</span><button className="text-button" onClick={() => changeView('methods')}>Sources & methodology</button></footer>
     </div>

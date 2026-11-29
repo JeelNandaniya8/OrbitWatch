@@ -18,4 +18,18 @@ jobs:
       - run: npm test
       - run: npm run imagery:prepare -- --require-hd
       - run: npm run build
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Install pinned browser test tooling
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Browser smoke checks (desktop, tablet, phone)
+        run: node scripts/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore
       - run: python3 -m unittest discover -s aws/backend -p 'test_*.py'

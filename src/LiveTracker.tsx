@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import Globe from './Globe';
-import {SATELLITES,FEED_URL,parseFeed,parseRecord,makeModel,epochState,predictWindows,contactPlan,type OrbitFeed,type OrbitRecord} from './liveOrbit';
+import {SATELLITES,FEED_URL,parseFeed,parseRecord,makeModel,epochState,mergeOrbitFeeds,contactPlan,type OrbitFeed,type OrbitRecord} from './liveOrbit';
 import {formatDuration,downloadFile} from './mission';
 import {downloadReportPdf,saveHistory,type Report} from './missionReports';
 import {RECEIVERS,SCENARIOS,compareContacts,type Candidate} from './contactStrategy';
@@ -24,7 +24,7 @@ export default function LiveTracker(){
     const value=parseFeed(await response.json());
     if(!value.records.length)throw Error('Snapshot has no usable records');
     if(disposed)return;
-    setFeed(value);try{localStorage.setItem(cacheKey,JSON.stringify(value));}catch{}
+    setFeed(previous=>mergeOrbitFeeds(previous,value));
     setNotice('Shared orbital feed loaded.');
    }catch{
     if(disposed)return;
@@ -36,7 +36,7 @@ export default function LiveTracker(){
      const value=parseFeed(await response.json());
      if(!value.records.length)throw Error('Bundled snapshot has no usable records');
      if(disposed)return;
-     setFeed(previous=>previous&&Date.parse(previous.attemptedAt)>Date.parse(value.attemptedAt)?previous:value);
+     setFeed(previous=>mergeOrbitFeeds(previous,value));
      setNotice('Shared feed unavailable. Using a saved orbital snapshot; check the element epoch.');
     }catch{if(!disposed)setNotice('Feed unavailable. Previously cached or manually imported elements can still be used.');}
    }finally{clearTimeout(timer);if(fallbackTimer!==undefined)clearTimeout(fallbackTimer);if(!disposed)setLoading(false);}
@@ -44,18 +44,35 @@ export default function LiveTracker(){
   void load();
   return()=>{disposed=true;clearTimeout(timer);if(fallbackTimer!==undefined)clearTimeout(fallbackTimer);controller.abort();fallbackController?.abort();};
  },[refresh]);
+ useEffect(()=>{if(feed)try{localStorage.setItem(cacheKey,JSON.stringify(feed));}catch{}},[feed]);
  const record=imported?.id===id?imported:feed?.records.find(r=>r.id===id);
  const quality=record?epochState(record.epoch,now):'expired';
  const usable=record&&quality!=='expired'?record:null;
  const model=useMemo(()=>usable?makeModel(usable,receiver):null,[usable,receiver]);
  const position=useMemo(()=>{try{return model?.positionAt(now)||null;}catch{return null;}},[model,now]);
  const bucket=Math.floor(now/300)*300;
- const candidates=useMemo(()=>{
+ const [prediction,setPrediction]=useState<{key:string;result:Candidate[];error:boolean}>({key:'',result:[],error:false});
+ const request=useMemo(()=>{
   const records=new Map((feed?.records??[]).map(r=>[r.id,r]));if(imported)records.set(imported.id,imported);
-  const result:Candidate[]=[];
-  for(const r of records.values()){if(epochState(r.epoch,bucket)==='expired')continue;try{result.push({record:r,windows:predictWindows(makeModel(r,receiver),bucket,86400)});}catch{/* unavailable satellite excluded */}}
-  return result;
+  return {records:[...records.values()],receiver,bucket};
  },[feed,imported,receiver,bucket]);
+ const predictionKey=JSON.stringify(request);
+ const predicting=prediction.key!==predictionKey;
+ useEffect(()=>{
+  let disposed=false;
+  let worker:Worker|undefined;
+  let settled=false,timeout:number|undefined;
+  const finish=(result:Candidate[],error=false)=>{if(disposed||settled)return;settled=true;if(timeout!==undefined)window.clearTimeout(timeout);setPrediction({key:predictionKey,result,error});};
+  const fallback=()=>{import('./predictionJob').then(m=>{if(!disposed)finish(m.calculatePredictions(request));}).catch(()=>finish([],true));};
+  try{worker=new Worker(new URL('./prediction.worker.ts',import.meta.url),{type:'module'});
+   worker.onmessage=(event:MessageEvent<Candidate[]>)=>{finish(event.data);worker?.terminate();};
+   worker.onerror=()=>{worker?.terminate();fallback();};
+   worker.postMessage(request);
+  }catch{fallback();}
+  timeout=window.setTimeout(()=>{worker?.terminate();finish([],true);},20000);
+  return()=>{disposed=true;window.clearTimeout(timeout);worker?.terminate();};
+ },[request,predictionKey]);
+ const candidates=predicting?[]:prediction.result;
  const comparisons=compareContacts(candidates,size,rate,now,deadline);
  const recommended=comparisons.find(r=>r.recommendable);
  const windows=usable?candidates.find(r=>r.record.id===id)?.windows??[]:[];
@@ -95,10 +112,10 @@ export default function LiveTracker(){
  <div className="report-buttons"><button className="secondary" disabled={!plan||!position} onClick={exportPlan}>JSON</button><button className="primary" disabled={!plan||!position} onClick={()=>{const r=buildPlanReport();if(r)downloadReportPdf(r);}}>Download PDF</button><button className="secondary" disabled={!plan||!position} onClick={savePlan}>Save plan</button></div><p className="report-feedback" role="status">{historyNotice}</p><small>Assumed 60 s setup. Fictional receiver, geometry only; no RF, authorization or actual transfer.</small></aside></div>
  <section className="live-windows strategy-comparison"><p className="eyebrow">DECISION SUPPORT / EXPLAINABLE RANKING</p><h2>Satellite recommendation</h2>
  <p>Ranked for the selected receiver, payload and briefing. Requires recent elements and a complete simulated delivery by the deadline. ISS is excluded from Earth-observation recommendations; actual sensor tasking, target coverage and stored payload availability are not evaluated.</p>
- <div className="strategy-best" data-available={!!recommended}>{recommended?<><strong>{recommended.satellite.name} — earliest qualifying completion</strong><span>{utc(recommended.best!.plan.completion)} · {recommended.best!.plan.capacityMB.toFixed(2)} MB estimated capacity</span><button className="primary" onClick={()=>{setId(recommended.satellite.id);setChosenRise(recommended.best!.window.rise);}}>Use recommended contact</button></>:<><strong>No qualifying recommendation</strong><span>Try another receiver, a smaller payload, or restart the scenario budget. Stale or missing elements never qualify.</span></>}</div>
+ <div className="strategy-best" data-available={!!recommended}>{recommended?<><strong>{recommended.satellite.name} — earliest qualifying completion</strong><span>{utc(recommended.best!.plan.completion)} · {recommended.best!.plan.capacityMB.toFixed(2)} MB estimated capacity</span><button className="primary" onClick={()=>{setId(recommended.satellite.id);setChosenRise(recommended.best!.window.rise);}}>Use recommended contact</button></>:<><strong>{predicting?'Calculating predicted contacts…':prediction.error?'Prediction unavailable':'No qualifying recommendation'}</strong><span>{predicting?'Calculations run outside the interface.':prediction.error?'Change receiver or refresh to retry.':'Try another receiver, a smaller payload, or restart the scenario budget. Stale or missing elements never qualify.'}</span></>}</div>
  <div className="live-table-wrap"><table><thead><tr><th>Satellite</th><th>Element status</th><th>Predicted capacity</th><th>Completion (if fits)</th><th>Decision</th></tr></thead><tbody>{comparisons.map(r=><tr key={r.satellite.id}><td><button className="text-button" onClick={()=>{setId(r.satellite.id);setChosenRise(r.best?.window.rise??null);}}>{r.satellite.name}</button></td><td>{r.quality}</td><td>{r.best?r.best.plan.capacityMB.toFixed(2)+' MB':'—'}</td><td>{r.best?.plan.fits?utc(r.best.plan.completion):'—'}</td><td>{!r.eligible?'Tracking only':r.recommendable?'Qualifies':r.quality!=='recent'?'Recent elements required':r.meetsDeadline?'Unqualified':'No on-time delivery'}</td></tr>)}</tbody></table></div>
  </section>
- <section className="live-windows"><h2>Predicted visibility windows</h2><p>Next 24 hours, up to eight windows; 15-second samples with refined crossings. Active window start may be clipped to calculation time. All locations are hypothetical receivers, not actual ground-station inventory.</p>{windows.filter(p=>p.set>now).length?<div className="live-table-wrap"><table><thead><tr><th>Opens UTC</th><th>Closes UTC</th><th>Duration</th><th>Peak</th></tr></thead><tbody>{windows.filter(p=>p.set>now).map(p=><tr key={p.rise}><td>{utc(p.rise)}</td><td>{utc(p.set)}</td><td>{formatDuration(p.set-p.rise)}</td><td>{p.peakElevation.toFixed(1)}°</td></tr>)}</tbody></table></div>:<p>No usable prediction windows to display.</p>}</section>
+ <section className="live-windows"><h2>Predicted visibility windows</h2><p>Next 24 hours, up to eight windows; 15-second samples with refined crossings. Active window start may be clipped to calculation time. All locations are hypothetical receivers, not actual ground-station inventory.</p>{windows.filter(p=>p.set>now).length?<div className="live-table-wrap"><table><thead><tr><th>Opens UTC</th><th>Closes UTC</th><th>Duration</th><th>Peak</th></tr></thead><tbody>{windows.filter(p=>p.set>now).map(p=><tr key={p.rise}><td>{utc(p.rise)}</td><td>{utc(p.set)}</td><td>{formatDuration(p.set-p.rise)}</td><td>{p.peakElevation.toFixed(1)}°</td></tr>)}</tbody></table></div>:<p>{predicting?'Calculating visibility windows…':'No usable prediction windows to display.'}</p>}</section>
  <details className="live-import"><summary>Orbital data source & manual import</summary><p>The shared feed is refreshed by GitHub Actions every six hours, subject to CelesTrak availability. Coordinates are calculated locally every second; orbital records are not measured in real time. Records older than 48 hours are flagged, and older than seven days are blocked.</p><a href={'https://celestrak.org/NORAD/elements/gp.php?CATNR='+id+'&FORMAT=JSON'} target="_blank" rel="noreferrer">Official CelesTrak GP JSON for {selected.name}</a><label>Import downloaded JSON<input type="file" accept=".json,application/json" onChange={e=>{void importFile(e.target.files?.[0]);e.target.value='';}}/></label></details>
  </section>;
 }

@@ -48,3 +48,7 @@ Completed replay simulations and predicted contact plans can be downloaded as PD
 ## Stage presentation
 
 The Demo workspace has five manually navigable chapters, a browser fullscreen control (where supported), a controllable 40x historical replay, a model-based payload comparison, and a manually triggered AWS archive status check. The home Quick start guide introduces the mission, globe, tracker and reports. Reduced motion is respected for page entrance transitions. No new AWS service or automatic cloud checks are introduced.
+
+## Production checks
+
+Pass predictions run in a cancellable web worker where available; route-level code splitting reduces initial loading. Orbital feed merges preserve newer per-satellite elements. Cloudflare static assets use `public/_headers` for CSP, clickjacking protection, restricted browser permissions, and immutable hashed assets; the local preview applies the same security policy. CI audits production dependencies and exercises the built application in Chromium at desktop, tablet and phone widths. Browser tests use the bundled real orbital snapshot and a mocked AWS response to avoid paid requests; they do not verify the public deployment or physical receivers.

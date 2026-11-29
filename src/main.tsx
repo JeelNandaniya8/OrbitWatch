@@ -10,6 +10,7 @@ import './earth-explorer.css';
 import './live-tracker.css';
 import './report-history.css';
 import './presentation.css';
+import './production.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

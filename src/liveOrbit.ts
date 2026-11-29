@@ -50,3 +50,10 @@ export function contactPlan(pass:Pass,size:number,rate:number,now:number){
  const start=Math.max(now,pass.rise), usable={...pass,rise:Math.min(start,pass.set)};
  return calculateDelivery(size,rate,pass.set,usable);
 }
+
+// Preserve the most recent usable per-satellite elements, even if a newer feed is partial.
+export function mergeOrbitFeeds(previous:OrbitFeed|null,next:OrbitFeed):OrbitFeed{
+ const records=new Map((previous?.records??[]).map(r=>[r.id,r]));
+ for(const r of next.records){const old=records.get(r.id);if(!old||r.epoch>old.epoch||(r.epoch===old.epoch&&Date.parse(r.fetchedAt)>Date.parse(old.fetchedAt)))records.set(r.id,r);}
+ return {records:[...records.values()],attemptedAt:previous&&Date.parse(previous.attemptedAt)>Date.parse(next.attemptedAt)?previous.attemptedAt:next.attemptedAt,errors:next.errors};
+}
