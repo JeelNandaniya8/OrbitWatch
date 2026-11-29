@@ -21,7 +21,8 @@ export function loadEarthImage() {
   if (!earthImage) {
     // Normally Vite resolves the JPEG relative to its deployed bundle. Embedded previews
     // can block that request. Their fallback chunk carries the identical image bytes.
-    earthImage = decodeImage(earthImageUrl)
+    earthImage = decodeImage(new URL(import.meta.env.BASE_URL + 'images/earth-hd.jpg', document.baseURI).href)
+      .catch(() => decodeImage(earthImageUrl))
       .catch(async () => decodeImage((await import('../public/images/earth.jpg?inline')).default))
       .catch(error => { earthImage = undefined; throw error; });
   }
@@ -162,6 +163,7 @@ export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: Scree
 export default function CanvasGlobe({ time }: { time: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [textureError, setTextureError] = useState(false);
+  const [imagery, setImagery] = useState('Loading imagery…');
   const retryImage = useRef<(() => void) | null>(null);
   const clock = useRef(time);
   const redraw = useRef<(() => void) | null>(null);
@@ -334,8 +336,10 @@ export default function CanvasGlobe({ time }: { time: number }) {
     observer.observe(element);
     const loadTexture = () => {
       setTextureError(false);
+      setImagery('Loading imagery…');
       loadEarthImage().then(image => {
         if (disposed) return;
+        setImagery(image.naturalWidth + ' × ' + image.naturalHeight + ' source');
         const source = document.createElement('canvas');
         source.width = image.naturalWidth;
         source.height = image.naturalHeight;
@@ -343,7 +347,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
         sourceContext.drawImage(image, 0, 0);
         texture = sourceContext.getImageData(0, 0, source.width, source.height);
         invalidate();
-      }).catch(() => { if (!disposed) setTextureError(true); });
+      }).catch(() => { if (!disposed) { setTextureError(true); setImagery('Imagery unavailable'); } });
     };
     retryImage.current = loadTexture;
     loadTexture();
@@ -376,7 +380,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
     <canvas className="software-globe" ref={canvas} tabIndex={0} role="img"
       aria-label="Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom." />
     {textureError && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
-    <GlobeTools actions={actions} />
+    <GlobeTools actions={actions} imagery={imagery} />
     <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>
   </>;
 }

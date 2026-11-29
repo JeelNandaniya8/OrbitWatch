@@ -16,5 +16,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run imagery:prepare -- --require-hd
       - run: npm run build
       - run: python3 -m unittest discover -s aws/backend -p 'test_*.py'

@@ -21,6 +21,7 @@ export default function Globe({ time }: { time: number }) {
   const controller = useRef<EarthActions | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [textureError, setTextureError] = useState(false);
+  const [imagery, setImagery] = useState('Loading imagery…');
   const retryImage = useRef<(() => void) | null>(null);
   clock.current = time;
   useEffect(() => { redraw.current?.(); }, [time]);
@@ -97,16 +98,24 @@ export default function Globe({ time }: { time: number }) {
     const texture = new THREE.Texture();
     const loadTexture = () => {
       setTextureError(false);
+      setImagery('Loading imagery…');
       loadEarthImage().then(image => {
         if (disposed) return;
+        setImagery(image.naturalWidth + ' × ' + image.naturalHeight + ' source');
         // The display-lighting shader operates on the same raw sRGB samples as the Canvas renderer.
-        texture.image = image;
+        const max=renderer.capabilities.maxTextureSize;
+        if(image.naturalWidth>max||image.naturalHeight>max){
+          const fit=Math.min(max/image.naturalWidth,max/image.naturalHeight);
+          const scaled=document.createElement('canvas');scaled.width=Math.floor(image.naturalWidth*fit);scaled.height=Math.floor(image.naturalHeight*fit);
+          const ctx=scaled.getContext('2d');if(!ctx)throw new Error('Texture scaling unavailable');ctx.drawImage(image,0,0,scaled.width,scaled.height);
+          texture.image=scaled;setImagery(scaled.width+' × '+scaled.height+' (GPU limit)');
+        }else texture.image = image;
         texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         texture.needsUpdate = true;
         earthShader.uniforms.basemap.value = texture;
         earthShader.uniforms.hasMap.value = 1;
         schedule();
-      }).catch(() => { if (!disposed) setTextureError(true); });
+      }).catch(() => { if (!disposed) { setTextureError(true); setImagery('Imagery unavailable'); } });
     };
     retryImage.current = loadTexture;
     loadTexture();
@@ -261,7 +270,7 @@ export default function Globe({ time }: { time: number }) {
       <div className="globe-canvas" ref={container} hidden={unavailable} />
       {unavailable && <CanvasGlobe time={time} />}
       {textureError && !unavailable && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
-      {!unavailable && <GlobeTools actions={controller} />}
+      {!unavailable && <GlobeTools actions={controller} imagery={imagery} />}
       {!unavailable && <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>}
     </div>
   );

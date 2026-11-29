@@ -28,3 +28,7 @@ Workspace URLs preserve the selected payload, deadline and transfer rate. Restor
 - [AWS setup and senior handoff](aws/README.md)
 
 Use **Check AWS services** to verify the historical cloud archive on demand. No automatic polling or live satellite contact is performed.
+
+## Earth imagery
+
+`npm run build` prepares the pinned NASA Blue Marble / WebGL Earth 4K JPEG, verifies the source Git blob checksum and JPEG dimensions, and bundles it as a static local asset. If the build has no network access, the bundled 2048 × 1024 image is used instead. `npm run imagery:prepare -- --require-hd` explicitly verifies HD availability (also in CI). Places displays the actual loaded texture resolution; no third-party imagery API, AWS request or live imagery tiles are used by the browser.

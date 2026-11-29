@@ -5,3 +5,7 @@ dist/
 .env.*
 !.env.example
 .cache/
+
+# Generated from a pinned, verified imagery source during build.
+public/images/earth-hd.jpg
+public/images/earth-hd.jpg.tmp
