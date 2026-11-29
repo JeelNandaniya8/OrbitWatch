@@ -44,7 +44,7 @@ export default function EarthFocus({ time, onExpand }: { time: number; onExpand:
         <button onClick={() => dialog.current?.close()} aria-label="Close expanded Earth">Close ×</button>
       </div>
       <div ref={expanded} className="earth-focus-scene" />
-      <p className="earth-focus-note">Calculated satellite position · fictional Ahmedabad receiver · drag or use arrow keys to rotate</p>
+      <p className="earth-focus-note">Calculated satellite position · fictional Ahmedabad receiver · click and drag to rotate · focus and scroll to zoom</p>
     </dialog>
   </>;
 }

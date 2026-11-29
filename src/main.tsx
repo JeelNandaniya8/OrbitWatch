@@ -6,6 +6,7 @@ import './styles.css';
 import './studio.css';
 import './visual-refresh.css';
 import './cinematic.css';
+import './earth-explorer.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { bindEarthNavigation, clampLatitude, clampZoom, dragEarth, wrapLongitude, type EarthActions } from './earthNavigation';
+import { drawPlaceLabels } from './earthPlaces';
+import GlobeTools from './GlobeTools';
 import CanvasGlobe, { coverageRim, drawMissionMarkers, drawStarfield, EARTH_RADIUS_KM, HOME_VIEW, loadEarthImage, orbitTrack } from './CanvasGlobe';
 import { ELEVATION_MASK, OBSERVER, positionAt } from './mission';
 
@@ -15,7 +17,7 @@ export default function Globe({ time }: { time: number }) {
   const container = useRef<HTMLDivElement>(null);
   const clock = useRef(time);
   const redraw = useRef<(() => void) | null>(null);
-  const controller = useRef<{ reset: () => void; zoom: (factor: number) => void } | null>(null);
+  const controller = useRef<EarthActions | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [textureError, setTextureError] = useState(false);
   const retryImage = useRef<(() => void) | null>(null);
@@ -38,7 +40,7 @@ export default function Globe({ time }: { time: number }) {
     const view = renderer.domElement;
     view.tabIndex = 0;
     view.style.position = 'relative';
-    view.setAttribute('aria-label', 'Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Drag or use arrow keys to rotate.');
+    view.setAttribute('aria-label', 'Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom.');
     view.setAttribute('role', 'img');
 
     const canvasLayer = () => {
@@ -54,14 +56,14 @@ export default function Globe({ time }: { time: number }) {
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
     camera.position.copy(location(HOME_VIEW.latitude, HOME_VIEW.longitude, 5));
-    const controls = new OrbitControls(camera, view);
-    controls.enablePan = false;
-    controls.minZoom = 0.72;
-    controls.maxZoom = 1.5;
-    controls.minPolarAngle = 5 * DEG;
-    controls.maxPolarAngle = 175 * DEG;
-    controls.rotateSpeed = 0.65;
-    controls.update();
+    let earthView = { ...HOME_VIEW, zoom: 1 };
+    let showLabels = true, focusedPlace = '';
+    const updateCamera = () => {
+      camera.position.copy(location(earthView.latitude, earthView.longitude, 5));
+      camera.lookAt(0,0,0); camera.zoom=earthView.zoom;
+      camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    };
+    updateCamera();
     let disposed = false, frame = 0, width = 0, height = 0;
     const schedule = () => { if (!disposed && !frame) frame = requestAnimationFrame(draw); };
     redraw.current = schedule;
@@ -85,10 +87,10 @@ export default function Globe({ time }: { time: number }) {
           vec3 n = normalize(viewNormal);
           vec3 color = hasMap > 0.5 ? texture2D(basemap, mapUv).rgb : vec3(0.086, 0.235, 0.349);
           float key = max(0.0, dot(n, vec3(-0.54,0.48,0.68)));
-          float light = 0.18 + 0.92 * key;
+          float light = 0.48 + 0.58 * key;
           float rim = pow(1.0 - max(n.z, 0.0), 3.0) * (0.5 + 0.5 * key);
           vec3 shaded = color * vec3(light * 0.92, light, light * 0.95 + 0.09);
-          gl_FragColor = vec4(shaded + rim * vec3(0.165,0.463,0.6), 1.0);
+          gl_FragColor = vec4(shaded + rim * vec3(0.075,0.20,0.29), 1.0);
         }`,
     });
     const texture = new THREE.Texture();
@@ -107,7 +109,7 @@ export default function Globe({ time }: { time: number }) {
     };
     retryImage.current = loadTexture;
     loadTexture();
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 112, 72), earthShader));
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 160, 96), earthShader));
 
     const atmosphere = new THREE.ShaderMaterial({
       side: THREE.BackSide, transparent: true, depthWrite: false,
@@ -126,7 +128,7 @@ export default function Globe({ time }: { time: number }) {
     });
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.08, 96, 64), atmosphere));
 
-    const grid = new THREE.LineBasicMaterial({ color: 0xafd9ed, transparent: true, opacity: 0.075, depthWrite: false });
+    const grid = new THREE.LineBasicMaterial({ color: 0xafd9ed, transparent: true, opacity: 0.025, depthWrite: false });
     const line = (points: THREE.Vector3[], material: THREE.LineBasicMaterial | THREE.LineDashedMaterial) => {
       const shape = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material);
       if (material instanceof THREE.LineDashedMaterial) shape.computeLineDistances();
@@ -172,34 +174,18 @@ export default function Globe({ time }: { time: number }) {
       renderer.render(scene, camera);
       look.copy(camera.position).normalize();
       annotation.clearRect(0, 0, width, height);
+      if(showLabels) drawPlaceLabels(annotation,(lat,lon)=>screenPoint(location(lat,lon,1)),width,height,earthView.zoom,focusedPlace,[screenPoint(station),screenPoint(spacecraft)]);
       drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height);
     }
-    const zoom = (factor: number) => {
-      camera.zoom = THREE.MathUtils.clamp(camera.zoom * factor, controls.minZoom, controls.maxZoom);
-      camera.updateProjectionMatrix();
-      controls.update();
-      schedule();
-    };
-    const reset = () => {
-      camera.position.copy(location(HOME_VIEW.latitude, HOME_VIEW.longitude, 5));
-      controls.target.set(0, 0, 0);
-      camera.zoom = 1;
-      camera.updateProjectionMatrix();
-      controls.update();
-      schedule();
-    };
-    controller.current = { reset, zoom };
-    const key = (event: KeyboardEvent) => {
-      const offsets: Record<string, [number, number]> = { ArrowLeft: [0, 8], ArrowRight: [0, -8], ArrowUp: [8, 0], ArrowDown: [-8, 0] };
-      const delta = offsets[event.key];
-      if (!delta) return;
-      event.preventDefault();
-      const spherical = new THREE.Spherical().setFromVector3(camera.position);
-      spherical.theta += delta[1] * DEG;
-      spherical.phi = THREE.MathUtils.clamp(spherical.phi - delta[0] * DEG, controls.minPolarAngle, controls.maxPolarAngle);
-      camera.position.setFromSpherical(spherical);
-      controls.update();
-      schedule();
+    const apply=()=>{updateCamera();schedule();};
+    const zoom=(factor:number)=>{earthView.zoom=clampZoom(earthView.zoom*factor);apply();};
+    const reset=()=>{earthView={...HOME_VIEW,zoom:1};focusedPlace='';apply();};
+    controller.current={reset,zoom,focus:(lat,lon,name)=>{earthView={latitude:clampLatitude(lat),longitude:wrapLongitude(lon),zoom:2.5};focusedPlace=name;apply();},labels:visible=>{showLabels=visible;schedule();}};
+    const unbind=bindEarthNavigation(view,{drag:(dx,dy)=>{earthView=dragEarth(earthView,dx,dy,height);apply();},zoom,release:()=>{}});
+    const key=(event:KeyboardEvent)=>{
+      const offsets:Record<string,[number,number]>={ArrowLeft:[0,8],ArrowRight:[0,-8],ArrowUp:[8,0],ArrowDown:[-8,0]};
+      const delta=offsets[event.key];if(!delta)return;event.preventDefault();
+      earthView.latitude=clampLatitude(earthView.latitude+delta[0]);earthView.longitude=wrapLongitude(earthView.longitude+delta[1]);apply();
     };
     const resize = () => {
       width = host.clientWidth; height = host.clientHeight;
@@ -224,7 +210,6 @@ export default function Globe({ time }: { time: number }) {
     const lost = (event: Event) => { event.preventDefault(); setUnavailable(true); };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
-    controls.addEventListener('change', schedule);
     view.addEventListener('keydown', key);
     view.addEventListener('webglcontextlost', lost);
     resize();
@@ -237,8 +222,7 @@ export default function Globe({ time }: { time: number }) {
       observer.disconnect();
       view.removeEventListener('keydown', key);
       view.removeEventListener('webglcontextlost', lost);
-      controls.removeEventListener('change', schedule);
-      controls.dispose();
+      unbind();
       texture.dispose();
       const materials = new Set<THREE.Material>();
       scene.traverse((object) => {
@@ -261,12 +245,8 @@ export default function Globe({ time }: { time: number }) {
       <div className="globe-canvas" ref={container} hidden={unavailable} />
       {unavailable && <CanvasGlobe time={time} />}
       {textureError && !unavailable && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
-      {!unavailable && <div className="globe-controls" aria-label="Earth view controls">
-        <button onClick={() => controller.current?.reset()}>Recenter</button>
-        <button aria-label="Zoom in on Earth" onClick={() => controller.current?.zoom(1.15)}>+</button>
-        <button aria-label="Zoom out from Earth" onClick={() => controller.current?.zoom(0.85)}>−</button>
-      </div>}
-      {!unavailable && <p className="globe-instruction">Drag or use arrow keys to rotate</p>}
+      {!unavailable && <GlobeTools actions={controller} />}
+      {!unavailable && <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>}
     </div>
   );
 }

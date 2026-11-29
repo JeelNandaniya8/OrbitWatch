@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import earthImageUrl from '/images/earth.jpg?url';
 import { projectEarth } from './earthView';
+import { bindEarthNavigation, clampLatitude, clampZoom, dragEarth, wrapLongitude, type EarthActions } from './earthNavigation';
+import { drawPlaceLabels } from './earthPlaces';
+import GlobeTools from './GlobeTools';
 import { ELEVATION_MASK, OBSERVER, positionAt, REPLAY_START } from './mission';
 
 let earthImage: Promise<HTMLImageElement> | undefined;
@@ -142,7 +145,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
   const retryImage = useRef<(() => void) | null>(null);
   const clock = useRef(time);
   const redraw = useRef<(() => void) | null>(null);
-  const actions = useRef<{ reset: () => void; zoom: (factor: number) => void } | null>(null);
+  const actions = useRef<EarthActions | null>(null);
   clock.current = time;
   useEffect(() => { redraw.current?.(); }, [time]);
 
@@ -160,10 +163,10 @@ export default function CanvasGlobe({ time }: { time: number }) {
     let width = 0, height = 0, radius = 0, cx = 0, cy = 0, ratio = 1;
     let frame = 0, disposed = false, dirty = true;
     let texture: ImageData | null = null;
-    let drag: { x: number; y: number; latitude: number; longitude: number } | null = null;
+    let dragging=false, showLabels=true, focusedPlace='';
 
     const drawSurface = () => {
-      const size = Math.min(drag ? 336 : 870, Math.max(100, Math.ceil(2 * radius * ratio)));
+      const size = Math.min(dragging ? 336 : 1200, Math.max(100, Math.ceil(2 * radius * ratio)));
       if (planet.width !== size || planet.height !== size) {
         planet.width = size;
         planet.height = size;
@@ -199,12 +202,12 @@ export default function CanvasGlobe({ time }: { time: number }) {
           }
           // Fixed display lighting gives shape to the basemap; it does not model sunlight at replay time.
           const key = Math.max(0, -0.54 * x + 0.48 * y + 0.68 * z);
-          const light = 0.18 + 0.92 * key;
+          const light = 0.48 + 0.58 * key;
           const rim = (1 - z) ** 3 * (0.5 + 0.5 * key);
           const index = 4 * (row * size + col);
-          data[index] = r * light * 0.92 + rim * 42;
-          data[index + 1] = g * light + rim * 118;
-          data[index + 2] = b * (light * 0.95 + 0.09) + rim * 153;
+          data[index] = r * light * 0.92 + rim * 19;
+          data[index + 1] = g * light + rim * 51;
+          data[index + 2] = b * (light * 0.95 + 0.09) + rim * 74;
           data[index + 3] = Math.min(255, z * z * half * 190);
         }
       }
@@ -247,7 +250,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
       background.fill();
       drawSurface();
       background.drawImage(planet, cx - radius, cy - radius, radius * 2, radius * 2);
-      graticule.forEach((line) => path(line, 'rgba(174,219,239,0.075)', 0.7));
+      graticule.forEach((line) => path(line, 'rgba(174,219,239,0.025)', 0.7));
       path(coverageRim, 'rgba(135,235,229,0.66)', 0.95, [2, 4]);
       path(orbitTrack, 'rgba(12,57,89,0.64)', 2.4);
       path(orbitTrack, 'rgba(169,225,253,0.95)', 1.05);
@@ -271,6 +274,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
         context.stroke();
         context.setLineDash([]);
       }
+      if(showLabels) drawPlaceLabels(context,project,width,height,zoom,focusedPlace,[station,spacecraft]);
       drawMissionMarkers(context, station, spacecraft, width, height);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -293,9 +297,11 @@ export default function CanvasGlobe({ time }: { time: number }) {
       background.setTransform(ratio, 0, 0, ratio, 0, 0);
       invalidate();
     };
-    actions.current = {
-      reset: () => { latitude = HOME_VIEW.latitude; longitude = HOME_VIEW.longitude; zoom = 1; resize(); },
-      zoom: (factor) => { zoom = Math.max(0.72, Math.min(1.5, zoom * factor)); resize(); },
+    const zoomBy=(factor:number)=>{zoom=clampZoom(zoom*factor);resize();};
+    actions.current={
+      reset:()=>{latitude=HOME_VIEW.latitude;longitude=HOME_VIEW.longitude;zoom=1;focusedPlace='';resize();},
+      zoom:zoomBy,focus:(lat,lon,name)=>{latitude=clampLatitude(lat);longitude=wrapLongitude(lon);zoom=2.5;focusedPlace=name;resize();},
+      labels:visible=>{showLabels=visible;schedule();},
     };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
@@ -314,21 +320,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
     };
     retryImage.current = loadTexture;
     loadTexture();
-    const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0) return;
-      element.setPointerCapture(event.pointerId);
-      drag = { x: event.clientX, y: event.clientY, longitude, latitude };
-      element.classList.add('dragging');
-    };
-    const move = (event: PointerEvent) => {
-      if (!drag || !event.isPrimary) return;
-      if (event.pointerType === 'touch' && window.matchMedia('(max-width: 600px)').matches
-        && Math.abs(event.clientY - drag.y) > Math.abs(event.clientX - drag.x)) return;
-      longitude = ((drag.longitude - (event.clientX - drag.x) * 0.35) + 540) % 360 - 180;
-      latitude = Math.max(-85, Math.min(85, drag.latitude + (event.clientY - drag.y) * 0.25));
-      invalidate();
-    };
-    const up = () => { if (drag) { drag = null; element.classList.remove('dragging'); invalidate(); } };
+    const unbind=bindEarthNavigation(element,{drag:(dx,dy)=>{dragging=true;const next=dragEarth({latitude,longitude,zoom},dx,dy,height);latitude=next.latitude;longitude=next.longitude;invalidate();},zoom:zoomBy,release:()=>{if(dragging){dragging=false;invalidate();}}});
     const key = (event: KeyboardEvent) => {
       const steps: Record<string, [number, number]> = { ArrowLeft: [0, 8], ArrowRight: [0, -8], ArrowUp: [8, 0], ArrowDown: [-8, 0] };
       const step = steps[event.key];
@@ -338,11 +330,6 @@ export default function CanvasGlobe({ time }: { time: number }) {
       longitude = ((longitude + step[1] + 540) % 360) - 180;
       invalidate();
     };
-    element.addEventListener('pointerdown', down);
-    element.addEventListener('pointermove', move);
-    element.addEventListener('pointerup', up);
-    element.addEventListener('lostpointercapture', up);
-    element.addEventListener('pointercancel', up);
     element.addEventListener('keydown', key);
     resize();
     return () => {
@@ -350,11 +337,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
       retryImage.current = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      element.removeEventListener('pointerdown', down);
-      element.removeEventListener('pointermove', move);
-      element.removeEventListener('pointerup', up);
-      element.removeEventListener('lostpointercapture', up);
-      element.removeEventListener('pointercancel', up);
+      unbind();
       element.removeEventListener('keydown', key);
       redraw.current = null;
       actions.current = null;
@@ -363,13 +346,9 @@ export default function CanvasGlobe({ time }: { time: number }) {
 
   return <>
     <canvas className="software-globe" ref={canvas} tabIndex={0} role="img"
-      aria-label="Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Drag or use arrow keys to rotate." />
+      aria-label="Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom." />
     {textureError && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
-    <div className="globe-controls" aria-label="Earth view controls">
-      <button onClick={() => actions.current?.reset()}>Recenter</button>
-      <button aria-label="Zoom in on Earth" onClick={() => actions.current?.zoom(1.15)}>+</button>
-      <button aria-label="Zoom out from Earth" onClick={() => actions.current?.zoom(0.85)}>−</button>
-    </div>
-    <p className="globe-instruction">Drag or use arrow keys to rotate</p>
+    <GlobeTools actions={actions} />
+    <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>
   </>;
 }

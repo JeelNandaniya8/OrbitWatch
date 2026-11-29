@@ -132,10 +132,11 @@ export default function Methods() {
             <details>
               <summary>Globe rendering, image credits and offline use</summary>
               <p>The coverage rim illustrates an assumed 830 km orbit seen above a {ELEVATION_MASK}° elevation limit. Globe lighting is illustrative. The spacecraft and station symbols are enlarged for visibility. When hardware 3D is unavailable, a software-rendered orthographic Earth view uses the same calculated positions and supports rotation.</p>
-              <p>The Earth texture comes from NASA Blue Marble imagery distributed with WebGL Earth. NASA Earth Observatory’s Joshua Stevens prepared the Camp Fire image using USGS Landsat data. DM Sans and IBM Plex Mono are included under the SIL Open Font License.</p>
+              <p>The Earth texture comes from NASA Blue Marble imagery distributed with WebGL Earth. The offline city catalogue uses Natural Earth 1:50m populated places (v5.1.2), a selected global settlement dataset, not street-level mapping. Zoom enlarges the bundled image; it does not stream higher-resolution tiles. NASA Earth Observatory’s Joshua Stevens prepared the Camp Fire image using USGS Landsat data. DM Sans and IBM Plex Mono are included under the SIL Open Font License.</p>
               <p>Imagery, observations and typefaces are bundled locally. After installation and build, a local server can run the exercise with Wi-Fi disabled. External source links require internet access. The public site is hosted on Cloudflare. The optional AWS archive check requires internet access.</p>
               <div className="mw-links">
                 <SourceLink href="https://github.com/turban/webgl-earth">WebGL Earth texture source</SourceLink>
+                <SourceLink href="https://www.naturalearthdata.com/">Natural Earth place data</SourceLink>
                 <SourceLink href="https://science.nasa.gov/earth/faq/">NASA image guidance</SourceLink>
               </div>
             </details>

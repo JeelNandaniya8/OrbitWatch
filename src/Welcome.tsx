@@ -71,7 +71,7 @@ export default function Welcome({ onMission, onArchive, onLab }: {
           <span aria-hidden="true">{motion && !reducedMotion ? 'Ⅱ' : '▷'}</span>
           {reducedMotion ? 'Reduced motion' : motion ? 'Pause ambience' : 'Animate ambience'}
         </button>
-        <span className="welcome-earth-caption">Drag Earth to change your perspective</span>
+        <span className="welcome-earth-caption">Click and drag Earth · scroll to zoom after focus</span>
       </div>
     </div>
     <div className="home-section-rule"><span>THREE WAYS TO EXPLORE</span><i /><span>CHOOSE YOUR PERSPECTIVE</span></div>
