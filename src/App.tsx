@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import HeaderControls from './HeaderControls';
+import QuickNavigation from './QuickNavigation';
 import EarthFocus from './EarthFocus';
 import Welcome from './Welcome';
 import MissionShare from './MissionShare';
@@ -280,11 +280,14 @@ function App() {
           <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION STUDIO</small></span>
         </a>
         <nav className="header-nav" aria-label="Main navigation">
-          {(['home','mission','lab','evidence','tracker','presentation'] as View[]).map((item) => <button key={item}
+          {(Object.keys(viewLabels) as View[]).filter(item => item !== 'home').map((item) => <button key={item}
             className={view === item ? 'active' : ''} aria-current={view === item ? 'page' : undefined}
             onClick={() => changeView(item)}>{viewLabels[item]}</button>)}
         </nav>
-        <HeaderControls view={view} onNavigate={changeView} onNewMission={newMission} archiveState={caseFailed?'unavailable':caseData?'ready':'loading'} />
+        <div className="header-right">
+          <QuickNavigation onNavigate={changeView} />
+          <button className="header-reset" onClick={newMission}>{view === 'home' ? 'Start mission' : 'New mission'}<span aria-hidden="true">↗</span></button>
+        </div>
       </header>
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page">

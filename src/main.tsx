@@ -11,7 +11,6 @@ import './live-tracker.css';
 import './report-history.css';
 import './presentation.css';
 import './production.css';
-import './approved-header.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
