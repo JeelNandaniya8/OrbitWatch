@@ -31,9 +31,9 @@ export type Position = {
 
 const satellite = json2satrec({ ...elements, EPHEMERIS_TYPE: 0, CLASSIFICATION_TYPE: 'U' });
 
-export function positionAt(seconds: number): Position {
+export function positionAt(seconds: number, record: ReturnType<typeof json2satrec> = satellite): Position {
   const date = new Date(seconds * 1000);
-  const result = propagate(satellite, date);
+  const result = propagate(record, date);
   if (!result || !result.position || typeof result.position === 'boolean') {
     throw new Error('Orbit propagation failed for this time.');
   }
@@ -59,8 +59,8 @@ export function positionAt(seconds: number): Position {
 // Freeze Earth's orientation at the selected replay instant for the whole ring.
 export const VISUAL_EARTH_RADIUS_KM = 6378.137;
 export type OrbitPoint = { latitude:number; longitude:number; altitude:number };
-export function orbitGuideAt(seconds:number):OrbitPoint[] {
-  const date=new Date(seconds*1000), state=propagate(satellite,date);
+export function orbitGuideAt(seconds:number, record: ReturnType<typeof json2satrec> = satellite):OrbitPoint[] {
+  const date=new Date(seconds*1000), state=propagate(record,date);
   if(!state || !state.position || !state.velocity || typeof state.position==='boolean' || typeof state.velocity==='boolean') throw new Error('Orbit guide state unavailable');
   const angle=gstime(date), r=eciToEcf(state.position,angle), v=eciToEcf(state.velocity,angle);
   const radius=Math.hypot(r.x,r.y,r.z), u={x:r.x/radius,y:r.y/radius,z:r.z/radius};
@@ -170,3 +170,6 @@ export function downloadFile(name: string, content: string, type: string) {
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export type OrbitModel={name:string;positionAt:(seconds:number)=>Position;orbitGuideAt:(seconds:number)=>OrbitPoint[];historical:boolean};
+export const REPLAY_MODEL:OrbitModel={name:'NOAA-20',positionAt,orbitGuideAt,historical:true};

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import CanvasGlobe from './CanvasGlobe';
+import { REPLAY_MODEL, type OrbitModel } from './mission';
 
 const WebGLGlobe = lazy(() => import('./WebGLGlobe'));
 
-export default function Globe({ time }: { time: number }) {
+export default function Globe({ time, model=REPLAY_MODEL }: { time: number; model?:OrbitModel }) {
   const [hardware3D, setHardware3D] = useState(false);
   useEffect(() => {
     const probe = document.createElement('canvas');
@@ -18,8 +19,8 @@ export default function Globe({ time }: { time: number }) {
     }
   }, []);
 
-  const softwareView = <div className="globe-wrapper" data-renderer="software"><CanvasGlobe time={time} /></div>;
+  const softwareView = <div className="globe-wrapper" data-renderer="software"><CanvasGlobe time={time} model={model} /></div>;
   return <Suspense fallback={softwareView}>
-    {hardware3D ? <WebGLGlobe time={time} /> : softwareView}
+    {hardware3D ? <WebGLGlobe time={time} model={model} /> : softwareView}
   </Suspense>;
 }

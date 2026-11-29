@@ -5,7 +5,7 @@ import { drawPlaceLabels } from './earthPlaces';
 import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
 import CanvasGlobe, { coverageRim, drawMissionMarkers, drawOrbitGuide, drawStarfield, EARTH_RADIUS_KM, HOME_VIEW, loadEarthImage } from './CanvasGlobe';
-import { ELEVATION_MASK, OBSERVER, positionAt, orbitGuideAt } from './mission';
+import { ELEVATION_MASK, OBSERVER, REPLAY_MODEL, type OrbitModel } from './mission';
 
 const DEG = Math.PI / 180;
 
@@ -14,7 +14,7 @@ function location(latitude: number, longitude: number, radius = 1) {
   return new THREE.Vector3(radius * Math.cos(lat) * Math.cos(lon), radius * Math.sin(lat), -radius * Math.cos(lat) * Math.sin(lon));
 }
 
-export default function Globe({ time }: { time: number }) {
+export default function Globe({ time, model=REPLAY_MODEL }: { time: number; model?:OrbitModel }) {
   const container = useRef<HTMLDivElement>(null);
   const clock = useRef(time);
   const redraw = useRef<(() => void) | null>(null);
@@ -42,7 +42,7 @@ export default function Globe({ time }: { time: number }) {
     const view = renderer.domElement;
     view.tabIndex = 0;
     view.style.position = 'relative';
-    view.setAttribute('aria-label', 'Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom.');
+    view.setAttribute('aria-label', 'Interactive Earth with calculated '+model.name+' position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom.');
     view.setAttribute('role', 'img');
 
     const canvasLayer = () => {
@@ -163,7 +163,7 @@ export default function Globe({ time }: { time: number }) {
     boundaryGeometry.setAttribute('position',new THREE.Float32BufferAttribute(borderPositions,3));
     const boundaryMesh=new THREE.LineSegments(boundaryGeometry,new THREE.LineBasicMaterial({color:0xd4dff2,transparent:true,opacity:.38,depthWrite:false}));
     scene.add(boundaryMesh);
-    line(coverageRim.map(p => location(p.latitude, p.longitude, 1.002)),
+    if(model.historical) line(coverageRim.map(p => location(p.latitude, p.longitude, 1.002)),
       new THREE.LineDashedMaterial({ color: 0x87ebe5, dashSize: 0.011, gapSize: 0.019, transparent: true, opacity: 0.66 }));
 
     const station = location(OBSERVER.latitude, OBSERVER.longitude);
@@ -182,9 +182,9 @@ export default function Globe({ time }: { time: number }) {
     function draw() {
       frame = 0;
       if (disposed || !width || !height) return;
-      const sat = positionAt(clock.current);
+      const sat = model.positionAt(clock.current);
       if(following){earthView.latitude=clampLatitude(sat.latitude);earthView.longitude=wrapLongitude(sat.longitude);updateCamera();}
-      const guide=orbitGuideAt(clock.current), current=guide[0];
+      const guide=model.orbitGuideAt(clock.current), current=guide[0];
       const spacecraft = location(current.latitude,current.longitude,1+current.altitude/EARTH_RADIUS_KM);
       signal.visible = sat.elevation >= ELEVATION_MASK;
       if (signal.visible) {
@@ -198,7 +198,7 @@ export default function Globe({ time }: { time: number }) {
       annotation.clearRect(0, 0, width, height);
       if(showOrbit)drawOrbitGuide(annotation,guide,(lat,lon,alt)=>screenPoint(location(lat,lon,1+alt/EARTH_RADIUS_KM)));
       if(showLabels) drawPlaceLabels(annotation,(lat,lon)=>screenPoint(location(lat,lon,1)),width,height,earthView.zoom,focusedPlace,[screenPoint(station),screenPoint(spacecraft)]);
-      drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height);
+      drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height, model.name);
     }
     const apply=()=>{updateCamera();schedule();};
     const flight=createEarthFlight(next=>{earthView=next;apply();});
@@ -263,14 +263,14 @@ export default function Globe({ time }: { time: number }) {
       markers.remove();
       view.remove();
     };
-  }, [unavailable]);
+  }, [unavailable,model]);
 
   return (
     <div className="globe-wrapper" data-renderer={unavailable ? 'software' : 'webgl'}>
       <div className="globe-canvas" ref={container} hidden={unavailable} />
-      {unavailable && <CanvasGlobe time={time} />}
+      {unavailable && <CanvasGlobe time={time} model={model} />}
       {textureError && !unavailable && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
-      {!unavailable && <GlobeTools actions={controller} imagery={imagery} />}
+      {!unavailable && <GlobeTools actions={controller} imagery={imagery} satelliteName={model.name} />}
       {!unavailable && <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>}
     </div>
   );

@@ -1,6 +1,6 @@
 import { missionHash, readMissionLink, type MissionSettings } from './missionLink';
 
-export const APP_VIEWS = ['home', 'mission', 'lab', 'evidence', 'methods'] as const;
+export const APP_VIEWS = ['home', 'mission', 'tracker', 'lab', 'evidence', 'methods'] as const;
 export type AppView = typeof APP_VIEWS[number];
 
 export function readAppRoute(hash: string): { view: AppView; settings: MissionSettings } {

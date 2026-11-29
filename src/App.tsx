@@ -12,6 +12,7 @@ import ElevationChart from './ElevationChart';
 import Evidence, { type CaseData } from './Evidence';
 import Methods from './Methods';
 import AwsStatus from './AwsStatus';
+import LiveTracker from './LiveTracker';
 import MissionDebrief from './MissionDebrief';
 import {
   calculateDelivery, calculateTransferProgress, downloadFile, EARLY_DEADLINE, ELEVATION_MASK, formatDuration, formatTime,
@@ -20,7 +21,7 @@ import {
 
 type View = AppView;
 const viewLabels: Record<View, string> = {
-  home: 'Home', mission: 'Mission', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
+  home: 'Home', mission: 'Mission', tracker: 'Tracker', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
 };
 
 const initialRoute = readAppRoute(window.location.hash);
@@ -356,6 +357,12 @@ function App() {
 
 
 
+              <div className="mission-analytics" aria-label="Predicted delivery analytics">
+                <div><small>{time<PASS.rise?'Window opens in':time<PASS.set?'Window remaining':'Receiver window'}</small><strong>{time>=PASS.set?'Closed':formatDuration((time<PASS.rise?PASS.rise:PASS.set)-time)}</strong></div>
+                <div><small>Capacity after setup</small><strong>{delivery.capacityMB.toFixed(2)} MB</strong></div>
+                <div><small>Briefing margin</small><strong>{delivery.margin<0?'−':'+'}{formatDuration(Math.abs(delivery.margin))}</strong></div>
+                <div><small>Simulated data received</small><strong>{(PACKAGE_SIZES[selectedPackage]*transferProgress/100).toFixed(2)} MB</strong></div>
+              </div>
               <div className="mission-actions">
                 <button className="primary" onClick={() => {
                   if (started && playing) setPlaying(false);
@@ -366,7 +373,7 @@ function App() {
                 </button>
                 <button className="text-button" onClick={skip}>Skip to result</button>
               </div>
-              {started && <div className="transfer-status">
+              {started && <div className="transfer-status" data-transmitting={playing&&time>=delivery.transferStart&&!resultReady}>
                 <div className="status-heading"><span aria-live="polite">{!playing && !resultReady ? 'Paused · ' : ''}{phase}</span><strong>{Math.floor(transferProgress)}%</strong></div>
                 <div className="progress-track" role="progressbar" aria-label="Simulated file transfer" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(transferProgress)}><span style={{ transform: `scaleX(${transferProgress / 100})` }} /></div>
               </div>}
@@ -433,6 +440,7 @@ function App() {
 
         {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Change one thing.<br />Discover the difference.</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
         {view === 'evidence'  && <Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} />}
+        {view === 'tracker' && <LiveTracker />}
         {view === 'methods' && <Methods />}
       </main>
       <footer className="app-footer"><span>Developed by <strong>Team OrbitOps</strong></span><span className="footer-environment"><i />Local simulation · Independent observation dates</span><button className="text-button" onClick={() => changeView('methods')}>Sources & methodology</button></footer>

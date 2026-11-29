@@ -1,0 +1,45 @@
+name: Refresh orbital elements
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    branches: [main]
+    paths: ['scripts/update-orbital-feed.mjs', '.github/workflows/orbital-feed.yml']
+permissions:
+  contents: write
+concurrency:
+  group: orbital-feed
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Refresh separate data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_AUTHOR_NAME="orbitwatch-orbit-feed"
+          export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          data="$RUNNER_TEMP/orbit-feed"
+          if git ls-remote --exit-code --heads origin orbital-data; then
+            git fetch origin orbital-data
+            git worktree add --detach "$data" FETCH_HEAD
+          else
+            git worktree add --detach "$data" HEAD
+            git -C "$data" checkout --orphan orbital-data
+            git -C "$data" rm -rf .
+          fi
+          node scripts/update-orbital-feed.mjs "$data/current-orbits.json"
+          git -C "$data" add current-orbits.json
+          if ! git -C "$data" diff --cached --quiet; then
+            git -C "$data" commit -m "Refresh cached orbital elements"
+            git -C "$data" push origin HEAD:refs/heads/orbital-data
+          fi

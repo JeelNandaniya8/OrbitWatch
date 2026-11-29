@@ -5,7 +5,7 @@ import { bindEarthNavigation, clampLatitude, clampZoom, createEarthFlight, dragE
 import { drawPlaceLabels } from './earthPlaces';
 import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
-import { ELEVATION_MASK, OBSERVER, positionAt, orbitGuideAt, VISUAL_EARTH_RADIUS_KM, type OrbitPoint } from './mission';
+import { ELEVATION_MASK, OBSERVER, REPLAY_MODEL, VISUAL_EARTH_RADIUS_KM, type OrbitPoint, type OrbitModel } from './mission';
 
 let earthImage: Promise<HTMLImageElement> | undefined;
 
@@ -91,7 +91,7 @@ export function drawOrbitGuide(ctx:CanvasRenderingContext2D, points:OrbitPoint[]
   ctx.restore();
 }
 
-export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: ScreenPoint, spacecraft: ScreenPoint, width: number, height: number) {
+export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: ScreenPoint, spacecraft: ScreenPoint, width: number, height: number, satelliteName='NOAA-20') {
   const label = (point: ScreenPoint, title: string, accent: string, side: number, lift: number) => {
     ctx.font = '500 10px "IBM Plex Mono", monospace';
     const padding = 7;
@@ -155,12 +155,12 @@ export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: Scree
     ctx.shadowBlur = 8;
     ctx.fillRect(-2.6, -3.8, 5.2, 7.6);
     ctx.restore();
-    label(spacecraft, 'NOAA-20', '#ffda9f', 1, -16);
+    label(spacecraft, satelliteName, '#ffda9f', 1, -16);
   }
   ctx.restore();
 }
 
-export default function CanvasGlobe({ time }: { time: number }) {
+export default function CanvasGlobe({ time, model=REPLAY_MODEL }: { time: number; model?:OrbitModel }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [textureError, setTextureError] = useState(false);
   const [imagery, setImagery] = useState('Loading imagery…');
@@ -274,17 +274,17 @@ export default function CanvasGlobe({ time }: { time: number }) {
       background.drawImage(planet, cx - radius, cy - radius, radius * 2, radius * 2);
       graticule.forEach((line) => path(line, 'rgba(174,219,239,0.025)', 0.7));
       if(showBorders) borders.forEach(line=>path(line,'rgba(212,223,242,.42)',.7));
-      path(coverageRim, 'rgba(135,235,229,0.66)', 0.95, [2, 4]);
+      if(model.historical) path(coverageRim, 'rgba(135,235,229,0.66)', 0.95, [2, 4]);
     };
     const draw = () => {
       frame = 0;
       if (disposed || !width || !height) return;
-      const sat = positionAt(clock.current);
+      const sat = model.positionAt(clock.current);
       if(following){const lat=clampLatitude(sat.latitude),lon=wrapLongitude(sat.longitude);if(Math.abs(lat-latitude)+Math.abs(wrapLongitude(lon-longitude))>.12){latitude=lat;longitude=lon;dirty=true;}}
       if (dirty) { drawScenery(); dirty = false; }
       context.clearRect(0, 0, width, height);
       context.drawImage(scenery, 0, 0, width, height);
-      const guide=orbitGuideAt(clock.current), current=guide[0];
+      const guide=model.orbitGuideAt(clock.current), current=guide[0];
       if(showOrbit)drawOrbitGuide(context,guide,project);
       const spacecraft = project(current.latitude,current.longitude,current.altitude);
       const station = project(OBSERVER.latitude, OBSERVER.longitude);
@@ -299,7 +299,7 @@ export default function CanvasGlobe({ time }: { time: number }) {
         context.setLineDash([]);
       }
       if(showLabels) drawPlaceLabels(context,project,width,height,zoom,focusedPlace,[station,spacecraft]);
-      drawMissionMarkers(context, station, spacecraft, width, height);
+      drawMissionMarkers(context, station, spacecraft, width, height, model.name);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     redraw.current = schedule;
@@ -374,13 +374,13 @@ export default function CanvasGlobe({ time }: { time: number }) {
       redraw.current = null;
       actions.current = null;
     };
-  }, []);
+  }, [model]);
 
   return <>
     <canvas className="software-globe" ref={canvas} tabIndex={0} role="img"
-      aria-label="Interactive Earth with calculated NOAA-20 position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom." />
+      aria-label={`Interactive Earth with calculated ${model.name} position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom.`} />
     {textureError && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
-    <GlobeTools actions={actions} imagery={imagery} />
+    <GlobeTools actions={actions} imagery={imagery} satelliteName={model.name} />
     <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>
   </>;
 }

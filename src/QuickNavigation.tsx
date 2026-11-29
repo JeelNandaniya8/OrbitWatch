@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const destinations = [
   { id: 'home', title: 'Overview', description: 'A new perspective on the mission', mark: '00' },
   { id: 'mission', title: 'Mission control', description: 'Plan a payload and replay the pass', mark: '01' },
+  { id: 'tracker', title: 'Satellite tracker', description: 'Current orbital elements and contact prediction', mark: '05' },
   { id: 'lab', title: 'Experiment lab', description: 'Explore receiver limits and save settings', mark: '02' },
   { id: 'evidence', title: 'Historical archive', description: 'Inspect the observations and imagery', mark: '03' },
   { id: 'methods', title: 'Sources & methods', description: 'Understand the model and its boundaries', mark: '04' },

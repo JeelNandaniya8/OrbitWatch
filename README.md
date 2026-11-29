@@ -32,3 +32,7 @@ Use **Check AWS services** to verify the historical cloud archive on demand. No 
 ## Earth imagery
 
 `npm run build` prepares the pinned NASA Blue Marble / WebGL Earth 4K JPEG, verifies the source Git blob checksum and JPEG dimensions, and bundles it as a static local asset. If the build has no network access, the bundled 2048 × 1024 image is used instead. `npm run imagery:prepare -- --require-hd` explicitly verifies HD availability (also in CI). Places displays the actual loaded texture resolution; no third-party imagery API, AWS request or live imagery tiles are used by the browser.
+
+## Current orbital tracking
+
+Tracker supports NOAA-20, Suomi NPP, NOAA-21 and ISS. A scheduled GitHub Actions job caches published CelesTrak GP JSON in the separate `orbital-data` branch every six hours; the browser reads only that snapshot, never polls CelesTrak directly, and locally propagates positions once per second. Upstream failures retain previous valid records; expired epochs block current tracking. Manual GP JSON import is supported. Contact windows and payload plans are simulated with a fictional Ahmedabad receiver, not actual contact reservations. The historical mission remains unchanged.
