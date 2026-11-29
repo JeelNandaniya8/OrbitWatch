@@ -1,5 +1,7 @@
 import { useEffect, useState, type PointerEvent } from 'react';
 import Globe from './Globe';
+import Onboarding from './Onboarding';
+import type {AppView} from './appRoute';
 import { formatDuration, formatTime, PASS, REPLAY_START } from './mission';
 import './welcome.css';
 
@@ -18,8 +20,8 @@ function initialMotion() {
   catch { return true; }
 }
 
-export default function Welcome({ onMission, onArchive, onLab }: {
-  onMission: () => void; onArchive: () => void; onLab: () => void;
+export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
+  onMission: () => void; onArchive: () => void; onLab: () => void; onNavigate:(view:AppView)=>void;
 }) {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [motion, setMotion] = useState(initialMotion);
@@ -47,6 +49,7 @@ export default function Welcome({ onMission, onArchive, onLab }: {
           <button className="primary" onClick={onMission}>Enter mission control <span aria-hidden="true">↗</span></button>
           <button className="welcome-secondary" onClick={onArchive}>Explore the evidence <span aria-hidden="true">↗</span></button>
         </div>
+        <div className="welcome-extra-actions"><button className="welcome-secondary" onClick={()=>onNavigate('presentation')}>Stage presentation ↗</button><Onboarding onNavigate={onNavigate}/></div>
         <dl className="home-mission-specs">
           <div><dt>Spacecraft</dt><dd>NOAA-20</dd></div>
           <div><dt>Receiver</dt><dd>Ahmedabad<small>Fictional site</small></dd></div>

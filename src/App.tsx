@@ -15,6 +15,7 @@ import AwsStatus from './AwsStatus';
 import LiveTracker from './LiveTracker';
 import MissionDebrief from './MissionDebrief';
 import MissionHistory from './MissionHistory';
+import Presentation from './Presentation';
 import {downloadReportPdf,saveHistory,type Report} from './missionReports';
 import {
   calculateDelivery, calculateTransferProgress, downloadFile, EARLY_DEADLINE, ELEVATION_MASK, formatDuration, formatTime,
@@ -23,7 +24,7 @@ import {
 
 type View = AppView;
 const viewLabels: Record<View, string> = {
-  home: 'Home', mission: 'Mission', tracker: 'Tracker', history:'History', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
+  home: 'Home', mission: 'Mission', tracker: 'Tracker', history:'History', presentation:'Demo', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
 };
 
 const initialRoute = readAppRoute(window.location.hash);
@@ -286,7 +287,7 @@ function App() {
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page">
         {view !== 'home' && <nav className="page-trail" aria-label="Breadcrumb"><button onClick={() => changeView('home')}>Overview</button><span aria-hidden="true">/</span><span aria-current="page">{viewLabels[view]}</span></nav>}
-        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} /><section className="aws-home" aria-label="AWS cloud integration"><AwsStatus /></section></>}
+        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} onNavigate={changeView} /><section className="aws-home" aria-label="AWS cloud integration"><AwsStatus /></section></>}
         {view === 'mission' && <>
           <div className="mission-intro page-intro">
             <div>
@@ -459,6 +460,7 @@ function App() {
         {view === 'evidence'  && <Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} />}
         {view === 'tracker' && <LiveTracker />}
         {view === 'history' && <MissionHistory />}
+        {view === 'presentation' && <Presentation onNavigate={changeView} />}
         {view === 'methods' && <Methods />}
       </main>
       <footer className="app-footer"><span>Developed by <strong>Team OrbitOps</strong></span><span className="footer-environment"><i />Local simulation · Independent observation dates</span><button className="text-button" onClick={() => changeView('methods')}>Sources & methodology</button></footer>

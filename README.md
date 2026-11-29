@@ -44,3 +44,7 @@ Tracker also supports six hypothetical receiver locations and four hypothetical 
 ## Reports and history
 
 Completed replay simulations and predicted contact plans can be downloaded as PDF or JSON and explicitly saved to local browser history (50 records). The history workspace distinguishes plans from completed replay runs; its metrics are model outcomes, not actual delivery results. No account, cloud storage, new AWS resource or PDF library is required.
+
+## Stage presentation
+
+The Demo workspace has five manually navigable chapters, a browser fullscreen control (where supported), a controllable 40x historical replay, a model-based payload comparison, and a manually triggered AWS archive status check. The home Quick start guide introduces the mission, globe, tracker and reports. Reduced motion is respected for page entrance transitions. No new AWS service or automatic cloud checks are introduced.
