@@ -14,6 +14,8 @@ import Methods from './Methods';
 import AwsStatus from './AwsStatus';
 import LiveTracker from './LiveTracker';
 import MissionDebrief from './MissionDebrief';
+import MissionHistory from './MissionHistory';
+import {downloadReportPdf,saveHistory,type Report} from './missionReports';
 import {
   calculateDelivery, calculateTransferProgress, downloadFile, EARLY_DEADLINE, ELEVATION_MASK, formatDuration, formatTime,
   LATE_DEADLINE, PACKAGE_SIZES, type PackageId, PASS, positionAt, REPLAY_END, REPLAY_START, SETUP_SECONDS,
@@ -21,7 +23,7 @@ import {
 
 type View = AppView;
 const viewLabels: Record<View, string> = {
-  home: 'Home', mission: 'Mission', tracker: 'Tracker', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
+  home: 'Home', mission: 'Mission', tracker: 'Tracker', history:'History', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
 };
 
 const initialRoute = readAppRoute(window.location.hash);
@@ -40,6 +42,7 @@ function App() {
   const [caseFailed, setCaseFailed] = useState(false);
   const [loadKey, setLoadKey] = useState(0);
   const [guide, setGuide] = useState(false);
+  const [historyNotice,setHistoryNotice]=useState('');
   const briefTrigger = useRef<HTMLButtonElement>(null);
   const currentSetup = useRef<MissionSettings>({ payload: selectedPackage, deadline, rate });
   currentSetup.current = { payload: selectedPackage, deadline, rate };
@@ -99,6 +102,7 @@ function App() {
   }, [time, playing, started, delivery.completion]);
 
   const reset = useCallback(() => {
+    setHistoryNotice('');
     setPlaying(false);
     setTime(REPLAY_START);
     setStarted(false);
@@ -171,6 +175,19 @@ function App() {
     setPlaying(false);
   };
 
+  const replayReport=():Report=>({kind:'replay',title:'Camp Fire delivery exercise',generated:new Date().toISOString(),outcome:delivery.onTime?'on-time':delivery.fits?'late':'incomplete',satellite:'NOAA-20',receiver:'Ahmedabad (fictional)',payloadMB:PACKAGE_SIZES[selectedPackage],capacityMB:delivery.capacityMB,rate,lines:[
+    'Historical replay: 28 Nov 2026; independent Camp Fire evidence from 8 Nov 2018.',
+    'Selected payload: '+(selectedPackage==='brief'?'Detection brief':'Brief + Landsat image'),
+    'Receiver window UTC: '+formatTime(PASS.rise)+' to '+formatTime(PASS.set),
+    'Briefing UTC: '+formatTime(deadline)+'; assumed setup: '+SETUP_SECONDS+' seconds.',
+    'Simulated file completion: '+(delivery.fits?formatTime(delivery.completion)+' UTC':'Incomplete at window close'),
+    'Simulated received: '+(PACKAGE_SIZES[selectedPackage]*transferProgress/100).toFixed(2)+' MB.',
+    'Source: historical NASA FIRMS / Landsat archive; SGP4 via satellite.js 6.0.1.',
+    'Orbital epoch: 2026-11-27T14:21:59.346720Z.',
+    'Historical imagery was preloaded, not downloaded from NOAA-20.',
+    'No actual Ground Station, Digital Twin, RF link or booked contact.'
+  ]});
+  const saveReplay=()=>{try{setHistoryNotice(saveHistory(replayReport())?'Saved to local mission history.':'This result is already saved.');}catch{setHistoryNotice('Browser storage unavailable. You can still download a PDF.');}};
   const exportReport = () => {
     const outcomes = (Object.entries(PACKAGE_SIZES) as [PackageId, number][]).map(([id, size]) => {
       const outcome = calculateDelivery(size, rate, deadline);
@@ -431,7 +448,7 @@ function App() {
 
           {resultReady && <MissionDebrief choice={selectedPackage} rate={rate} deadline={deadline}
             onDeadlineChange={(next) => { setDeadline(next); setPlaying(false); }}
-            onInspect={() => changeView('evidence')} onReport={exportReport} />}
+            onInspect={() => changeView('evidence')} onReport={exportReport} onPdf={()=>downloadReportPdf(replayReport())} onSave={saveReplay} historyNotice={historyNotice} />}
 
           {resultReady && <EvidenceCheck />}
 
@@ -441,6 +458,7 @@ function App() {
         {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Change one thing.<br />Discover the difference.</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
         {view === 'evidence'  && <Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} />}
         {view === 'tracker' && <LiveTracker />}
+        {view === 'history' && <MissionHistory />}
         {view === 'methods' && <Methods />}
       </main>
       <footer className="app-footer"><span>Developed by <strong>Team OrbitOps</strong></span><span className="footer-environment"><i />Local simulation · Independent observation dates</span><button className="text-button" onClick={() => changeView('methods')}>Sources & methodology</button></footer>

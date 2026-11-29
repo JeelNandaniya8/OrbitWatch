@@ -11,12 +11,15 @@ type DebriefProps = {
   onDeadlineChange: (deadline: number) => void;
   onInspect: () => void;
   onReport: () => void;
+  onPdf:()=>void;
+  onSave:()=>void;
+  historyNotice:string;
 };
 
 const labels: Record<PackageId, string> = { brief: 'Detection brief', context: 'Brief + image' };
 
 export default function MissionDebrief({
-  choice, rate, deadline, onDeadlineChange, onInspect, onReport,
+  choice, rate, deadline, onDeadlineChange, onInspect, onReport, onPdf,onSave,historyNotice,
 }: DebriefProps) {
   const outcomes = {
     brief: calculateDelivery(PACKAGE_SIZES.brief, rate, deadline),
@@ -97,7 +100,10 @@ export default function MissionDebrief({
         Move briefing to {formatTime(nextDeadline, false)}
       </button>
       {chosen.fits && <button className="ow-debrief-archive" onClick={onInspect}>Explore the 2018 archive</button>}
-      <button className="ow-debrief-report" onClick={onReport}>Save report</button>
+      <button className="ow-debrief-report" onClick={onReport}>Download JSON</button>
+      <button className="ow-debrief-report" onClick={onPdf}>Download PDF</button>
+      <button className="ow-debrief-report" onClick={onSave}>Save to history</button>
     </div>
+    <p className="report-feedback" role="status">{historyNotice}</p>
   </section>;
 }

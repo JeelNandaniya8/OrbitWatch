@@ -40,3 +40,7 @@ Tracker supports NOAA-20, Suomi NPP, NOAA-21 and ISS. A scheduled GitHub Actions
 The initial verified four-satellite snapshot is bundled as an offline fallback. Its epoch remains visible and the same seven-day expiration guard applies; it is never presented as freshly downloaded data.
 
 Tracker also supports six hypothetical receiver locations and four hypothetical disaster training presets. Its comparison recommends only Earth-observation satellites with recent elements and a simulated complete file arriving before the briefing deadline, ranked by earliest completion. ISS remains available for tracking only. No live disaster imagery, tasking, radio compatibility, or physical receiver availability is inferred.
+
+## Reports and history
+
+Completed replay simulations and predicted contact plans can be downloaded as PDF or JSON and explicitly saved to local browser history (50 records). The history workspace distinguishes plans from completed replay runs; its metrics are model outcomes, not actual delivery results. No account, cloud storage, new AWS resource or PDF library is required.

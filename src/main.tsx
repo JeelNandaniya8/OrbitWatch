@@ -8,6 +8,7 @@ import './visual-refresh.css';
 import './cinematic.css';
 import './earth-explorer.css';
 import './live-tracker.css';
+import './report-history.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
