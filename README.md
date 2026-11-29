@@ -68,3 +68,7 @@ The browser regression suite explicitly disables WebGL for its software-renderer
 The Demo has optional original synthesized contact, transfer and completion cues, muted by default. No audio assets, permission requests or streaming services are needed. Sound is an optional stage effect, not actual receiver audio.
 
 - [Final release, event acceptance and senior AWS handoff](docs/final-handoff.md)
+
+## Command-center interface refresh
+
+Main now uses a desktop workspace rail, responsive icon navigation, a six-workspace home directory, separated mission panels and a model-parameter strip. Existing simulation, tracking, evidence and AWS behavior are unchanged. The frozen v0.1.0 event release remains unchanged.

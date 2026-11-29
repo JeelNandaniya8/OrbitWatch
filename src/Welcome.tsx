@@ -1,5 +1,6 @@
 import { useEffect, useState, type PointerEvent } from 'react';
 import Globe from './Globe';
+import WorkspaceIcon from './WorkspaceIcon';
 import Onboarding from './Onboarding';
 import type {AppView} from './appRoute';
 import { formatDuration, formatTime, PASS, REPLAY_START } from './mission';
@@ -77,11 +78,16 @@ export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
         <span className="welcome-earth-caption">Click and drag Earth · scroll to zoom after focus</span>
       </div>
     </div>
-    <div className="home-section-rule"><span>THREE WAYS TO EXPLORE</span><i /><span>CHOOSE YOUR PERSPECTIVE</span></div>
+    <div className="home-section-rule"><span>WORKSPACE DIRECTORY</span><i /><span>CHOOSE YOUR PERSPECTIVE</span></div>
     <div className="welcome-paths" onPointerMove={motion && !reducedMotion ? moveSpotlight : undefined}>
-      <button onClick={onMission}><span className="home-path-number">01</span><div><p className="home-path-kicker">THE MISSION</p><h2>Make the call.</h2><p>Choose a payload. Beat the briefing.</p></div><i aria-hidden="true">↗</i></button>
-      <button onClick={onLab}><span className="home-path-number">02</span><div><p className="home-path-kicker">THE LAB</p><h2>Test the limits.</h2><p>Change one constraint. See the difference.</p></div><i aria-hidden="true">↗</i></button>
-      <button onClick={onArchive}><span className="home-path-number">03</span><div><p className="home-path-kicker">THE ARCHIVE</p><h2>Follow the evidence.</h2><p>Explore the observations behind the story.</p></div><i aria-hidden="true">↗</i></button>
+      {([
+        {view:'mission',number:'01',kicker:'MISSION CONTROL',title:'Make the call.',description:'Choose a payload. Beat the briefing.',action:onMission},
+        {view:'tracker',number:'02',kicker:'SATELLITE TRACKER',title:'Track the orbit.',description:'Compare four spacecraft and predicted contacts.',action:()=>onNavigate('tracker')},
+        {view:'lab',number:'03',kicker:'EXPERIMENT LAB',title:'Test the limits.',description:'Change one constraint. See the difference.',action:onLab},
+        {view:'evidence',number:'04',kicker:'HISTORICAL ARCHIVE',title:'Follow the evidence.',description:'Inspect the independent NASA observations.',action:onArchive},
+        {view:'history',number:'05',kicker:'MISSION LOGBOOK',title:'Review your decisions.',description:'Saved exercises and downloadable reports.',action:()=>onNavigate('history')},
+        {view:'presentation',number:'06',kicker:'STAGE DEMO',title:'Tell the story.',description:'A guided fullscreen presentation.',action:()=>onNavigate('presentation')}
+      ] as const).map(item=><button key={item.view} onClick={item.action}><span className="home-path-icon"><WorkspaceIcon view={item.view}/></span><span className="home-path-number">{item.number} / {item.kicker}</span><div><h2>{item.title}</h2><p>{item.description}</p></div><i aria-hidden="true">↗</i></button>)}
     </div>
   </section>;
 }
