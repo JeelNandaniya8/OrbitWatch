@@ -1,0 +1,67 @@
+import { useEffect, useState } from 'react';
+import Globe from './Globe';
+import { formatDuration, formatTime, PASS, REPLAY_START } from './mission';
+import './welcome.css';
+
+function initialMotion() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try { return window.localStorage.getItem('orbitwatch-frame-motion') !== 'paused'; }
+  catch { return true; }
+}
+
+export default function Welcome({ onMission, onArchive, onLab }: {
+  onMission: () => void; onArchive: () => void; onLab: () => void;
+}) {
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [motion, setMotion] = useState(initialMotion);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => { setReducedMotion(media.matches); if (media.matches) setMotion(false); };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  function toggleMotion() {
+    const next = !motion;
+    setMotion(next);
+    try { window.localStorage.setItem('orbitwatch-frame-motion', next ? 'playing' : 'paused'); }
+    catch { /* The visible control still works when browser storage is unavailable. */ }
+  }
+
+  return <section className={'welcome ' + (motion && !reducedMotion ? 'welcome-motion' : '')} aria-label="Welcome to OrbitWatch">
+    <div className="welcome-hero">
+      <div className="welcome-copy">
+        <p className="home-kicker"><span />MISSION 001 <i>/</i> A NEW PERSPECTIVE</p>
+        <h1><span>Earth moves.</span><span className="home-headline-accent">You decide.</span></h1>
+        <p className="welcome-description">A satellite has minutes to connect. Make the call on what reaches Earth before the briefing.</p>
+        <div className="welcome-actions">
+          <button className="primary" onClick={onMission}>Enter mission control <span aria-hidden="true">↗</span></button>
+          <button className="welcome-secondary" onClick={onArchive}>Explore the evidence <span aria-hidden="true">↗</span></button>
+        </div>
+        <dl className="home-mission-specs">
+          <div><dt>Spacecraft</dt><dd>NOAA-20</dd></div>
+          <div><dt>Receiver</dt><dd>Ahmedabad<small>Fictional site</small></dd></div>
+          <div><dt>Calculated window</dt><dd>{formatDuration(PASS.set - PASS.rise)}</dd></div>
+        </dl>
+        <p className="home-replay-note">28 NOV 2026 <span>/</span> Dated orbit replay · Historical evidence</p>
+      </div>
+      <div className="welcome-stage">
+        <div className="welcome-halo" aria-hidden="true" />
+        <div className="welcome-planet"><Globe time={REPLAY_START} /></div>
+        <div className="home-stage-label"><span />NOAA-20 <i>/</i> PAUSED REPLAY</div>
+        <div className="home-window-label"><span>AHMEDABAD RECEIVER WINDOW</span><strong>{formatTime(PASS.rise)}—{formatTime(PASS.set)} <small>UTC</small></strong></div>
+        <button className="welcome-motion-button" aria-pressed={motion && !reducedMotion} disabled={reducedMotion} onClick={toggleMotion}>
+          <span aria-hidden="true">{motion && !reducedMotion ? 'Ⅱ' : '▷'}</span>
+          {reducedMotion ? 'Reduced motion' : motion ? 'Pause ambience' : 'Animate ambience'}
+        </button>
+        <span className="welcome-earth-caption">Drag Earth to change your perspective</span>
+      </div>
+    </div>
+    <div className="home-section-rule"><span>THREE WAYS TO EXPLORE</span><i /><span>CHOOSE YOUR PERSPECTIVE</span></div>
+    <div className="welcome-paths">
+      <button onClick={onMission}><span className="home-path-number">01</span><div><p className="home-path-kicker">THE MISSION</p><h2>Make the call.</h2><p>Choose a payload. Beat the briefing.</p></div><i aria-hidden="true">↗</i></button>
+      <button onClick={onLab}><span className="home-path-number">02</span><div><p className="home-path-kicker">THE LAB</p><h2>Test the limits.</h2><p>Change one constraint. See the difference.</p></div><i aria-hidden="true">↗</i></button>
+      <button onClick={onArchive}><span className="home-path-number">03</span><div><p className="home-path-kicker">THE ARCHIVE</p><h2>Follow the evidence.</h2><p>Explore the observations behind the story.</p></div><i aria-hidden="true">↗</i></button>
+    </div>
+  </section>;
+}
