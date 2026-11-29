@@ -38,9 +38,7 @@ export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
         <p className="welcome-description">One satellite pass. Two possible payloads. Explore what can reach a receiver before the briefing deadline.</p>
         <div className="welcome-actions">
           <button className="primary" onClick={onMission}>Enter mission control <span aria-hidden="true">↗</span></button>
-          <button className="welcome-secondary" onClick={onArchive}>Explore the evidence <span aria-hidden="true">↗</span></button>
         </div>
-        <div className="welcome-extra-actions"><button className="welcome-secondary" onClick={()=>onNavigate('presentation')}>Watch the demo <span aria-hidden="true">↗</span></button><Onboarding onNavigate={onNavigate}/></div>
         <dl className="home-mission-specs">
           <div><dt>Spacecraft</dt><dd>NOAA-20</dd></div>
           <div><dt>Receiver</dt><dd>Ahmedabad<small>Fictional site</small></dd></div>
@@ -62,7 +60,7 @@ export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
       </div>
     </div>
     <section className="observatory-directory" aria-label="Explore OrbitWatch">
-      <div className="directory-intro"><p className="eyebrow">The observatory</p><h2>From orbit<br/>to evidence.</h2><p>Follow a calculated pass, then investigate the independent observations behind the exercise.</p></div>
+      <div className="directory-intro"><p className="eyebrow">The observatory</p><h2>From orbit<br/>to evidence.</h2><p>Follow a calculated pass, then investigate the independent observations behind the exercise.</p><div className="directory-help"><a href="#presentation" onClick={event=>{event.preventDefault();onNavigate('presentation');}}>Watch the demo <span aria-hidden="true">↗</span></a><Onboarding onNavigate={onNavigate}/></div></div>
       <div className="welcome-paths">
         {([
           ['01','Mission control','Decide which file to send before the briefing.',onMission],

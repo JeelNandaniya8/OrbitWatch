@@ -23,6 +23,10 @@ try{
   await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({schemaVersion:1,source:'aws-lambda',checkedAt:fixture.attemptedAt,groundStation:'not-connected',archive:{status:'available',retained:303,observations:350}})}));
   const visit=async(hash,heading)=>{const start=performance.now();await page.goto(origin+'/#'+hash);await page.getByRole('heading',{name:heading,exact:false}).first().waitFor({timeout:30000});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=3,hash+' horizontal overflow '+overflow+'px at '+viewport.width);metrics.push({viewport:viewport.width,workspace:hash,headingReadyMs:Math.round(performance.now()-start),horizontalOverflowPx:overflow});console.log(viewport.width+'px '+hash+' ready');};
   await visit('home','Earth moves.');
+  const hero=page.locator('.welcome-copy');assert.equal(await hero.getByRole('button').count(),1);assert.equal(await hero.getByRole('button',{name:'Enter mission control'}).count(),1);
+  await page.getByRole('link',{name:'Watch the demo'}).waitFor();
+  await page.getByText('Awaiting connection check',{exact:true}).waitFor();
+  assert.equal(await page.getByText('Awaiting check',{exact:true}).count(),3);
   const appearance=page.getByRole('combobox',{name:'Appearance',exact:true});
   await appearance.selectOption('light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await page.screenshot({path:out+'/light-home-'+viewport.width+'.png',fullPage:true});
@@ -34,9 +38,9 @@ try{
   await page.getByRole('region',{name:'Explore OrbitWatch'}).getByRole('button',{name:/Satellite tracker/}).waitFor();
   await page.screenshot({path:out+'/observatory-home-'+viewport.width+'.png',fullPage:true});
   if(viewport.width===1440){
-   await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
+   await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Archive verified',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
    await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.abort('failed'));
-   await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS connection could not be verified. Try again.',{exact:true}).waitFor();assert.equal(await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).count(),0);
+   await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS connection could not be verified. Try again.',{exact:true}).waitFor();assert.equal(await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).count(),0);await page.getByText('Connection not verified',{exact:true}).waitFor();assert.equal(await page.getByText('Unverified',{exact:true}).count(),3);
    console.log('AWS status success and failure states passed (mocked responses).');
   }
   await page.getByRole('button',{name:'Quick start guide'}).click();await page.getByRole('heading',{name:'Start with the decision'}).waitFor();await page.getByRole('button',{name:'Next',exact:true}).click();await page.getByRole('heading',{name:'Explore the Earth'}).waitFor();await page.getByRole('button',{name:'Skip',exact:true}).click();

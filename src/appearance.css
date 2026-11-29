@@ -70,3 +70,22 @@ body{background:var(--color-canvas);color:var(--color-text)}
 .header-nav button:focus-visible{outline-offset:-3px}
 .home-stage-label>span,.receiver-dot{background:#b8cce3}
 :root[data-theme=light] .welcome-planet .globe-instruction{color:var(--stage-muted)}
+
+/* UX review polish: a single hero action, legible source metadata, explicit status states. */
+.welcome-copy .welcome-actions{margin-bottom:28px}
+.home-replay-note{font-size:13px;line-height:1.65;color:var(--color-muted)}
+.home-mission-specs dt,.home-mission-specs small,.welcome-earth-caption{color:var(--color-muted);font-size:12px}
+.home-kicker{font-size:13px;color:var(--color-muted)}
+.directory-help{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:14px}
+.directory-help a,.directory-guide-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--color-accent);background:none;padding:0;border:0}
+.directory-help a:hover,.directory-guide-link:hover{color:var(--color-accent-hover)}
+.aws-check-summary{display:flex;align-items:center;flex-wrap:wrap;gap:9px 12px;margin-top:16px;padding:12px 14px;border:1px solid var(--color-line);border-radius:12px;background:var(--color-inset);font-size:13px;color:var(--color-muted)}
+.aws-check-summary strong{font-weight:600;color:var(--color-text)}
+.aws-check-summary>span:last-child{margin-left:auto}
+.aws-check-dot{width:9px;height:9px;border:1px solid currentColor;border-radius:50%;color:var(--color-muted);flex-shrink:0}
+.aws-status[data-check-state=verified] .aws-check-dot{background:var(--color-success);color:var(--color-success)}
+.aws-status:is([data-check-state=failed],[data-check-state=unavailable],[data-check-state=unconfigured]) .aws-check-dot{background:var(--color-amber);color:var(--color-amber)}
+.aws-status[data-check-state=checking] .aws-check-dot{background:var(--color-accent);color:var(--color-accent)}
+.aws-status .aws-check-policy{font-size:12px;color:var(--color-muted)}
+.aws-chain li[data-service-state=failed] small,.aws-chain li[data-service-state=unconfigured] small{color:var(--color-amber)}
+@media(max-width:600px){.aws-check-summary>span:last-child{margin-left:21px;flex-basis:100%}.home-mission-specs dt{font-size:11px}.welcome-earth-caption{font-size:10px}}
