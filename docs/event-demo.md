@@ -63,3 +63,5 @@ OrbitWatch helps a mission operator explore how predicted satellite visibility c
 **Can it scale?** Static assets and browser-side calculations avoid a per-visitor orbital compute backend. Real contact planning and operational scale have not been validated.
 
 **What is the next milestone?** Authorized Ground Station / Digital Twin integration, validated receiver and radio constraints, independent geometry verification and actual measured performance.
+
+Optional stage sound: click **Sound off** to enable quiet synthesized event cues. Test venue audio first; the demo begins muted and never depends on audio. Disable it at any time.

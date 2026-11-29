@@ -1,3 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {demoDelivery,demoEnd,moveChapter,DEMO_CHAPTERS} from './demoFlow';import {PASS,calculateTransferProgress} from './mission';
 test('chapter navigation is bounded',()=>{assert.equal(moveChapter(0,-1),0);assert.equal(moveChapter(DEMO_CHAPTERS.length-1,1),DEMO_CHAPTERS.length-1);assert.equal(moveChapter(1,1),2);});
 test('presentation reuses historical mission delivery calculations',()=>{assert.equal(demoDelivery('brief',false).onTime,true);assert.equal(demoDelivery('context',false).onTime,false);assert.equal(demoDelivery('context',true).onTime,true);for(const p of ['brief','context'] as const){const d=demoDelivery(p,false);assert.ok(demoEnd(p,false)<=PASS.set);assert.equal(calculateTransferProgress(demoEnd(p,false),d),100);}});
+
+import {crossedCues} from './missionAudio';
+test('audio cues occur only on forward threshold crossings, final cue takes priority',()=>{assert.deepEqual(crossedCues(0,15,10,20,40,true),['contact']);assert.deepEqual(crossedCues(15,25,10,20,40,true),['transfer']);assert.deepEqual(crossedCues(25,40,10,20,40,true),['complete']);assert.deepEqual(crossedCues(0,50,10,20,40,false),['closed']);assert.deepEqual(crossedCues(40,0,10,20,40,true),[]);assert.deepEqual(crossedCues(40,40,10,20,40,true),[]);});

@@ -64,3 +64,5 @@ The browser regression suite explicitly disables WebGL for its software-renderer
 - [Event walkthrough, preflight checklist and judges' Q&A](docs/event-demo.md)
 
 - [Measured browser validation and performance record](docs/validation.md)
+
+The Demo has optional original synthesized contact, transfer and completion cues, muted by default. No audio assets, permission requests or streaming services are needed. Sound is an optional stage effect, not actual receiver audio.
