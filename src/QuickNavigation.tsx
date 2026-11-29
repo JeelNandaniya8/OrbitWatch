@@ -11,9 +11,8 @@ const destinations = [
   { id: 'methods', title: 'Sources & methods', description: 'Understand the model and its boundaries', mark: '04' },
 ] as const;
 
-export default function QuickNavigation({ onNavigate, triggerVisible = true }: {
+export default function QuickNavigation({ onNavigate }: {
   onNavigate: (id: typeof destinations[number]['id']) => void;
-  triggerVisible?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -45,7 +44,7 @@ export default function QuickNavigation({ onNavigate, triggerVisible = true }: {
   }, []);
 
   return <>
-    <button ref={trigger} className="quick-nav-trigger" hidden={!triggerVisible} onClick={openNavigation}
+    <button ref={trigger} className="quick-nav-trigger" onClick={openNavigation}
       aria-label="Open quick navigation" aria-haspopup="dialog">Explore <kbd>{shortcut}</kbd></button>
     <dialog ref={dialog} className="quick-nav-dialog" aria-labelledby="quick-nav-heading"
       onClose={() => { if (!navigating.current) (returnFocus.current?.isConnected ? returnFocus.current : trigger.current)?.focus(); }}>

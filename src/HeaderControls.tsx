@@ -10,7 +10,7 @@ export default function HeaderControls({view,onNavigate,onNewMission,archiveStat
  const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!document.querySelector('dialog[open]')){setOpen(null);(open==='notifications'?bell:account).current?.focus();}};
  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};},[open]);
  const go=(next:AppView)=>{setOpen(null);onNavigate(next);};
- return <div className="header-right approved-header-controls" data-workspace-open={open==='workspace'} ref={root}>
+ return <div className="header-right approved-header-controls" ref={root}>
   <button ref={bell} className="header-icon-button" aria-label="Notifications" aria-expanded={open==='notifications'} aria-controls="orbitwatch-notifications" onClick={()=>setOpen(open==='notifications'?null:'notifications')}>
    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
    {archiveState==='unavailable'&&<i className="header-notification-dot" aria-hidden="true"/>}
@@ -23,12 +23,12 @@ export default function HeaderControls({view,onNavigate,onNewMission,archiveStat
    <p className="header-popover-status"><strong>Historical archive</strong><span>{archiveState==='ready'?'Local archive loaded':archiveState==='loading'?'Loading local archive…':'Local archive unavailable'}</span></p>
    <p className="header-popover-status"><strong>Ground Station</strong><span>Not connected</span></p>
   </section>
-  <section id="orbitwatch-workspace-menu" className="header-popover" hidden={open!=='workspace'} aria-label="Workspace menu">
+  <section id="orbitwatch-workspace-menu" className="header-popover" data-open={open==='workspace'} aria-label="Workspace menu">
    <h2>Team OrbitOps</h2><p className="header-popover-note">Local workspace · no sign-in</p>
    <button className="header-menu-item" onClick={()=>{setOpen(null);onNewMission();}}>New mission <span aria-hidden="true">↗</span></button>
    <button className="header-menu-item" aria-current={view==='history'?'page':undefined} onClick={()=>go('history')}>History <span aria-hidden="true">↗</span></button>
    <button className="header-menu-item" aria-current={view==='methods'?'page':undefined} onClick={()=>go('methods')}>Methods <span aria-hidden="true">↗</span></button>
+   <QuickNavigation onNavigate={go}/>
   </section>
-  <QuickNavigation onNavigate={go} triggerVisible={open==='workspace'}/>
  </div>;
 }

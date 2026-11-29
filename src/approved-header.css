@@ -16,9 +16,9 @@
 .header-popover-status span{color:#bac8df;font-size:12px}
 .header-menu-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:12px 8px;color:#e5ebf8;font-size:13px;min-height:44px}
 .header-menu-item:hover,.header-menu-item[aria-current=page]{background:#263a57;color:#fff}
-.approved-header-controls>.quick-nav-trigger{display:none}
-.approved-header-controls[data-workspace-open=true]>.quick-nav-trigger{position:absolute;display:flex;right:16px;top:calc(100% + 232px);width:calc(min(280px,100vw - 24px) - 32px);z-index:26;justify-content:space-between;border-radius:8px;background:#223451;color:#edf1fb}
-#orbitwatch-workspace-menu{padding-bottom:70px}
+#orbitwatch-workspace-menu[data-open=false]{display:contents}
+#orbitwatch-workspace-menu[data-open=false]>:not(dialog){display:none}
+#orbitwatch-workspace-menu[data-open=true]>.quick-nav-trigger{display:flex;width:100%;margin-top:8px;justify-content:space-between;border-radius:8px;background:#223451;color:#edf1fb;min-height:44px}
 .app-header .brand{margin-right:0}
 @media(min-width:1101px){.app-header .header-nav{margin-left:auto;margin-right:auto}.app-header .approved-header-controls{padding-left:14px;border-left:1px solid #2b3c58}}
 @media(max-width:850px){.app-header .header-nav{gap:6px;padding:10px 1px 8px;justify-content:flex-start}.app-header .header-nav button{flex:0 0 auto;min-height:44px;font-size:13px;padding:9px 13px}.app-header .approved-header-controls{margin-left:auto;gap:4px}}
