@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent } from 'react';
 import Globe from './Globe';
 import { formatDuration, formatTime, PASS, REPLAY_START } from './mission';
 import './welcome.css';
+
+function moveSpotlight(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+  const card = event.target.closest<HTMLButtonElement>('button');
+  if (!card || !event.currentTarget.contains(card)) return;
+  const bounds = card.getBoundingClientRect();
+  card.style.setProperty('--spot-x', (event.clientX - bounds.left) + 'px');
+  card.style.setProperty('--spot-y', (event.clientY - bounds.top) + 'px');
+}
 
 function initialMotion() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -47,6 +56,14 @@ export default function Welcome({ onMission, onArchive, onLab }: {
       </div>
       <div className="welcome-stage">
         <div className="welcome-halo" aria-hidden="true" />
+        <div className="cinema-stars" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: ((i * 37 + 13) % 97) + '%', top: ((i * 53 + 9) % 91) + '%' }} />)}
+        </div>
+        <svg className="cinema-hud" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+          <circle cx="300" cy="300" r="281" strokeDasharray="2 13" className="hud-ticks" />
+          <path d="M300 14 A286 286 0 0 1 586 300 M300 586 A286 286 0 0 1 14 300" className="hud-arcs" />
+          <path d="M300 6v21 M300 573v21 M6 300h21 M573 300h21" className="hud-cross" />
+        </svg>
         <div className="welcome-planet"><Globe time={REPLAY_START} /></div>
         <div className="home-stage-label"><span />NOAA-20 <i>/</i> PAUSED REPLAY</div>
         <div className="home-window-label"><span>AHMEDABAD RECEIVER WINDOW</span><strong>{formatTime(PASS.rise)}—{formatTime(PASS.set)} <small>UTC</small></strong></div>
@@ -58,7 +75,7 @@ export default function Welcome({ onMission, onArchive, onLab }: {
       </div>
     </div>
     <div className="home-section-rule"><span>THREE WAYS TO EXPLORE</span><i /><span>CHOOSE YOUR PERSPECTIVE</span></div>
-    <div className="welcome-paths">
+    <div className="welcome-paths" onPointerMove={motion && !reducedMotion ? moveSpotlight : undefined}>
       <button onClick={onMission}><span className="home-path-number">01</span><div><p className="home-path-kicker">THE MISSION</p><h2>Make the call.</h2><p>Choose a payload. Beat the briefing.</p></div><i aria-hidden="true">↗</i></button>
       <button onClick={onLab}><span className="home-path-number">02</span><div><p className="home-path-kicker">THE LAB</p><h2>Test the limits.</h2><p>Change one constraint. See the difference.</p></div><i aria-hidden="true">↗</i></button>
       <button onClick={onArchive}><span className="home-path-number">03</span><div><p className="home-path-kicker">THE ARCHIVE</p><h2>Follow the evidence.</h2><p>Explore the observations behind the story.</p></div><i aria-hidden="true">↗</i></button>
