@@ -8,8 +8,38 @@ function cached():OrbitFeed|null{try{const value=localStorage.getItem(cacheKey);
 export default function LiveTracker(){
  const [feed,setFeed]=useState<OrbitFeed|null>(cached),[id,setId]=useState<number>(43013),[now,setNow]=useState(Date.now()/1000),[loading,setLoading]=useState(false),[notice,setNotice]=useState(''),[refresh,setRefresh]=useState(0),[imported,setImported]=useState<OrbitRecord|null>(null),[size,setSize]=useState(3),[rate,setRate]=useState(.1);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()/1000),1000);return()=>clearInterval(timer);},[]);
- useEffect(()=>{const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),12000);setLoading(true);setNotice('');
- fetch(FEED_URL,{signal:controller.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Snapshot unavailable');return r.json();}).then(parseFeed).then(value=>{if(controller.signal.aborted)return;setFeed(value);try{localStorage.setItem(cacheKey,JSON.stringify(value));}catch{}setNotice(value.records.length?'Cached orbital feed loaded.':'Feed has no usable records yet.');}).catch(()=>{if(!controller.signal.aborted)setNotice('Feed unavailable. Previously cached or manually imported elements can still be used.');}).finally(()=>{clearTimeout(timer);if(!controller.signal.aborted)setLoading(false);});return()=>{clearTimeout(timer);controller.abort();};},[refresh]);
+ useEffect(()=>{
+  let disposed=false;
+  const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),12000);
+  let fallbackController:AbortController|undefined, fallbackTimer:number|undefined;
+  setLoading(true);setNotice('');
+  const load=async()=>{
+   try{
+    const response=await fetch(FEED_URL,{signal:controller.signal,cache:'no-cache'});
+    if(!response.ok)throw Error('Snapshot unavailable');
+    const value=parseFeed(await response.json());
+    if(!value.records.length)throw Error('Snapshot has no usable records');
+    if(disposed)return;
+    setFeed(value);try{localStorage.setItem(cacheKey,JSON.stringify(value));}catch{}
+    setNotice('Shared orbital feed loaded.');
+   }catch{
+    if(disposed)return;
+    try{
+     fallbackController=new AbortController();
+     fallbackTimer=window.setTimeout(()=>fallbackController?.abort(),8000);
+     const response=await fetch('./data/current-orbits.json',{signal:fallbackController.signal});
+     if(!response.ok)throw Error('Bundled snapshot unavailable');
+     const value=parseFeed(await response.json());
+     if(!value.records.length)throw Error('Bundled snapshot has no usable records');
+     if(disposed)return;
+     setFeed(previous=>previous&&Date.parse(previous.attemptedAt)>Date.parse(value.attemptedAt)?previous:value);
+     setNotice('Shared feed unavailable. Using a saved orbital snapshot; check the element epoch.');
+    }catch{if(!disposed)setNotice('Feed unavailable. Previously cached or manually imported elements can still be used.');}
+   }finally{clearTimeout(timer);if(fallbackTimer!==undefined)clearTimeout(fallbackTimer);if(!disposed)setLoading(false);}
+  };
+  void load();
+  return()=>{disposed=true;clearTimeout(timer);if(fallbackTimer!==undefined)clearTimeout(fallbackTimer);controller.abort();fallbackController?.abort();};
+ },[refresh]);
  const record=imported?.id===id?imported:feed?.records.find(r=>r.id===id);
  const quality=record?epochState(record.epoch,now):'expired';
  const usable=record&&quality!=='expired'?record:null;

@@ -36,3 +36,5 @@ Use **Check AWS services** to verify the historical cloud archive on demand. No 
 ## Current orbital tracking
 
 Tracker supports NOAA-20, Suomi NPP, NOAA-21 and ISS. A scheduled GitHub Actions job caches published CelesTrak GP JSON in the separate `orbital-data` branch every six hours; the browser reads only that snapshot, never polls CelesTrak directly, and locally propagates positions once per second. Upstream failures retain previous valid records; expired epochs block current tracking. Manual GP JSON import is supported. Contact windows and payload plans are simulated with a fictional Ahmedabad receiver, not actual contact reservations. The historical mission remains unchanged.
+
+The initial verified four-satellite snapshot is bundled as an offline fallback. Its epoch remains visible and the same seven-day expiration guard applies; it is never presented as freshly downloaded data.
