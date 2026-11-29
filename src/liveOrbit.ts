@@ -1,5 +1,5 @@
 import {json2satrec} from 'satellite.js';
-import {positionAt,orbitGuideAt,calculateDelivery,ELEVATION_MASK,type OrbitModel,type Pass} from './mission';
+import {positionAt,orbitGuideAt,calculateDelivery,ELEVATION_MASK,DEFAULT_RECEIVER,type Receiver,type OrbitModel,type Pass} from './mission';
 export const SATELLITES=[{id:43013,name:'NOAA-20',type:'Earth observation'},{id:37849,name:'Suomi NPP',type:'Earth observation'},{id:54234,name:'NOAA-21',type:'Earth observation'},{id:25544,name:'ISS',type:'Space station'}] as const;
 export const FEED_URL='https://raw.githubusercontent.com/JeelNandaniya8/OrbitWatch/orbital-data/current-orbits.json';
 export const MAX_EPOCH_AGE=7*86400;
@@ -28,9 +28,9 @@ export function parseFeed(raw:unknown):OrbitFeed{
  const records:OrbitRecord[]=[];for(const item of data.records){try{if(!item||typeof item!=='object')continue;const r=parseRecord(item.elements,Number(item.id),item.fetchedAt);if(!records.some(x=>x.id===r.id))records.push(r);}catch{/* Invalid records are excluded, not replaced with fabricated data. */}}
  return {records,attemptedAt:data.attemptedAt,errors:data.errors&&typeof data.errors==='object'?data.errors as Record<string,string>:{}};
 }
-export function makeModel(record:OrbitRecord):OrbitModel{
+export function makeModel(record:OrbitRecord,receiver:Receiver=DEFAULT_RECEIVER):OrbitModel{
  const sat=json2satrec(record.elements), name=SATELLITES.find(s=>s.id===record.id)?.name||String(record.id);
- return {name,historical:false,positionAt:t=>positionAt(t,sat),orbitGuideAt:t=>orbitGuideAt(t,sat)};
+ return {name,historical:false,receiver,positionAt:t=>positionAt(t,sat,receiver),orbitGuideAt:t=>orbitGuideAt(t,sat)};
 }
 export function epochState(epoch:number,now:number){const age=now-epoch;return age< -3600||age>MAX_EPOCH_AGE?'expired':age>FRESH_EPOCH_AGE?'stale':'recent';}
 export function predictWindows(model:OrbitModel,start:number,horizon=86400,mask=ELEVATION_MASK):Pass[]{

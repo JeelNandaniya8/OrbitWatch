@@ -13,6 +13,8 @@ import elements from './ephemeris.json';
 export const REPLAY_START = Date.parse('2026-11-28T07:19:00Z') / 1000;
 export const REPLAY_END = Date.parse('2026-11-28T07:30:00Z') / 1000;
 export const OBSERVER = { latitude: 23.03, longitude: 72.58, height: 0 };
+export type Receiver = typeof OBSERVER & {name:string};
+export const DEFAULT_RECEIVER:Receiver = {...OBSERVER,name:'Ahmedabad'};
 export const ELEVATION_MASK = 10;
 export const SETUP_SECONDS = 60;
 export const EARLY_DEADLINE = Date.parse('2026-11-28T07:24:00Z') / 1000;
@@ -31,7 +33,7 @@ export type Position = {
 
 const satellite = json2satrec({ ...elements, EPHEMERIS_TYPE: 0, CLASSIFICATION_TYPE: 'U' });
 
-export function positionAt(seconds: number, record: ReturnType<typeof json2satrec> = satellite): Position {
+export function positionAt(seconds: number, record: ReturnType<typeof json2satrec> = satellite, receiver:typeof OBSERVER=OBSERVER): Position {
   const date = new Date(seconds * 1000);
   const result = propagate(record, date);
   if (!result || !result.position || typeof result.position === 'boolean') {
@@ -41,9 +43,9 @@ export function positionAt(seconds: number, record: ReturnType<typeof json2satre
   const geographic = eciToGeodetic(result.position, siderealTime);
   const fixed = eciToEcf(result.position, siderealTime);
   const look = ecfToLookAngles({
-    latitude: OBSERVER.latitude * Math.PI / 180,
-    longitude: OBSERVER.longitude * Math.PI / 180,
-    height: OBSERVER.height,
+    latitude: receiver.latitude * Math.PI / 180,
+    longitude: receiver.longitude * Math.PI / 180,
+    height: receiver.height,
   }, fixed);
   return {
     latitude: degreesLat(geographic.latitude),
@@ -171,5 +173,5 @@ export function downloadFile(name: string, content: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export type OrbitModel={name:string;positionAt:(seconds:number)=>Position;orbitGuideAt:(seconds:number)=>OrbitPoint[];historical:boolean};
-export const REPLAY_MODEL:OrbitModel={name:'NOAA-20',positionAt,orbitGuideAt,historical:true};
+export type OrbitModel={name:string;positionAt:(seconds:number)=>Position;orbitGuideAt:(seconds:number)=>OrbitPoint[];historical:boolean;receiver?:Receiver};
+export const REPLAY_MODEL:OrbitModel={name:'NOAA-20',positionAt,orbitGuideAt,historical:true,receiver:DEFAULT_RECEIVER};

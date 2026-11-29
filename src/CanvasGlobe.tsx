@@ -5,7 +5,7 @@ import { bindEarthNavigation, clampLatitude, clampZoom, createEarthFlight, dragE
 import { drawPlaceLabels } from './earthPlaces';
 import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
-import { ELEVATION_MASK, OBSERVER, REPLAY_MODEL, VISUAL_EARTH_RADIUS_KM, type OrbitPoint, type OrbitModel } from './mission';
+import { ELEVATION_MASK, OBSERVER, DEFAULT_RECEIVER, REPLAY_MODEL, VISUAL_EARTH_RADIUS_KM, type OrbitPoint, type OrbitModel } from './mission';
 
 let earthImage: Promise<HTMLImageElement> | undefined;
 
@@ -91,7 +91,7 @@ export function drawOrbitGuide(ctx:CanvasRenderingContext2D, points:OrbitPoint[]
   ctx.restore();
 }
 
-export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: ScreenPoint, spacecraft: ScreenPoint, width: number, height: number, satelliteName='NOAA-20') {
+export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: ScreenPoint, spacecraft: ScreenPoint, width: number, height: number, satelliteName='NOAA-20',receiverName='Ahmedabad') {
   const label = (point: ScreenPoint, title: string, accent: string, side: number, lift: number) => {
     ctx.font = '500 10px "IBM Plex Mono", monospace';
     const padding = 7;
@@ -131,7 +131,7 @@ export function drawMissionMarkers(ctx: CanvasRenderingContext2D, station: Scree
     ctx.beginPath();
     ctx.arc(station.x, station.y, 2, 0, Math.PI * 2);
     ctx.fill();
-    label(station, 'Ahmedabad', '#bbf3f7', -1, -12);
+    label(station, receiverName, '#bbf3f7', -1, -12);
   }
   if (spacecraft.visible) {
     ctx.save();
@@ -166,6 +166,7 @@ export default function CanvasGlobe({ time, model=REPLAY_MODEL }: { time: number
   const [imagery, setImagery] = useState('Loading imagery…');
   const retryImage = useRef<(() => void) | null>(null);
   const clock = useRef(time);
+  const receiver=model.receiver??DEFAULT_RECEIVER;
   const redraw = useRef<(() => void) | null>(null);
   const actions = useRef<EarthActions | null>(null);
   clock.current = time;
@@ -287,7 +288,7 @@ export default function CanvasGlobe({ time, model=REPLAY_MODEL }: { time: number
       const guide=model.orbitGuideAt(clock.current), current=guide[0];
       if(showOrbit)drawOrbitGuide(context,guide,project);
       const spacecraft = project(current.latitude,current.longitude,current.altitude);
-      const station = project(OBSERVER.latitude, OBSERVER.longitude);
+      const station = project(receiver.latitude, receiver.longitude);
       if (station.visible && spacecraft.visible && sat.elevation >= ELEVATION_MASK) {
         context.beginPath();
         context.moveTo(station.x, station.y);
@@ -299,7 +300,7 @@ export default function CanvasGlobe({ time, model=REPLAY_MODEL }: { time: number
         context.setLineDash([]);
       }
       if(showLabels) drawPlaceLabels(context,project,width,height,zoom,focusedPlace,[station,spacecraft]);
-      drawMissionMarkers(context, station, spacecraft, width, height, model.name);
+      drawMissionMarkers(context, station, spacecraft, width, height, model.name,receiver.name);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     redraw.current = schedule;
@@ -374,11 +375,11 @@ export default function CanvasGlobe({ time, model=REPLAY_MODEL }: { time: number
       redraw.current = null;
       actions.current = null;
     };
-  }, [model]);
+  }, [model,receiver]);
 
   return <>
     <canvas className="software-globe" ref={canvas} tabIndex={0} role="img"
-      aria-label={`Interactive Earth with calculated ${model.name} position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom.`} />
+      aria-label={`Interactive Earth with calculated ${model.name} position and ${receiver.name} receiver. Click and drag to rotate. Focus and scroll to zoom.`} />
     {textureError && <p className="texture-error">Earth imagery unavailable. Orbit geometry is still calculated. <button type="button" onClick={() => retryImage.current?.()}>Retry image</button></p>}
     <GlobeTools actions={actions} imagery={imagery} satelliteName={model.name} />
     <p className="globe-instruction">Click and drag to rotate. Focus and scroll to zoom</p>

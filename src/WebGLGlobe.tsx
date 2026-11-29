@@ -5,7 +5,7 @@ import { drawPlaceLabels } from './earthPlaces';
 import { borders } from './earthBorders';
 import GlobeTools from './GlobeTools';
 import CanvasGlobe, { coverageRim, drawMissionMarkers, drawOrbitGuide, drawStarfield, EARTH_RADIUS_KM, HOME_VIEW, loadEarthImage } from './CanvasGlobe';
-import { ELEVATION_MASK, OBSERVER, REPLAY_MODEL, type OrbitModel } from './mission';
+import { ELEVATION_MASK, DEFAULT_RECEIVER, REPLAY_MODEL, type OrbitModel } from './mission';
 
 const DEG = Math.PI / 180;
 
@@ -17,6 +17,7 @@ function location(latitude: number, longitude: number, radius = 1) {
 export default function Globe({ time, model=REPLAY_MODEL }: { time: number; model?:OrbitModel }) {
   const container = useRef<HTMLDivElement>(null);
   const clock = useRef(time);
+  const receiver=model.receiver??DEFAULT_RECEIVER;
   const redraw = useRef<(() => void) | null>(null);
   const controller = useRef<EarthActions | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -42,7 +43,7 @@ export default function Globe({ time, model=REPLAY_MODEL }: { time: number; mode
     const view = renderer.domElement;
     view.tabIndex = 0;
     view.style.position = 'relative';
-    view.setAttribute('aria-label', 'Interactive Earth with calculated '+model.name+' position and Ahmedabad receiver. Click and drag to rotate. Focus and scroll to zoom.');
+    view.setAttribute('aria-label', 'Interactive Earth with calculated '+model.name+' position and '+receiver.name+' receiver. Click and drag to rotate. Focus and scroll to zoom.');
     view.setAttribute('role', 'img');
 
     const canvasLayer = () => {
@@ -166,7 +167,7 @@ export default function Globe({ time, model=REPLAY_MODEL }: { time: number; mode
     if(model.historical) line(coverageRim.map(p => location(p.latitude, p.longitude, 1.002)),
       new THREE.LineDashedMaterial({ color: 0x87ebe5, dashSize: 0.011, gapSize: 0.019, transparent: true, opacity: 0.66 }));
 
-    const station = location(OBSERVER.latitude, OBSERVER.longitude);
+    const station = location(receiver.latitude, receiver.longitude);
     const signal = line([station, station],
       new THREE.LineDashedMaterial({ color: 0x8cf2ea, dashSize: 0.014, gapSize: 0.020, transparent: true, opacity: 0.9 }));
     signal.frustumCulled = false;
@@ -198,7 +199,7 @@ export default function Globe({ time, model=REPLAY_MODEL }: { time: number; mode
       annotation.clearRect(0, 0, width, height);
       if(showOrbit)drawOrbitGuide(annotation,guide,(lat,lon,alt)=>screenPoint(location(lat,lon,1+alt/EARTH_RADIUS_KM)));
       if(showLabels) drawPlaceLabels(annotation,(lat,lon)=>screenPoint(location(lat,lon,1)),width,height,earthView.zoom,focusedPlace,[screenPoint(station),screenPoint(spacecraft)]);
-      drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height, model.name);
+      drawMissionMarkers(annotation, screenPoint(station), screenPoint(spacecraft), width, height, model.name,receiver.name);
     }
     const apply=()=>{updateCamera();schedule();};
     const flight=createEarthFlight(next=>{earthView=next;apply();});
@@ -263,7 +264,7 @@ export default function Globe({ time, model=REPLAY_MODEL }: { time: number; mode
       markers.remove();
       view.remove();
     };
-  }, [unavailable,model]);
+  }, [unavailable,model,receiver]);
 
   return (
     <div className="globe-wrapper" data-renderer={unavailable ? 'software' : 'webgl'}>

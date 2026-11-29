@@ -36,7 +36,7 @@ export default function Methods() {
     <article className="methods-workbook" aria-labelledby="methods-title">
       <header className="mw-heading">
         <h1 id="methods-title">How OrbitWatch works</h1>
-        <p>Trace the path from orbital elements to a predicted pass, then check what an assumed transfer can deliver before the briefing. The separate Tracker workspace uses current published elements when available; it never changes the dated NOAA-20 mission or implies a live downlink.</p>
+        <p>Trace the path from orbital elements to a predicted pass, then check what an assumed transfer can deliver before the briefing. The separate Tracker workspace uses current published elements when available. Its six receiver locations and four disaster scenarios are hypothetical. Its recommendation compares complete simulated file delivery by a scenario deadline, not actual sensor coverage or ground station booking; it never changes the dated NOAA-20 mission or implies a live downlink.</p>
       </header>
 
       <section className="mw-clocks" aria-labelledby="mw-clocks-heading">

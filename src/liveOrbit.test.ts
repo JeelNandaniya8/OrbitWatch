@@ -5,3 +5,12 @@ test('reject mismatched and malformed elements, distinguish stale and expired',(
 test('contact planner does not count time before current instant',()=>{const p={rise:100,set:300,peak:200,peakElevation:20};assert.equal(contactPlan(p,3,.1,200).capacityMB,4);assert.equal(contactPlan(p,27,.1,200).fits,false);});
 
 test('captured CelesTrak snapshot validates and propagates all four supported satellites',()=>{const raw=JSON.parse(readFileSync(new URL('../public/data/current-orbits.json',import.meta.url),'utf8'));const snapshot=parseFeed(raw);assert.equal(snapshot.records.length,4);for(const r of snapshot.records){const model=makeModel(r);const p=model.positionAt(Date.parse(snapshot.attemptedAt)/1000);assert.ok(Number.isFinite(p.altitude)&&p.altitude>100&&p.altitude<2500);assert.equal(model.orbitGuideAt(r.epoch).length,241);}});
+
+import {RECEIVERS,SCENARIOS,compareContacts} from './contactStrategy';
+test('receiver changes look angles but not spacecraft coordinates',()=>{const r=parseRecord(elements,43013,fetched);const a=makeModel(r,RECEIVERS[0]).positionAt(REPLAY_START),b=makeModel(r,RECEIVERS[4]).positionAt(REPLAY_START);assert.equal(a.latitude,b.latitude);assert.equal(a.longitude,b.longitude);assert.notEqual(a.elevation,b.elevation);assert.notEqual(a.range,b.range);});
+test('strategy ranks earliest feasible recent Earth-observation contact and excludes ISS and stale data',()=>{
+ const r=parseRecord(elements,43013,fetched), now=r.epoch+3600;
+ const pass=(offset:number,duration:number)=>({rise:now+offset,set:now+offset+duration,peak:now+offset+duration/2,peakElevation:30});
+ const candidates=[{record:r,windows:[pass(100,600)]},{record:{...r,id:37849},windows:[pass(10,600)]},{record:{...r,id:25544},windows:[pass(0,600)]},{record:{...r,id:54234,epoch:now-3*86400},windows:[pass(0,600)]}];
+ const ranked=compareContacts(candidates,3,.1,now,now+900);assert.equal(ranked[0].satellite.id,37849);assert.equal(ranked.filter(x=>x.recommendable).length,2);assert.equal(compareContacts(candidates,27,.05,now,now+100).some(x=>x.recommendable),false);assert.equal(RECEIVERS.length,6);assert.equal(SCENARIOS.length,4);
+});
