@@ -69,3 +69,7 @@ Optional stage sound: click **Sound off** to enable quiet synthesized event cues
 ## Latest public service check
 
 On 29 November 2026 at 13:48:18 UTC the existing read-only AWS endpoint returned schemaVersion 1, source aws-lambda, archive available, 350 observations, 303 retained, groundStation not-connected, receivedFromGroundStation false. This is a point-in-time endpoint check, not billing verification or a permanent availability guarantee. Browser regression tests separately exercise mocked success/failure and cached feed fallback.
+
+## Offline package acceptance
+
+Download the `orbitwatch-offline-demo` artifact from a successful CI run, unzip it, and run `node scripts/preview.mjs` with Node.js 22 or newer. No npm install is required. The dedicated offline acceptance test starts the packaged server and blocks all external browser requests. It checks the dated replay, PDF download, local history, historical archive and bundled orbital fallback. Orbital freshness still depends on the actual epoch; AWS status requires connectivity. Rehearse on the venue laptop before presenting.
