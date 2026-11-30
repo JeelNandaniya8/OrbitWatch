@@ -1,24 +1,24 @@
-/* One fixed appearance: neutral paper, ink, system-style blue. Optical viewers remain dark. */
+/* Fixed orbital workspace: deep navy, graphite and ice blue. */
 :root {
-  color-scheme: light;
-  --color-canvas: #f7f7f8;
-  --color-glow: #e8eaee;
-  --color-surface: #ffffff;
-  --color-inset: #f0f1f3;
-  --color-raised: #fafafb;
-  --color-hover: #e9eaed;
-  --color-selected: #e3ecf9;
-  --color-line: #d9dce1;
-  --color-edge: #767d88;
-  --color-text: #202124;
-  --color-muted: #51565e;
-  --color-faint: #626873;
-  --color-accent: #0055b8;
-  --color-accent-hover: #00458f;
-  --color-inverse: #ffffff;
-  --color-amber: #79500c;
-  --color-amber-surface: #fff3df;
-  --color-success: #176147;
-  --color-success-surface: #e6f5ed;
-  --color-action: #0060c9;
+  color-scheme: dark;
+  --color-canvas: #0b111b;
+  --color-glow: #172434;
+  --color-surface: #131d2a;
+  --color-inset: #0e1722;
+  --color-raised: #1a2737;
+  --color-hover: #223244;
+  --color-selected: #203a50;
+  --color-line: #2b3b4e;
+  --color-edge: #8193a8;
+  --color-text: #edf3fa;
+  --color-muted: #b7c6d7;
+  --color-faint: #9caec3;
+  --color-accent: #a6d7ff;
+  --color-accent-hover: #c4e5ff;
+  --color-inverse: #102030;
+  --color-amber: #f3ca91;
+  --color-amber-surface: #392d22;
+  --color-success: #a6dfc2;
+  --color-success-surface: #1b382e;
+  --color-action: #a6d7ff;
 }

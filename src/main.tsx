@@ -17,7 +17,7 @@ import './usability.css';
 import './console-layout.css';
 import './mission-workspace.css';
 
-document.documentElement.dataset.theme = 'light';
+document.documentElement.dataset.theme = 'dark';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

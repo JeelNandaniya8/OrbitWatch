@@ -24,9 +24,10 @@ try{
   const visit=async(hash,heading)=>{const start=performance.now();await page.goto(origin+'/#'+hash);await page.getByRole('heading',{name:heading,exact:false}).first().waitFor({timeout:30000});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=3,hash+' horizontal overflow '+overflow+'px at '+viewport.width);metrics.push({viewport:viewport.width,workspace:hash,headingReadyMs:Math.round(performance.now()-start),horizontalOverflowPx:overflow});console.log(viewport.width+'px '+hash+' ready');};
   await page.goto(origin+'/');await page.getByRole('heading',{name:'Mission control',exact:true}).waitFor();
   assert.equal(await page.getByRole('combobox',{name:'Appearance',exact:true}).count(),0);
-  await page.evaluate(()=>localStorage.setItem('orbitwatch-appearance','dark'));
-  await page.emulateMedia({colorScheme:'dark'});await page.reload();await page.getByRole('heading',{name:'Mission control',exact:true}).waitFor();
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'light');
+  await page.evaluate(()=>localStorage.setItem('orbitwatch-appearance','light'));
+  await page.emulateMedia({colorScheme:'light'});await page.reload();await page.getByRole('heading',{name:'Mission control',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim()),'#0b111b');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=3);
   const nav=page.getByRole('navigation',{name:'Main navigation'});
   assert.equal(await nav.getByRole('button',{name:'Mission',exact:true}).getAttribute('aria-current'),'page');
