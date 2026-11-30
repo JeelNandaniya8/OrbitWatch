@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 type Preference='system'|'light'|'dark';
 const key='orbitwatch-appearance';
 function read():Preference{try{const value=localStorage.getItem(key);return value==='light'||value==='dark'?value:'system';}catch{return 'system';}}
-function apply(preference:Preference){const mode=preference==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):preference;document.documentElement.dataset.theme=mode;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='dark'?'#101113':'#f5f4f0');}
+function apply(preference:Preference){const mode=preference==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):preference;document.documentElement.dataset.theme=mode;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='dark'?'#0d1420':'#f5f5f1');}
 apply(read());
 export default function Appearance(){
  const [preference,setPreference]=useState<Preference>(read);

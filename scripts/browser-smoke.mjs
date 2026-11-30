@@ -23,6 +23,9 @@ try{
   await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({schemaVersion:1,source:'aws-lambda',checkedAt:fixture.attemptedAt,groundStation:'not-connected',archive:{status:'available',retained:303,observations:350}})}));
   const visit=async(hash,heading)=>{const start=performance.now();await page.goto(origin+'/#'+hash);await page.getByRole('heading',{name:heading,exact:false}).first().waitFor({timeout:30000});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=3,hash+' horizontal overflow '+overflow+'px at '+viewport.width);metrics.push({viewport:viewport.width,workspace:hash,headingReadyMs:Math.round(performance.now()-start),horizontalOverflowPx:overflow});console.log(viewport.width+'px '+hash+' ready');};
   await visit('home','Earth moves.');
+  assert.equal(await page.locator('.welcome-paths>button').count(),6);
+  assert.equal(await page.locator('.mission-facts>div').count(),4);
+  assert.equal(await page.locator('.app-header .header-reset').count(),0);
   const hero=page.locator('.welcome-copy');assert.equal(await hero.getByRole('button').count(),1);assert.equal(await hero.getByRole('button',{name:'Enter mission control'}).count(),1);
   await page.getByRole('link',{name:'Watch the demo'}).waitFor();
   await page.getByText('Awaiting connection check',{exact:true}).waitFor();

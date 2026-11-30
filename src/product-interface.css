@@ -1,0 +1,114 @@
+/* Product interface system. Shared tokens live in theme.css; imagery keeps its optical colors. */
+:root{--stage-background:#0b1422;--stage-text:#eff4fb;--stage-muted:#c3cfdf;--stage-panel:#152337;--stage-edge:#40516a}
+body{background:var(--color-canvas)}
+.workspace-shell{max-width:1600px}
+.app-header{position:sticky;top:0;z-index:30;min-height:68px;height:auto;margin:0;padding:10px clamp(18px,3vw,48px);border:0;border-bottom:1px solid var(--color-line);border-radius:0;background:var(--color-surface);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:20px}
+.app-header .brand{gap:11px;flex-shrink:0}
+.app-header .brand-mark{color:var(--color-accent);border-color:var(--color-accent)}
+.app-header .brand-mark::after{border-color:var(--color-accent)}
+.app-header .brand-mark i{background:var(--color-accent)}
+.app-header .brand-copy strong{font-size:21px;font-weight:700;letter-spacing:-.045em}
+.app-header .brand-copy small{font-size:9px;letter-spacing:.12em;color:var(--color-faint)}
+.header-nav{background:none;border:0;border-radius:0;padding:0;gap:2px;min-width:0;scrollbar-width:thin}
+.header-nav button,.header-nav button[aria-current=page]{position:relative;min-height:44px;padding:10px 11px;border-radius:5px;font-size:13px;font-weight:500;white-space:nowrap;box-shadow:none}
+.header-nav button[aria-current=page]{background:var(--color-selected);color:var(--color-text);font-weight:650}
+.header-nav button[aria-current=page]::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:1px;background:var(--color-accent)}
+.header-nav button:hover{background:var(--color-hover)}
+.header-right{gap:8px}
+.primary,.header-reset,.welcome-actions .primary,.mission-console .primary,.aws-status .secondary{border:1px solid var(--color-action);border-radius:8px;background:var(--color-action);color:var(--color-inverse);font-weight:650;box-shadow:none;min-height:44px}
+.primary:hover:not(:disabled),.header-reset:hover,.aws-status .secondary:hover:not(:disabled){background:var(--color-accent-hover);border-color:var(--color-accent-hover);color:var(--color-inverse);box-shadow:none}
+.secondary,.brief-trigger,.quick-nav-trigger,.appearance-control,.mission-mobile-shortcut .secondary{border:1px solid var(--color-line);background:var(--color-surface);border-radius:8px;color:var(--color-text);box-shadow:none;min-height:44px;font-weight:550}
+.secondary:hover,.brief-trigger:hover,.quick-nav-trigger:hover{background:var(--color-hover);border-color:var(--color-edge);box-shadow:none}
+button:disabled{opacity:.6;cursor:not-allowed}
+.header-reset{padding:9px 13px}
+.appearance-control{padding-inline:8px}
+.appearance-control select{font-size:13px}
+.quick-nav-trigger{font-size:13px;padding-inline:12px}
+.quick-nav-trigger kbd{font-size:10px}
+main.studio-page{max-width:1480px;padding-inline:clamp(18px,3vw,48px)}
+.welcome{padding-top:24px}
+.welcome-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch;gap:0;min-height:0;padding:0;border:1px solid var(--color-line);background:var(--color-surface);border-radius:14px;overflow:hidden}
+.welcome-copy{padding:clamp(26px,3.5vw,60px);align-self:center;min-width:0}
+.home-kicker{font:600 11px/1.5 var(--mono);letter-spacing:.075em;color:var(--color-accent)}
+.home-kicker>span{background:var(--color-accent);width:7px;height:7px}
+.welcome-copy h1{font:650 clamp(2.8rem,4.4vw,5.4rem)/1.025 'DM Sans',Arial,sans-serif;letter-spacing:-.065em;margin:22px 0}
+.welcome-copy h1>span+span,.welcome-copy .home-headline-accent{opacity:1;color:var(--color-text)}
+.welcome-description{font-size:clamp(15px,1.25vw,18px);line-height:1.65;max-width:420px}
+.welcome-copy .welcome-actions{margin:26px 0 18px}
+.welcome-actions .primary{min-height:50px;padding:12px 18px;font-size:14px;display:inline-flex;align-items:center;gap:20px}
+.welcome-actions .primary span{margin-left:0;font-size:19px}
+.home-replay-note{font-size:12px;line-height:1.55;margin-top:18px}
+.welcome-stage{height:clamp(460px,40vw,585px);margin:0;background:var(--stage-background);border-left:1px solid var(--stage-edge);color:var(--stage-text);overflow:hidden}
+.welcome-halo{background:radial-gradient(ellipse at 50% 48%,#2d425d55,transparent 70%);opacity:.7}
+:root[data-theme=light] .welcome-halo{background:radial-gradient(ellipse at 50% 48%,#2d425d55,transparent 70%)}
+.welcome-planet{inset:8px 0 27px}
+.home-stage-label,.home-window-label,.welcome-motion-button,.globe-controls,.earth-focus-trigger{background:var(--stage-panel);border:1px solid var(--stage-edge);border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--stage-text)}
+.home-stage-label{top:14px;right:14px;font-size:10px}
+.home-window-label{bottom:34px;left:14px}
+.welcome-motion-button{bottom:11px;right:12px;min-height:32px}
+.welcome-earth-caption{color:var(--stage-muted);font-size:10px;bottom:4px;max-width:100%;text-align:center}
+.globe-controls button{border-radius:6px}
+.mission-facts.home-mission-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;margin:14px 0 0;padding:0;border:1px solid var(--color-line);border-radius:12px;background:var(--color-surface)}
+.mission-facts>div{min-width:0;padding:19px 20px}
+.mission-facts>div+div{border-left:1px solid var(--color-line);padding:19px 20px}
+.mission-facts dt{font:500 12px/1.4 'DM Sans',sans-serif;color:var(--color-muted);margin:0 0 8px}
+.mission-facts dd{font:600 clamp(15px,1.5vw,22px)/1.25 'DM Sans',sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere;margin:0}
+.mission-facts small{display:block;font-size:12px;color:var(--color-faint);margin-top:6px}
+.observatory-directory{display:block;padding:36px 0 28px}
+.directory-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.directory-intro .eyebrow{font:600 11px/1.5 var(--mono);letter-spacing:.08em;color:var(--color-accent)}
+.directory-intro h2{font-size:clamp(25px,2.5vw,36px);margin:7px 0 5px;letter-spacing:-.04em;line-height:1.15}
+.directory-intro>div>p:not(.eyebrow){font-size:14px;color:var(--color-muted);line-height:1.6;margin:0}
+.directory-help{margin:0;justify-content:flex-end;gap:0 16px}
+.directory-help a,.directory-guide-link{font-size:13px;font-weight:550;text-decoration:none;min-height:44px}
+.directory-help a:hover,.directory-guide-link:hover{text-decoration:underline}
+.welcome-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0}
+.welcome-paths>button,.welcome-paths>button:first-child{position:relative;display:grid;grid-template-columns:1fr 24px;grid-template-rows:auto 1fr;align-items:start;gap:16px;min-height:150px;padding:20px;border:1px solid var(--color-line);border-radius:12px;background:var(--color-surface);text-align:left;box-shadow:none}
+.welcome-paths>button:hover,.welcome-motion .welcome-paths>button:hover{background:var(--color-hover);border-color:var(--color-edge);transform:none;box-shadow:none}
+.workspace-card-icon{display:grid;place-items:center;width:38px;height:38px;background:var(--color-selected);border-radius:8px;color:var(--color-accent)}
+.welcome-paths .home-path-number{font:11px var(--mono);color:var(--color-faint);justify-self:end;align-self:start;padding:2px 0}
+.welcome-paths>button>div{grid-column:1;min-width:0;align-self:end}
+.welcome-paths>button>i{grid-column:2;justify-self:end;align-self:end;font-style:normal;font-size:20px;padding:0;color:var(--color-accent)}
+.welcome-paths h2{font-size:17px;font-weight:650;margin:0 0 5px}
+.welcome-paths p{font-size:13px;line-height:1.5;color:var(--color-muted);margin:0}
+.aws-status{border-radius:12px;padding:clamp(18px,2.2vw,32px)}
+.cloud-service-grid{gap:24px}
+.cloud-service-grid>section{padding:18px;border:1px solid var(--color-line);border-radius:10px;background:var(--color-inset)}
+.cloud-service-grid>section+section{border:1px solid var(--color-line);padding:18px}
+.cloud-service-grid .aws-check-summary,.cloud-service-grid .cloud-mission-state{background:var(--color-surface);border-radius:7px}
+.cloud-mode{border-radius:6px}
+.cloud-service-grid .aws-chain li,.cloud-service-grid .aws-chain li[data-service-state]{padding:12px 8px}
+.cloud-service-grid .aws-chain li strong{font-size:13px}
+.cloud-service-grid .aws-chain li small{font-size:12px}
+.cloud-mission-chain li{background:var(--color-surface);border-radius:6px}
+.cloud-service-grid button.secondary{border-radius:8px;padding-inline:14px}
+.cloud-mission-fields div{background:var(--color-surface);border-radius:7px}
+.cloud-workflow-note{margin-top:20px;padding-top:16px}
+.mission-workspace{border:0;box-shadow:none;background:none;overflow:visible;gap:14px;border-radius:0}
+.orbit-workspace,.mission-console,.timeline-panel{min-width:0;border:1px solid var(--color-line);border-radius:12px;background:var(--color-surface);overflow:hidden}
+.globe-stage{border-radius:11px 11px 0 0;background:radial-gradient(ellipse at center,#203049,var(--stage-background) 78%)}
+.orbital-readouts{background:var(--color-surface)}
+.orbital-readouts dt{font-size:12px;color:var(--color-muted)}
+.mission-console{padding:22px}
+.mission-console .console-header h2{font-size:24px;font-weight:650}
+.mission-console .package-card,.mission-console .deadline-options label,.mission-analytics div{border-radius:8px;background:var(--color-inset);box-shadow:none}
+.mission-console .package-card.selected,.mission-console .package-card:has(input:checked),.mission-console .deadline-options label.selected{background:var(--color-selected);border-color:var(--color-accent)}
+.mission-console .package-card input:checked{border-color:var(--color-accent)}
+.mission-console .package-card input:checked::after{background:var(--color-accent)}
+.mission-console .mission-actions .primary{box-shadow:none;min-height:48px}
+.mission-console .mission-actions>.text-button{min-height:44px;font-size:13px;margin-top:4px}
+.timeline-panel{padding:18px 22px}
+.timeline-panel .play-button,.timeline-moments button,.playback-controls select{border-radius:7px}
+.timeline-moments button{min-height:40px}
+.mission-intro h1,.page-intro h1{font-weight:650}
+.receiver-experiment,.mission-share,.evidence-check,.live-map,.live-plan,.live-windows,.live-import,.live-source,.presentation-shell{border-radius:12px}
+.quick-nav-dialog,.onboarding-dialog,.earth-focus-dialog{border-radius:12px;box-shadow:0 16px 55px #0005}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+.header-nav button:focus-visible{outline-offset:-3px}
+@media(min-width:1150px){.header-nav{margin-inline:auto}.header-right{margin-left:0}}
+@media(max-width:1149px){.app-header{flex-wrap:wrap;gap:6px 12px}.header-nav{order:3;flex:0 0 100%;width:100%;justify-content:flex-start}.header-right{margin-left:auto}.header-nav button{flex:0 0 auto}}
+@media(max-width:950px){.welcome-hero{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}.welcome-copy{padding:25px}.welcome-copy h1{font-size:clamp(2.6rem,5vw,4rem)}.welcome-stage{height:440px}.directory-intro{align-items:flex-start;flex-wrap:wrap}.directory-help{justify-content:flex-start}.welcome-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.mission-console{padding:20px}.mission-workspace{gap:12px}.mission-console .package-card{min-width:0}}
+@media(max-width:700px){.app-header{padding:8px 14px;gap:6px 8px}.app-header .brand-copy strong{font-size:18px}.header-right{gap:5px}.header-nav button{padding:9px 10px;font-size:12px;min-height:44px}.header-reset{font-size:11px;min-height:44px;padding-inline:8px}.quick-nav-trigger{font-size:12px;padding-inline:8px}.appearance-control select{font-size:12px;max-width:72px}.welcome{padding-top:16px}.welcome-hero{grid-template-columns:minmax(0,1fr)}.welcome-copy{padding:24px}.welcome-copy h1{font-size:clamp(2.65rem,10vw,4.4rem);margin:16px 0}.welcome-stage{height:clamp(335px,83vw,450px);border-left:0;border-top:1px solid var(--stage-edge)}.welcome-planet{inset:0 0 26px}.home-stage-label{font-size:9px}.home-window-label{bottom:39px;left:9px}.mission-facts.home-mission-specs{grid-template-columns:repeat(2,minmax(0,1fr))}.mission-facts>div,.mission-facts>div+div{padding:14px}.mission-facts>div:nth-child(3){border-left:0}.mission-facts>div:nth-child(n+3){border-top:1px solid var(--color-line)}.mission-facts dd{font-size:17px}.mission-facts small{font-size:11px}.observatory-directory{padding:26px 0 22px}.directory-intro{gap:8px;margin-bottom:12px}.directory-help{gap:0 13px}.welcome-paths{gap:9px}.welcome-paths>button,.welcome-paths>button:first-child{padding:14px;min-height:155px;gap:12px}.welcome-paths h2{font-size:15px}.welcome-paths p{font-size:12px}.workspace-card-icon{width:34px;height:34px}.cloud-service-grid{grid-template-columns:minmax(0,1fr);gap:12px}.cloud-service-grid>section,.cloud-service-grid>section+section{padding:14px}.mission-console{padding:16px}.timeline-panel{padding:14px}.orbital-readouts dt{font-size:10px}}
+@media(max-width:370px){.welcome-copy{padding:20px}.welcome-paths{grid-template-columns:minmax(0,1fr)}.welcome-paths>button,.welcome-paths>button:first-child{min-height:132px}.app-header .header-right{gap:3px}.header-reset span{display:none}.quick-nav-trigger{padding-inline:6px}.appearance-control{padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){.primary,.secondary,.welcome-paths>button,.header-nav button{transition:none;animation:none}.welcome-actions .primary:hover span{transform:none}}

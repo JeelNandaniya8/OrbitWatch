@@ -288,7 +288,7 @@ function App() {
         <div className="header-right">
           <Appearance />
           <QuickNavigation onNavigate={changeView} />
-          <button className="header-reset" onClick={newMission}>{view === 'home' ? 'Start mission' : 'New mission'}<span aria-hidden="true">↗</span></button>
+          {view !== 'home' && <button className="header-reset" onClick={newMission}>New mission<span aria-hidden="true">+</span></button>}
         </div>
       </header>
 
