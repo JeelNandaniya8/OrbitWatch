@@ -1,24 +1,24 @@
-/* Fixed orbital workspace: deep navy, graphite and ice blue. */
+/* OrbitWatch: orbital night, deep-space navy and restrained telemetry blue. */
 :root {
   color-scheme: dark;
-  --color-canvas: #0b111b;
-  --color-glow: #172434;
-  --color-surface: #131d2a;
-  --color-inset: #0e1722;
-  --color-raised: #1a2737;
-  --color-hover: #223244;
-  --color-selected: #203a50;
-  --color-line: #2b3b4e;
-  --color-edge: #8193a8;
-  --color-text: #edf3fa;
-  --color-muted: #b7c6d7;
-  --color-faint: #9caec3;
-  --color-accent: #a6d7ff;
-  --color-accent-hover: #c4e5ff;
-  --color-inverse: #102030;
-  --color-amber: #f3ca91;
-  --color-amber-surface: #392d22;
-  --color-success: #a6dfc2;
-  --color-success-surface: #1b382e;
-  --color-action: #a6d7ff;
+  --color-canvas: #050914;
+  --color-glow: #122742;
+  --color-surface: #0D1728;
+  --color-inset: #080F1D;
+  --color-raised: #142238;
+  --color-hover: #1B3049;
+  --color-selected: #163753;
+  --color-line: #253B55;
+  --color-edge: #6D8EAE;
+  --color-text: #F1F6FF;
+  --color-muted: #B2C7E0;
+  --color-faint: #94ACC9;
+  --color-accent: #8AD4FF;
+  --color-accent-hover: #B8E6FF;
+  --color-inverse: #071320;
+  --color-amber: #F6CC91;
+  --color-amber-surface: #332517;
+  --color-success: #9DE0C1;
+  --color-success-surface: #112F29;
+  --color-action: #8AD4FF;
 }
