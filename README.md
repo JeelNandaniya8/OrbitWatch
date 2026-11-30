@@ -6,7 +6,7 @@ An interactive satellite mission studio combining calculated NOAA-20 orbital pos
 
 ## Workspaces
 
-- **Overview** introduces the mission through an interactive Earth view.
+- **Mission** opens directly at the interactive planning and replay workspace; **Cloud** provides the two read-only AWS verification checks.
 - **Mission** combines payload planning, briefing deadlines, orbital replay and delivery results.
 - **Lab** explores receiver elevation constraints and saves or restores validated mission settings.
 - **Archive** provides inspectable thermal detections, confidence filters, imagery and source records.

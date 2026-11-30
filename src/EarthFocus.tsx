@@ -40,7 +40,7 @@ export default function EarthFocus({ time, onExpand }: { time: number; onExpand:
     </button>
     <dialog ref={dialog} className="earth-focus-dialog" onClose={restore} aria-labelledby={viewerId + '-heading'}>
       <div className="earth-focus-toolbar">
-        <div><p className="eyebrow">ORBITAL VIEW / NOAA-20</p><h2 id={viewerId + '-heading'}>A wider perspective.</h2></div>
+        <div><p className="eyebrow">ORBITAL VIEW / NOAA-20</p><h2 id={viewerId + '-heading'}>Earth viewer</h2></div>
         <button onClick={() => dialog.current?.close()} aria-label="Close expanded Earth">Close ×</button>
       </div>
       <div ref={expanded} className="earth-focus-scene" />

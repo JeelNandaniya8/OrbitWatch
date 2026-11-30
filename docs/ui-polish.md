@@ -1,9 +1,7 @@
-# Human-interface design pass
+# Mission-first redesign
 
-References: Apple Human Interface Guidelines (design principles, macOS, layout, buttons, sidebars). Applied to the web application, not a native Apple app or a claim of endorsement.
+The default route opens Mission Control; legacy home URLs also resolve there. A compact toolbar provides Mission, Tracker, Archive, Cloud and a searchable Tools menu for every workspace. Cloud verification is separate from the replay.
 
-- A fixed neutral interface and optically dark Earth viewer give the scientific content visual priority.
-- Grouped desktop sidebar, four visible compact destinations, and a searchable More menu with all eight workspaces. No horizontal navigation scrolling or appearance selector.
-- The overview inspector reflects the actual current payload, deadline and calculated delivery outcome. Forecasts remain explicitly simulated.
-- Primary actions and secondary controls are visually distinct; related data uses dividers rather than repeated cards. Mission planning includes a clear projected outcome before running.
-- Browser checks cover legacy theme preferences, compact navigation, all destinations in the search menu, mission data and existing functionality. No changes to AWS backend or additional paid services. Usability and contrast of real rendered screens require visual review and user feedback.
+The delivery inspector compares both payloads before selection, shows each expected completion time and outcome, makes deadlines and transfer rates directly adjustable, and exposes a single run/pause/resume action. Mobile places the plan before the globe. Actual simulated results, exports, archive, tracker, history, lab, and presentation remain available. The fixed appearance is unchanged. No new AWS calls or resources.
+
+Tests verify default routing, old links, selection-dependent forecasts, fixed appearance, menu access and mocked cloud checks. Real-device testing remains required.

@@ -15,6 +15,7 @@ import './observatory.css';
 import './appearance.css';
 import './usability.css';
 import './console-layout.css';
+import './mission-workspace.css';
 
 document.documentElement.dataset.theme = 'light';
 
