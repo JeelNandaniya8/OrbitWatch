@@ -23,7 +23,7 @@ main.studio-page{max-width:1600px;padding:26px clamp(16px,3vw,44px) 24px;margin:
 .mission-taskbar .text-button{font-size:13px;min-height:44px}
 .mission-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);grid-template-areas:"orbit console" "timeline console";align-items:start;gap:12px;overflow:visible}
 .orbit-workspace,.timeline-panel,.mission-console{border-radius:12px}
-.mission-workspace .globe-stage{height:clamp(390px,37vw,565px);background:#101821}
+.mission-workspace .globe-stage{height:clamp(390px,37vw,565px);background:var(--stage-background)}
 .orbital-readouts{padding:16px 20px}.orbital-readouts dt{font-size:12px}.orbital-readouts dd{font-size:20px}
 .mission-console{display:block;padding:20px;min-width:0}.console-header{margin:0 0 16px}.mission-console .console-header h2{font-size:22px;margin:0}.console-header p:not(.eyebrow){font-size:13px;margin-top:5px}
 .decision-payloads,.decision-deadlines{border:0;padding:0;margin:0 0 18px;min-width:0}
@@ -50,7 +50,7 @@ main.studio-page{max-width:1600px;padding:26px clamp(16px,3vw,44px) 24px;margin:
 
 /* Responsive Earth viewport: reserve separate header and controls strips, never overlay controls on the globe. */
 .mission-workspace .orbit-workspace{min-width:0}
-.mission-workspace .globe-stage{height:clamp(470px,40vw,580px);background:#101821;isolation:isolate}
+.mission-workspace .globe-stage{height:clamp(470px,40vw,580px);background:var(--stage-background);isolation:isolate}
 .mission-workspace .globe-stage>.globe-surface{position:absolute;inset:68px 0 64px}
 .mission-workspace .globe-stage .scene-identity{top:13px;left:18px;z-index:2}
 .mission-workspace .globe-stage .scene-identity .eyebrow{display:none}
@@ -58,7 +58,7 @@ main.studio-page{max-width:1600px;padding:26px clamp(16px,3vw,44px) 24px;margin:
 .mission-workspace .globe-stage .scene-identity .catalogue-line{font-size:11px}
 .mission-workspace .globe-stage>.visibility-tag{top:19px;right:152px;font-size:11px;max-width:none;white-space:nowrap}
 .mission-workspace .globe-stage>.earth-focus-trigger{top:12px;right:14px;left:auto;min-height:40px;font-size:12px;white-space:nowrap;border-radius:7px}
-.mission-workspace .globe-stage .globe-controls{bottom:-56px;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;gap:5px;padding:3px;box-shadow:none;backdrop-filter:none;background:#202a37;border-radius:8px;z-index:5}
+.mission-workspace .globe-stage .globe-controls{bottom:-56px;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;gap:5px;padding:3px;box-shadow:none;backdrop-filter:none;background:var(--stage-panel);border-radius:8px;z-index:5}
 .mission-workspace .globe-stage .globe-controls>button{min-height:44px;height:44px;min-width:44px;font-size:14px;padding:8px 13px}
 .mission-workspace .globe-stage .globe-controls>button[aria-label^="Zoom"]{font-size:20px}
 .mission-workspace .globe-stage .globe-instruction{display:none}
@@ -70,3 +70,12 @@ main.studio-page{max-width:1600px;padding:26px clamp(16px,3vw,44px) 24px;margin:
 @media(max-width:1000px){.mission-workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"orbit" "console" "timeline";gap:16px}.mission-console{grid-row:auto}.mission-workspace .globe-stage{height:clamp(400px,63vw,520px)}.mission-command.page-intro{margin-bottom:12px}.mission-plan-jump{display:inline-flex;align-items:center;min-height:44px;flex:none;font-size:13px}.mission-taskbar{padding:3px 0;margin-bottom:14px}.mission-console{padding:22px}#delivery-plan{scroll-margin-top:125px}}
 @media(max-width:600px){main.studio-page{padding:16px 14px}.mission-command.page-intro{gap:4px;margin-bottom:10px}.mission-command h1{font-size:26px}.mission-command-tools{gap:6px}.mission-command-tools .directory-guide-link{font-size:12px}.mission-taskbar{margin-bottom:12px}.mission-taskbar small{display:none}.mission-workspace{gap:16px}.mission-workspace .globe-stage{height:clamp(374px,104vw,450px)}.mission-workspace .globe-stage>.globe-surface{inset:78px 0 64px}.mission-workspace .globe-stage .scene-identity{left:12px;top:12px}.mission-workspace .globe-stage .scene-identity h2{font-size:16px}.mission-workspace .globe-stage .scene-identity .catalogue-line{font-size:10px}.mission-workspace .globe-stage>.earth-focus-trigger{right:10px;top:8px;min-height:36px;padding:6px 9px}.mission-workspace .globe-stage>.visibility-tag{right:10px;top:47px;font-size:10px;padding:4px 7px}.mission-workspace .globe-stage .globe-controls>button{padding:8px 12px;font-size:13px}.orbit-caption{padding:10px 12px;font-size:11px;gap:2px}.orbital-readouts{padding:13px 12px}.orbital-readouts dd{font-size:14px}.mission-console{padding:18px}.decision-payloads,.decision-deadlines{margin-bottom:20px}}
 @media(max-width:360px){.mission-workspace .globe-stage .globe-controls>button{padding:8px 8px;min-width:44px}.mission-workspace .globe-stage .scene-identity .catalogue-line{font-size:9px}.mission-workspace .globe-stage>.visibility-tag{font-size:9px}.mission-taskbar strong{font-size:11px}}
+
+/* Match optical stages to orbital-night palette; keep scientific imagery intact. */
+:root{--stage-background:#050914;--stage-panel:#0d1728;--stage-edge:#304967;--stage-text:#f1f6ff;--stage-muted:#b2c7e0;--glass-fill:rgba(8,15,29,.94);--glass-solid:#080f1d;--glass-edge:#253b55}
+.workspace-shell{background:var(--color-canvas)}
+.app-header{background:var(--color-inset)}
+.mission-workspace .globe-stage,.welcome-stage,.live-map-stage,.presentation-globe{background:radial-gradient(ellipse at 50% 52%,#10223b 0%,#050914 72%)}
+.home-stage-label,.home-window-label,.globe-controls,.earth-focus-trigger{background:var(--stage-panel);border-color:var(--stage-edge)}
+.header-nav button[aria-current=page]{background:var(--color-selected);color:var(--color-accent)}
+.primary:focus-visible,.secondary:focus-visible,.header-nav button:focus-visible{outline-color:var(--color-accent)}
