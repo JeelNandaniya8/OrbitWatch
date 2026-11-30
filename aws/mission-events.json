@@ -1,0 +1,290 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "OrbitWatch optional event-driven mission validation; uses the existing DynamoDB table without modifying existing APIs.",
+  "Resources": {
+    "MissionBus": {
+      "Type": "AWS::Events::EventBus",
+      "Properties": {
+        "Name": "orbitwatch-events"
+      }
+    },
+    "WorkflowRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "states.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                },
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Fn::Sub": "arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:stateMachine:orbitwatch-mission-validation"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ReadMission",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "dynamodb:GetItem",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/orbitwatch-missions"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Workflow": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "StateMachineName": "orbitwatch-mission-validation",
+        "StateMachineType": "STANDARD",
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "WorkflowRole",
+            "Arn"
+          ]
+        },
+        "Definition": {
+          "Comment": "Verify that a mission-created event corresponds to a stored simulation or prediction. No satellite contact is scheduled.",
+          "StartAt": "ReadStoredMission",
+          "TimeoutSeconds": 30,
+          "States": {
+            "ReadStoredMission": {
+              "Type": "Task",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:states:::dynamodb:getItem"
+              },
+              "Parameters": {
+                "TableName": "orbitwatch-missions",
+                "Key": {
+                  "missionId": {
+                    "S.$": "$.detail.missionId"
+                  }
+                },
+                "ConsistentRead": true
+              },
+              "ResultPath": "$.record",
+              "Next": "CheckRecord",
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "ResultPath": "$.error",
+                  "Next": "ReadFailed"
+                }
+              ]
+            },
+            "CheckRecord": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "And": [
+                    {
+                      "Variable": "$.record.Item.missionId.S",
+                      "IsPresent": true
+                    },
+                    {
+                      "Variable": "$.record.Item.missionId.S",
+                      "StringEqualsPath": "$.detail.missionId"
+                    },
+                    {
+                      "Variable": "$.record.Item.source.S",
+                      "IsPresent": true
+                    },
+                    {
+                      "Variable": "$.record.Item.source.S",
+                      "StringEquals": "OrbitWatch"
+                    },
+                    {
+                      "Variable": "$.record.Item.groundStation.S",
+                      "IsPresent": true
+                    },
+                    {
+                      "Variable": "$.record.Item.groundStation.S",
+                      "StringEquals": "not-connected"
+                    },
+                    {
+                      "Variable": "$.record.Item.missionType.S",
+                      "IsPresent": true
+                    },
+                    {
+                      "Or": [
+                        {
+                          "Variable": "$.record.Item.missionType.S",
+                          "StringEquals": "simulation"
+                        },
+                        {
+                          "Variable": "$.record.Item.missionType.S",
+                          "StringEquals": "prediction"
+                        }
+                      ]
+                    }
+                  ],
+                  "Next": "Verified"
+                }
+              ],
+              "Default": "Rejected"
+            },
+            "Verified": {
+              "Type": "Pass",
+              "Parameters": {
+                "missionId.$": "$.detail.missionId",
+                "eventId.$": "$.id",
+                "status": "verified",
+                "groundStation": "not-connected"
+              },
+              "End": true
+            },
+            "Rejected": {
+              "Type": "Fail",
+              "Error": "MissionRecordRejected",
+              "Cause": "Record not found or does not match expected exercise provenance."
+            },
+            "ReadFailed": {
+              "Type": "Fail",
+              "Error": "MissionReadFailed",
+              "Cause": "Unable to verify the stored mission."
+            }
+          }
+        },
+        "LoggingConfiguration": {
+          "Level": "OFF"
+        },
+        "TracingConfiguration": {
+          "Enabled": false
+        }
+      }
+    },
+    "EventRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                },
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Fn::Sub": "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:rule/orbitwatch-events/orbitwatch-mission-created"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "StartMissionWorkflow",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "states:StartExecution",
+                  "Resource": {
+                    "Ref": "Workflow"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "MissionRule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "Name": "orbitwatch-mission-created",
+        "EventBusName": {
+          "Ref": "MissionBus"
+        },
+        "State": "ENABLED",
+        "EventPattern": {
+          "source": [
+            "orbitwatch.missions"
+          ],
+          "detail-type": [
+            "MissionCreated"
+          ],
+          "detail": {
+            "schemaVersion": [
+              1
+            ],
+            "missionId": [
+              {
+                "exists": true
+              }
+            ]
+          }
+        },
+        "Targets": [
+          {
+            "Id": "ValidateMission",
+            "Arn": {
+              "Ref": "Workflow"
+            },
+            "RoleArn": {
+              "Fn::GetAtt": [
+                "EventRole",
+                "Arn"
+              ]
+            },
+            "RetryPolicy": {
+              "MaximumEventAgeInSeconds": 60,
+              "MaximumRetryAttempts": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "BusName": {
+      "Value": {
+        "Ref": "MissionBus"
+      }
+    },
+    "WorkflowArn": {
+      "Value": {
+        "Ref": "Workflow"
+      }
+    },
+    "RuleName": {
+      "Value": {
+        "Ref": "MissionRule"
+      }
+    }
+  }
+}

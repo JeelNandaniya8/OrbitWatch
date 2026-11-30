@@ -38,3 +38,7 @@ Remove the API URL from the frontend config, then empty only this project bucket
 ## Senior team handoff
 
 Ground Station Digital Twin, satellite onboarding, physical contacts, RF licensing, and any billable or paid-only services are explicitly excluded from this stack. Historical archive files are not live satellite downlinks. Contact AWS Ground Station support and confirm access and costs before adding those features.
+
+## Optional event-driven workflow
+
+See [mission event deployment](mission-events.md) for the separate EventBridge and Step Functions reference. It is not deployed by the repository build and does not modify the existing mission API.

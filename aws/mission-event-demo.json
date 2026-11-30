@@ -1,0 +1,8 @@
+[
+  {
+    "Source": "orbitwatch.missions",
+    "DetailType": "MissionCreated",
+    "EventBusName": "orbitwatch-events",
+    "Detail": "{\"schemaVersion\":1,\"missionId\":\"db183953-ada8-4291-9e7e-3f4e1b5d5484\"}"
+  }
+]
