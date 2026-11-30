@@ -7,7 +7,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  color-scheme: dark;
+
   --muted: var(--color-muted);
   --faint: var(--color-muted);
   --line: var(--color-line);
