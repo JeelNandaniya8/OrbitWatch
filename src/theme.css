@@ -1,24 +1,24 @@
-/* Fixed OrbitWatch instrument palette. */
+/* One fixed appearance: neutral paper, ink, system-style blue. Optical viewers remain dark. */
 :root {
-  color-scheme: dark;
-  --color-canvas: #111315;
-  --color-glow: #24282d;
-  --color-surface: #191c20;
-  --color-inset: #14171a;
-  --color-raised: #202429;
-  --color-hover: #292f36;
-  --color-selected: #263748;
-  --color-line: #343a42;
-  --color-edge: #84909e;
-  --color-text: #f3f4f5;
-  --color-muted: #bdc4cd;
-  --color-faint: #a1aab6;
-  --color-accent: #9dccf7;
-  --color-accent-hover: #c1e1ff;
-  --color-inverse: #10202f;
-  --color-amber: #f3cb91;
-  --color-amber-surface: #382c21;
-  --color-success: #a6dec0;
-  --color-success-surface: #20352b;
-  --color-action: #9dccf7;
+  color-scheme: light;
+  --color-canvas: #f7f7f8;
+  --color-glow: #e8eaee;
+  --color-surface: #ffffff;
+  --color-inset: #f0f1f3;
+  --color-raised: #fafafb;
+  --color-hover: #e9eaed;
+  --color-selected: #e3ecf9;
+  --color-line: #d9dce1;
+  --color-edge: #767d88;
+  --color-text: #202124;
+  --color-muted: #51565e;
+  --color-faint: #626873;
+  --color-accent: #0055b8;
+  --color-accent-hover: #00458f;
+  --color-inverse: #ffffff;
+  --color-amber: #79500c;
+  --color-amber-surface: #fff3df;
+  --color-success: #176147;
+  --color-success-surface: #e6f5ed;
+  --color-action: #0060c9;
 }

@@ -32,3 +32,88 @@ button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:700px){main.studio-page{padding:18px 14px}.app-header{padding-inline:14px}.header-nav button,.header-nav button[aria-current=page]{font-size:12px;padding:8px;gap:5px}.header-nav button svg{width:15px;height:15px}.overview-heading{align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:16px}.overview-heading h1{font-size:27px}.overview-heading p{font-size:13px}.welcome-hero{grid-template-columns:minmax(0,1fr)}.welcome-stage{grid-row:1;grid-column:1;height:340px;border:0;border-bottom:1px solid var(--color-line)}.welcome-copy{grid-row:2;grid-column:1;padding:18px}.home-stage-label{font-size:10px}.home-window-label{bottom:12px;left:10px}.welcome-planet .globe-controls{bottom:68px;right:10px}.home-mission-specs dd{font-size:13px}.overview-tools{gap:0 14px;padding:8px 0 16px}.overview-tools a,.overview-tools .directory-guide-link{font-size:12px}.cloud-service-grid{grid-template-columns:minmax(0,1fr);gap:16px}.cloud-service-grid>section+section{border-left:0;padding:16px 0 0;border-top:1px solid var(--color-line)}.aws-status{padding:16px}.mission-console{padding:16px}.mission-workspace{gap:10px}.header-right .header-reset{font-size:12px}.app-footer{margin-inline:14px}.quick-nav-trigger kbd{display:none}}
 @media(max-width:370px){.header-right .quick-nav-trigger,.header-right .header-reset{font-size:11px;padding-inline:7px}.header-reset span{display:none}.welcome-stage{height:310px}}
 @media(prefers-reduced-motion:reduce){.primary,.secondary,.header-nav button{transition:none;animation:none}}
+
+/* Human Interface Guidelines adaptation: content takes priority, ordinary controls use neutral surfaces. */
+:root{--stage-background:#101821;--stage-panel:#202a37;--stage-edge:#49576a;--stage-text:#f1f4f8;--stage-muted:#c9d3e1}
+body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","DM Sans",sans-serif}
+.app-header{padding:24px 12px 18px;gap:21px;background:#ededf0;border-color:var(--color-line)}
+.app-header .brand{padding:4px 9px 10px;border:0}
+.app-header .brand-copy strong{font-size:20px;letter-spacing:-.045em;font-weight:650}
+.app-header .brand-mark,.app-header .brand-mark::after{border-color:var(--color-text)}.app-header .brand-mark i{background:var(--color-accent)}
+.header-nav{gap:18px}
+.nav-group{display:flex;flex-direction:column;gap:3px;min-width:0}
+.nav-group-title{font-size:11px;font-weight:650;color:var(--color-faint);padding:0 12px 5px}
+.header-nav button,.header-nav button[aria-current=page]{border-radius:7px;color:var(--color-text);font-size:14px;min-height:44px;font-weight:500;gap:10px}
+.header-nav button svg{color:var(--color-muted)}
+.header-nav button[aria-current=page]{background:#dce8f9;color:#174b95;font-weight:650}
+.header-nav button[aria-current=page] svg{color:#174b95}
+.header-nav button:hover{background:#e1e3e8}
+.header-right .quick-nav-trigger,.header-right .header-reset{font-size:13px}
+.quick-nav-mobile{display:none}
+.sidebar-context{color:var(--color-muted);padding-inline:10px}
+main.studio-page{padding-top:34px;max-width:1480px}
+.overview-heading h1,.mission-intro h1,.page-intro h1{font-size:34px;font-weight:650;letter-spacing:-.045em}
+.overview-heading{margin-bottom:25px}
+.overview-heading p{font-size:14px;line-height:1.6}
+.overview-state{font-size:13px}
+.welcome-hero{grid-template-columns:minmax(0,1fr) minmax(300px,342px);border-radius:13px;background:var(--color-surface)}
+.welcome-stage{height:auto;min-height:455px;align-self:stretch;border-right:1px solid var(--color-line)}
+.welcome-planet{inset:0 0 12px}
+.home-stage-label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-family:inherit;letter-spacing:0;border:0;background:#202a37e8;padding:10px 13px;border-radius:9px}
+.home-stage-label strong{font-size:14px;font-weight:650}.home-stage-label span{font-size:11px;color:var(--stage-muted)}
+.home-window-label{border:0;border-radius:9px;background:#202a37e8}
+.globe-controls{border-radius:9px}.globe-controls button{border-radius:6px}
+.welcome-copy{padding:24px;gap:0}
+.inspector-title{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.inspector-title h2{font-size:20px;letter-spacing:-.025em;margin:0}
+.inspector-title>span{font-size:12px;color:var(--color-faint)}
+.home-mission-specs>div,.home-mission-specs>div+div{padding:13px 0;align-items:start}
+.home-mission-specs dt{font:400 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.home-mission-specs dd{font:550 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:65%;font-variant-numeric:tabular-nums}
+.overview-estimate{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:16px 0;border-block:1px solid var(--color-line)}
+.overview-estimate>span{font-size:12px;color:var(--color-muted)}
+.overview-estimate>strong{font-size:24px;letter-spacing:-.04em;font-weight:600;font-variant-numeric:tabular-nums}
+.overview-estimate>small{font-size:13px;color:var(--color-success)}
+.overview-estimate[data-outcome=warning]>small{color:var(--color-amber)}
+.welcome-copy .welcome-actions{margin:auto 0 0;padding-top:18px}
+.welcome-copy .home-replay-note{margin:14px 0 0;font-size:12px;line-height:1.5}
+.primary,.header-reset,.welcome-actions .primary,.mission-console .primary{border-radius:8px;min-height:44px;font-weight:600;letter-spacing:0;background:var(--color-action);border-color:var(--color-action);color:var(--color-inverse)}
+.primary:hover:not(:disabled),.header-reset:hover{background:var(--color-accent-hover)}
+.secondary,.brief-trigger,.quick-nav-trigger,.mission-mobile-shortcut .secondary,.aws-status .secondary{border-radius:8px;min-height:44px;font-weight:550;letter-spacing:0;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-line);box-shadow:none}
+.secondary:hover:not(:disabled),.aws-status .secondary:hover:not(:disabled),.quick-nav-trigger:hover,.brief-trigger:hover{background:var(--color-hover);color:var(--color-text);border-color:var(--color-edge)}
+.overview-tools{gap:10px 22px;padding:10px 0 20px}
+.overview-tools a,.overview-tools .directory-guide-link{font-size:13px}
+.aws-status{border-radius:12px;background:var(--color-surface);padding:24px}
+.aws-status h2{font-size:22px;letter-spacing:-.025em}
+.cloud-mode{background:var(--color-inset);border-color:var(--color-line);color:var(--color-muted)}
+.cloud-service-grid h3{font-size:18px;letter-spacing:-.02em}
+.cloud-service-grid .aws-check-summary,.cloud-service-grid .cloud-mission-state{background:var(--color-inset);border:0;border-radius:8px}
+.cloud-service-grid .aws-chain li{border-color:var(--color-line)}
+.cloud-service-grid .cloud-mission-fields div{border:0;border-bottom:1px solid var(--color-line);border-radius:0;background:none}
+.cloud-service-grid .aws-chain li strong{font-weight:600}
+.mission-workspace{gap:16px}
+.orbit-workspace,.mission-console,.timeline-panel,.receiver-experiment,.mission-share,.evidence-check,.live-map,.live-plan,.live-windows,.live-import,.live-source,.presentation-shell{border-radius:12px;background:var(--color-surface);border-color:var(--color-line)}
+.mission-console .console-header h2{font-size:22px;font-weight:650}
+.mission-console .package-card,.mission-console .deadline-options label,.mission-analytics div{border-radius:8px;border-color:var(--color-line);background:var(--color-surface)}
+.mission-console .package-card.selected,.mission-console .package-card:has(input:checked),.mission-console .deadline-options label.selected{background:var(--color-selected);border-color:var(--color-accent)}
+.mission-console .package-card.selected .package-copy strong,.mission-console .deadline-options label.selected strong{color:var(--color-text)}
+.mission-analytics{gap:0;border-top:1px solid var(--color-line);border-bottom:1px solid var(--color-line)}
+.mission-analytics div{border:0;border-radius:0;background:none;padding:12px 8px}
+.mission-analytics strong{color:var(--color-text);font-variant-numeric:tabular-nums}
+.plan-outcome{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 0 0;font-size:13px;color:var(--color-muted)}
+.plan-outcome strong{font-size:13px;color:var(--color-success)}
+.plan-outcome[data-outcome=warning] strong{color:var(--color-amber)}
+.mission-console .mission-actions{margin-top:12px}
+.mission-console .mission-actions>.text-button{color:var(--color-accent)}
+.mission-console .package-card input:checked{border-color:var(--color-accent)}
+.mission-console .package-card input:checked::after{background:var(--color-accent)}
+.orbital-readouts dd{font-variant-numeric:tabular-nums}
+.quick-nav-dialog,.onboarding-dialog,.earth-focus-dialog{background:var(--color-surface);color:var(--color-text);border-color:var(--color-line);border-radius:13px}
+.quick-nav-dialog nav button,.onboarding-dialog button{color:var(--color-text)}
+.quick-nav-dialog nav button:hover{background:var(--color-hover)}
+.onboarding-dialog .primary{color:var(--color-inverse)}
+@media(min-width:1000px){.workspace-shell{grid-template-columns:218px minmax(0,1fr)}.mission-workspace{grid-template-columns:minmax(0,1fr) minmax(310px,350px)}}
+@media(max-width:999px){.app-header{background:var(--color-surface);padding:8px 16px 0;gap:4px 10px}.app-header .brand{padding:7px 0}.header-nav{gap:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding:0 0 7px}.nav-group{display:contents}.nav-group-title{display:none}.nav-group:nth-child(2)>button:not([aria-current=page]){display:none}.nav-group:nth-child(2)>button[aria-current=page]{grid-column:1/-1;justify-content:center}.header-nav button,.header-nav button[aria-current=page]{justify-content:center;min-height:44px;padding:8px 5px;gap:5px;font-size:13px}.header-nav button svg{width:16px;height:16px}.quick-nav-desktop{display:none}.quick-nav-mobile{display:inline}.header-right .quick-nav-trigger{min-width:70px;justify-content:center}.quick-nav-trigger kbd{display:none}.welcome-hero{grid-template-columns:minmax(0,1fr) minmax(260px,310px)}main.studio-page{padding-top:25px}}
+@media(max-width:700px){.overview-heading h1,.mission-intro h1,.page-intro h1{font-size:28px}.overview-heading p{font-size:13px}.welcome-hero{grid-template-columns:minmax(0,1fr)}.welcome-stage{height:clamp(310px,85vw,390px);min-height:0;border-right:0}.welcome-copy{padding:19px}.home-mission-specs>div,.home-mission-specs>div+div{padding:12px 0}.home-stage-label{padding:8px 10px;top:10px;left:10px}.home-stage-label strong{font-size:13px}.home-stage-label span{font-size:10px}.overview-tools{gap:0 12px;padding:8px 0 15px}.overview-tools a,.overview-tools .directory-guide-link{font-size:12px}.aws-status{padding:17px}.header-nav button,.header-nav button[aria-current=page]{flex-direction:column;gap:4px;min-height:52px;font-size:11px}.header-nav button svg{width:18px;height:18px}.header-nav button[aria-current=page]{font-weight:650}.nav-group:nth-child(2)>button[aria-current=page]{flex-direction:row;min-height:40px}.header-right .header-reset{font-size:11px;padding-inline:8px}.app-header .brand-copy strong{font-size:18px}.app-header .brand-mark{width:22px;height:22px}.mission-console{padding:17px}.mission-workspace{gap:12px}#cloud-services,#delivery-plan{scroll-margin-top:158px}}
+@media(max-width:370px){.app-header{padding-inline:10px}.header-right .quick-nav-trigger{min-width:56px}.header-right .header-reset{padding-inline:5px}.app-header .brand{gap:8px}.app-header .brand-copy strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.primary,.secondary,.header-nav button{transition:none}}

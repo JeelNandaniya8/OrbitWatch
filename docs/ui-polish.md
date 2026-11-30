@@ -1,7 +1,9 @@
-# Workspace redesign
+# Human-interface design pass
 
-- Fixed charcoal interface, without a theme switcher or ambience animation control.
-- Persistent sidebar on desktop; horizontally accessible workspace navigation on small screens.
-- Mission overview replaces the marketing hero and duplicate feature cards with an interactive globe, actual replay facts and one mission action.
-- Consistent rectangular buttons, selected states, and compact cloud verification surfaces. All existing workspace routes and scientific operations remain intact.
-- No new cloud resources, polling or backend changes. Local browser preview was blocked by environment policy; CI and deployed visual checks remain required.
+References: Apple Human Interface Guidelines (design principles, macOS, layout, buttons, sidebars). Applied to the web application, not a native Apple app or a claim of endorsement.
+
+- A fixed neutral interface and optically dark Earth viewer give the scientific content visual priority.
+- Grouped desktop sidebar, four visible compact destinations, and a searchable More menu with all eight workspaces. No horizontal navigation scrolling or appearance selector.
+- The overview inspector reflects the actual current payload, deadline and calculated delivery outcome. Forecasts remain explicitly simulated.
+- Primary actions and secondary controls are visually distinct; related data uses dividers rather than repeated cards. Mission planning includes a clear projected outcome before running.
+- Browser checks cover legacy theme preferences, compact navigation, all destinations in the search menu, mission data and existing functionality. No changes to AWS backend or additional paid services. Usability and contrast of real rendered screens require visual review and user feedback.

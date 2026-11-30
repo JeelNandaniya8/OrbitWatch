@@ -282,20 +282,19 @@ function App() {
           <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION STUDIO</small></span>
         </a>
         <nav className="header-nav" aria-label="Main navigation">
-          {(['home','mission','tracker','lab','evidence','history','presentation','methods'] as View[]).map((item) => <button key={item}
-            className={view === item ? 'active' : ''} aria-current={view === item ? 'page' : undefined}
-            onClick={() => changeView(item)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIcons[item]}/></svg><span>{viewLabels[item]}</span></button>)}
+          {([{title:'Workspace',items:['home','mission','tracker','evidence']},{title:'Tools',items:['lab','history','presentation','methods']}] as {title:string;items:View[]}[]).map(group=><div className="nav-group" key={group.title}><span className="nav-group-title" aria-hidden="true">{group.title}</span>{group.items.map(item=><button key={item} data-workspace={item}
+            className={view===item?'active':''} aria-current={view===item?'page':undefined} onClick={()=>changeView(item)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIcons[item]}/></svg><span>{viewLabels[item]}</span></button>)}</div>)}
         </nav>
         <div className="header-right">
           <QuickNavigation onNavigate={changeView} />
-          {view !== 'home' && <button className="header-reset" onClick={newMission}>New mission<span aria-hidden="true">+</span></button>}
+          {view === 'mission' && <button className="header-reset" onClick={newMission}>New mission<span aria-hidden="true">+</span></button>}
           <div className="sidebar-context"><strong>Simulation environment</strong><span>Ground Station not connected</span></div>
         </div>
       </header>
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page">
         {view !== 'home' && <nav className="page-trail" aria-label="Breadcrumb"><button onClick={() => changeView('home')}>Overview</button><span aria-hidden="true">/</span><span aria-current="page">{viewLabels[view]}</span></nav>}
-        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onNavigate={changeView} /><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></>}
+        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onNavigate={changeView} payload={selectedPackage} deadline={deadline} rate={rate} /><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></>}
         {view === 'mission' && <>
           <div className="mission-intro page-intro">
             <div>
@@ -390,6 +389,7 @@ function App() {
                 <div><small>Briefing margin</small><strong>{delivery.margin<0?'−':'+'}{formatDuration(Math.abs(delivery.margin))}</strong></div>
                 <div><small>Simulated data received</small><strong>{(PACKAGE_SIZES[selectedPackage]*transferProgress/100).toFixed(2)} MB</strong></div>
               </div>
+              <div className="plan-outcome" data-outcome={delivery.onTime?'success':'warning'}><span>Estimated outcome</span><strong>{!delivery.fits?'Incomplete pass':delivery.onTime?'Before briefing':'After briefing'}</strong></div>
               <div className="mission-actions">
                 <button className="primary" onClick={() => {
                   if (started && playing) setPlaying(false);

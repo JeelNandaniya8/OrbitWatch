@@ -31,17 +31,19 @@ try{
   await page.getByText('Awaiting connection check',{exact:true}).waitFor();
   assert.equal(await page.getByText('Awaiting check',{exact:true}).count(),3);
   assert.equal(await page.getByRole('combobox',{name:'Appearance',exact:true}).count(),0);
-  await page.evaluate(()=>localStorage.setItem('orbitwatch-appearance','light'));
-  await page.emulateMedia({colorScheme:'light'});
+  await page.evaluate(()=>localStorage.setItem('orbitwatch-appearance','dark'));
+  await page.emulateMedia({colorScheme:'dark'});
   await page.reload();await page.getByRole('heading',{name:'Mission overview',exact:true}).waitFor();
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim()),'#111315');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'light');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim()),'#f7f7f8');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=3);
   const nav=page.getByRole('navigation',{name:'Main navigation'});assert.equal(await nav.getByRole('button',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
-  assert.equal(await nav.getByRole('button').count(),8);
+  assert.equal(await nav.getByRole('button').count(),viewport.width>=1000?8:4);
+  await page.getByRole('button',{name:'Open quick navigation'}).click();await page.getByRole('heading',{name:'All workspaces'}).waitFor();assert.equal(await page.getByRole('navigation',{name:'Quick navigation',exact:true}).getByRole('button').count(),8);await page.getByRole('button',{name:'Close navigation'}).click();
+  assert.equal(await page.locator('.overview-estimate').count(),1);
   await nav.getByRole('button',{name:'Tracker',exact:true}).waitFor();
   await page.getByRole('button',{name:'AWS cloud services'}).click();assert.equal(await page.locator('#cloud-services').evaluate(el=>document.activeElement===el),true);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=3);await page.evaluate(()=>window.scrollTo(0,0));
-  await page.screenshot({path:out+'/observatory-home-'+viewport.width+'.png',fullPage:true});
+  await page.locator('canvas.software-globe').waitFor();await page.waitForFunction(()=>document.querySelector('canvas.software-globe')?.width>100);await page.waitForTimeout(800);await page.locator('h1').focus().catch(()=>{});await page.screenshot({path:out+'/observatory-home-'+viewport.width+'.png',fullPage:true});
   if(viewport.width===1440){
    await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Archive verified',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
    const cloudRecord={missionId:'12345678-1234-4234-8234-123456789abc',createdAt:'2026-11-30T16:53:19Z',satellite:'NOAA-20',receiver:'Ahmedabad',payload:'Wildfire observation',missionType:'simulation',source:'OrbitWatch',groundStation:'not-connected'};

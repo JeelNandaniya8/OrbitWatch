@@ -1,3 +1,3 @@
 # Fixed appearance
 
-OrbitWatch uses a single charcoal instrument palette. There is no appearance selector and OS or old stored theme preferences do not change the interface. Blue indicates an action or selected control; green and amber remain semantic outcome colors. The globe retains its optical colors. Browser tests check fixed appearance and token contrast.
+One neutral light appearance with a dark scientific viewport. No appearance selector; the browser ignores stored legacy theme preferences and OS color-scheme changes. System typography is used when available. Blue identifies primary actions and selected navigation; semantic green/amber identify outcomes. Contrast tests verify token pairs.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const destinations = [
-  { id: 'home', title: 'Overview', description: 'A new perspective on the mission', mark: '00' },
+  { id: 'home', title: 'Overview', description: 'Mission summary and estimated delivery', mark: '00' },
   { id: 'mission', title: 'Mission control', description: 'Plan a payload and replay the pass', mark: '01' },
   { id: 'tracker', title: 'Satellite tracker', description: 'Current orbital elements and contact prediction', mark: '05' },
   { id: 'history', title: 'Mission history', description: 'Saved simulations and predicted contact plans', mark: '06' },
@@ -45,11 +45,11 @@ export default function QuickNavigation({ onNavigate }: {
 
   return <>
     <button ref={trigger} className="quick-nav-trigger" onClick={openNavigation}
-      aria-label="Open quick navigation" aria-haspopup="dialog">Explore <kbd>{shortcut}</kbd></button>
+      aria-label="Open quick navigation" aria-haspopup="dialog"><span className="quick-nav-desktop">All workspaces</span><span className="quick-nav-mobile">More</span><kbd>{shortcut}</kbd></button>
     <dialog ref={dialog} className="quick-nav-dialog" aria-labelledby="quick-nav-heading"
       onClose={() => { if (!navigating.current) (returnFocus.current?.isConnected ? returnFocus.current : trigger.current)?.focus(); }}>
       <div className="quick-nav-header">
-        <div><p className="eyebrow">ORBITWATCH</p><h2 id="quick-nav-heading">Where next?</h2></div>
+        <div><p className="eyebrow">ORBITWATCH</p><h2 id="quick-nav-heading">All workspaces</h2></div>
         <button aria-label="Close navigation" onClick={() => dialog.current?.close()}>×</button>
       </div>
       <label className="quick-search-label">Find a workspace
