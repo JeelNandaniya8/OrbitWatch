@@ -32,6 +32,16 @@ try{
   assert.equal(await nav.getByRole('button',{name:'Mission',exact:true}).getAttribute('aria-current'),'page');
   assert.equal(await nav.getByRole('button').count(),4);
   await page.getByRole('button',{name:'Open quick navigation'}).click();await page.getByRole('heading',{name:'All workspaces'}).waitFor();assert.equal(await page.getByRole('navigation',{name:'Quick navigation',exact:true}).getByRole('button').count(),8);await page.getByRole('button',{name:'Close navigation'}).click();
+  const stage=page.locator('.mission-workspace .globe-stage');
+  await stage.locator('canvas.software-globe').waitFor();
+  await page.waitForFunction(()=>document.querySelector('.mission-workspace canvas.software-globe')?.width>100);
+  const geometry=await stage.evaluate(el=>{const bounds=s=>{const r=el.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}};return {stage:el.getBoundingClientRect().toJSON(),canvas:bounds('canvas.software-globe'),toolbar:bounds('.globe-controls'),expand:bounds('.earth-focus-trigger'),status:bounds('.visibility-tag')}});
+  assert.ok(geometry.canvas.height>=200,'Earth viewport must remain usable');
+  assert.ok(geometry.toolbar.top>=geometry.canvas.bottom-1,'Earth controls must not cover canvas');
+  assert.ok(geometry.expand.bottom<=geometry.canvas.top+1,'Expand control must not cover canvas');
+  assert.ok(geometry.status.bottom<=geometry.canvas.top+1,'Visibility label must not cover canvas');
+  assert.ok(geometry.toolbar.left>=geometry.stage.left&&geometry.toolbar.right<=geometry.stage.right,'Earth tools must fit the viewport');
+  if(viewport.width<=1000){assert.ok(await page.locator('.orbit-workspace').evaluate(el=>el.getBoundingClientRect().top<document.querySelector('.mission-console').getBoundingClientRect().top),'Earth must precede the plan on compact screens');await page.getByRole('button',{name:'Delivery plan ↓'}).click();assert.equal(await page.locator('#delivery-plan').evaluate(el=>document.activeElement===el),true);await page.evaluate(()=>window.scrollTo(0,0));}
   const plan=page.getByRole('complementary',{name:'Delivery plan'});
   assert.equal(await plan.locator('.payload-choice').count(),2);
   await plan.locator('input[value="context"]').check();assert.equal(await plan.locator('.decision-summary>strong').innerText(),'After briefing');
@@ -66,7 +76,7 @@ try{
    await page.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.5);await page.mouse.move(bounds.x+bounds.width*.6,bounds.y+bounds.height*.5);await page.waitForTimeout(200);assert.equal(await canvas.evaluate(c=>c.toDataURL()),before,'hover must not rotate globe');
    await page.mouse.down();await page.mouse.move(bounds.x+bounds.width*.4,bounds.y+bounds.height*.5,{steps:5});await page.mouse.up();await page.waitForTimeout(400);assert.notEqual(await canvas.evaluate(c=>c.toDataURL()),before,'drag must rotate globe');
   }
-  await visit('mission','Mission control');await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:out+'/observatory-mission-'+viewport.width+'.png',fullPage:true});await page.getByRole('button',{name:'Skip to result'}).click();await page.getByRole('button',{name:'Save to history'}).click();await page.getByText('Saved to local mission history.').waitFor();
+  await visit('mission','Mission control');await page.evaluate(()=>window.scrollTo(0,0));await page.locator('canvas.software-globe').waitFor();await page.waitForTimeout(500);await page.screenshot({path:out+'/observatory-mission-'+viewport.width+'.png',fullPage:true});await page.getByRole('button',{name:'Skip to result'}).click();await page.getByRole('button',{name:'Save to history'}).click();await page.getByText('Saved to local mission history.').waitFor();
   const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download PDF'}).click()]);const pdf=await readFile(await download.path());assert.equal(pdf.subarray(0,8).toString(),'%PDF-1.4');assert.ok(pdf.includes(Buffer.from('%%EOF')));
   if(viewport.width===1440){await page.goto(origin+'/#evidence');await page.getByRole('heading',{name:'Historical archive',exact:true}).waitFor();await page.getByRole('heading',{name:'Thermal detections'}).waitFor();await page.screenshot({path:out+'/evidence-1440.png',fullPage:true});}
   await visit('history','Mission history');await page.getByText('Camp Fire delivery exercise').waitFor();

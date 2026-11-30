@@ -299,7 +299,7 @@ function App() {
             <div className="mission-command-tools"><Onboarding onNavigate={changeView}/><button className="secondary" onClick={newMission}>New mission</button><button ref={briefTrigger} className="brief-trigger" onClick={()=>setGuide(!guide)} aria-expanded={guide} aria-controls="mission-brief">{guide?'Close briefing':'Briefing'}</button></div>
           </header>
           {guide && <section className="mission-brief" id="mission-brief" aria-label="Mission brief"><div><h2>Deliver a complete file before the briefing.</h2><p>Compare the two payloads, select a deadline and run the simulated pass. The historical wildfire archive is independent of the 2026 orbit replay.</p></div><button className="text-button" onClick={()=>{setGuide(false);briefTrigger.current?.focus();}}>Got it</button></section>}
-          <div className="mission-taskbar"><div><span className="taskbar-indicator" data-running={playing}/><strong>{phase}</strong><small>Simulation only</small></div><button className="text-button" onClick={()=>changeView('presentation')}>Guided demo</button></div>
+          <div className="mission-taskbar"><div><span className="taskbar-indicator" data-running={playing}/><strong>{phase}</strong><small>Simulation only</small></div><button className="text-button mission-plan-jump" onClick={()=>{const plan=document.getElementById("delivery-plan");plan?.focus({preventScroll:true});plan?.scrollIntoView({block:"start"});}}>Delivery plan ↓</button></div>
           <div className="mission-workspace">
             <section className="orbit-workspace" aria-label="Orbit and receiver">
               <div className="globe-stage">
@@ -310,9 +310,8 @@ function App() {
                   <p className="catalogue-line">NORAD 43013 <span>/</span> SGP4 prediction</p>
                 </div>
                 <div className={'visibility-tag ' + (inView ? 'in-view' : '')}><i />{time >= PASS.set ? 'Receiver window closed' : inView ? 'Within receiver window' : 'Below receiver mask'}</div>
-                <div className="receiver-label"><span className="receiver-dot" /><div><strong>Ahmedabad</strong><span>Fictional receiver · 10° elevation mask</span></div></div>
-                <div className="globe-legend"><span><i className="legend-line" />Orbit guide</span><span><i className="legend-dashed" />Illustrative coverage</span></div>
-              </div>
+                </div>
+              <div className="orbit-caption"><span>Ahmedabad · fictional receiver · 10° mask</span><span>Orbit guide · illustrative coverage</span></div>
 
               <dl className="orbital-readouts">
                 <div><dt>Altitude</dt><dd>{position.altitude.toFixed(0)}<small>km</small></dd></div>
