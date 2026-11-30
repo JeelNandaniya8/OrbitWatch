@@ -39,7 +39,17 @@ try{
   await page.screenshot({path:out+'/observatory-home-'+viewport.width+'.png',fullPage:true});
   if(viewport.width===1440){
    await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Archive verified',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
+   const cloudRecord={missionId:'12345678-1234-4234-8234-123456789abc',createdAt:'2026-11-30T16:53:19Z',satellite:'NOAA-20',receiver:'Ahmedabad',payload:'Wildfire observation',missionType:'simulation',source:'OrbitWatch',groundStation:'not-connected'};
+   await page.route('https://*.execute-api.*.amazonaws.com/missions/demo',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:true,mission:cloudRecord})}));
+   const cloud=page.getByRole('region',{name:'Cloud mission record'});
+   await cloud.getByText('Cloud mission not checked',{exact:true}).waitFor();
+   await cloud.getByRole('button',{name:'Check cloud mission'}).click();
+   await cloud.getByText('DynamoDB mission verified',{exact:true}).waitFor();
+   await cloud.getByText(cloudRecord.missionId,{exact:true}).waitFor();
    await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.abort('failed'));
+   await cloud.getByRole('button',{name:'Check cloud mission'}).click();
+   await cloud.getByText('Cloud mission could not be verified',{exact:true}).waitFor();
+   assert.equal(await cloud.getByText(cloudRecord.missionId,{exact:true}).count(),0);
    await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS connection could not be verified. Try again.',{exact:true}).waitFor();assert.equal(await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).count(),0);await page.getByText('Connection not verified',{exact:true}).waitFor();assert.equal(await page.getByText('Unverified',{exact:true}).count(),3);
    console.log('AWS status success and failure states passed (mocked responses).');
   }

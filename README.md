@@ -30,7 +30,7 @@ Workspace URLs preserve the selected payload, deadline and transfer rate. Restor
 - [OrbitWatch website](https://orbitwatch.spotliva-hq.workers.dev)
 - [AWS setup and senior handoff](aws/README.md)
 
-Use **Check AWS services** to verify the historical cloud archive on demand. No automatic polling or live satellite contact is performed.
+Use **Check AWS services** to verify the historical cloud archive on demand. **Check cloud mission** separately retrieves a fixed, pre-saved simulation record from DynamoDB through the read-only GET /missions/demo endpoint, verified by the operator on 30 November 2026. Local mission history is not uploaded; public writes are disabled. No automatic polling or live satellite contact is performed.
 
 ## Earth imagery
 
@@ -50,7 +50,7 @@ Completed replay simulations and predicted contact plans can be downloaded as PD
 
 ## Stage presentation
 
-The Demo workspace has five manually navigable chapters, a browser fullscreen control (where supported), a controllable 40x historical replay, a model-based payload comparison, and a manually triggered AWS archive status check. The home Quick start guide introduces the mission, globe, tracker and reports. Reduced motion is respected for page entrance transitions. No new AWS service or automatic cloud checks are introduced.
+The Demo workspace has five manually navigable chapters, a browser fullscreen control (where supported), a controllable 40x historical replay, a model-based payload comparison, and a manually triggered AWS archive status check. The home Quick start guide introduces the mission, globe, tracker and reports. Reduced motion is respected for page entrance transitions. The optional DynamoDB demonstration is separate from the replay; no automatic cloud checks are introduced.
 
 ## Production checks
 

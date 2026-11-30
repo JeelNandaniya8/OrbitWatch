@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from 'react';
 import './aws-status.css';
+import CloudMissionCheck from './CloudMissionCheck';
 
 type Status = { schemaVersion: 1; source: 'aws-lambda'; checkedAt: string; groundStation: 'not-connected'; archive: { status: 'available' | 'unavailable'; retained?: number; observations?: number } };
 
@@ -49,5 +50,6 @@ export default function AwsStatus() {
     <button className="secondary" disabled={loading} onClick={check}>{loading ? 'Checking…' : 'Check AWS services'}</button>
     <p className="aws-check-policy">Checks are on demand; the simulation works without AWS.</p>
     <div aria-live="polite"><p>{message}</p>{result && <><p>Historical S3 archive: {result.archive.status === 'available' ? '303 of 350 observations retained' : 'unavailable'}</p><p>Checked {new Date(result.checkedAt).toLocaleString()} · Ground Station not connected.</p></>}</div>
+    <CloudMissionCheck />
   </div>;
 }
