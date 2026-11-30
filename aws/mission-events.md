@@ -2,11 +2,11 @@
 
 **Status: repository reference only; not deployed or verified in AWS.** It extends the existing Mumbai demonstration without changing the public HTTP API, archive Lambda, mission Lambda, or DynamoDB table. No Ground Station contact is requested.
 
-The stack creates a classic custom EventBridge bus, a narrowly filtered rule, a Standard Step Functions state machine, and two scoped service roles. The workflow reads the actual existing mission from DynamoDB and checks its ID, source, simulation/prediction type, and disconnected Ground Station status. It rejects missing records. No scheduled events, SNS subscriptions, archive, discovery, or workflow logging are enabled. AWS requests and state transitions may consume credits; this is not a hard cost cap. Event delivery can be duplicated; this workflow only reads and validates and does not write or notify.
+The stack creates a classic custom EventBridge bus, a narrowly filtered rule, a Standard Step Functions state machine, an SNS topic, an optional confirmed email subscription, and two scoped service roles. The workflow reads the actual existing mission from DynamoDB and checks its ID, source, simulation/prediction type, and disconnected Ground Station status. It rejects missing records. No scheduled events, archive, discovery, or workflow logging are enabled. The email parameter defaults to blank; when supplied, the recipient must confirm the subscription. AWS requests and state transitions may consume credits; this is not a hard cost cap. Event delivery can be duplicated; this workflow reads and validates, then publishes a notification for each successful execution. Duplicate deliveries can produce duplicate notifications.
 
 ## Deployment (authorized operator only)
 
-Use AWS CloudShell in Mumbai or an authenticated AWS CLI. Never add credentials to this repository or chat. Check account and service eligibility. If the bus or workflow already exists outside this stack, stop; do not delete or overwrite those resources. The existing DynamoDB table must exist. Review the template before deployment.
+Use CloudFormation in the Mumbai console (upload mission-events.json, stack name orbitwatch-event-workflow, acknowledge IAM resource creation) or an authenticated AWS CLI. Leave NotificationEmail blank unless you want email delivery. Never add credentials to this repository or chat. Check account and service eligibility. If the bus or workflow already exists outside this stack, stop; do not delete or overwrite those resources. The existing DynamoDB table must exist. Review the template before deployment.
 
 ```sh
 aws sts get-caller-identity
@@ -28,11 +28,11 @@ aws events describe-event-bus --name orbitwatch-events --region ap-south-1
 aws events put-events --entries file://mission-event-demo.json --region ap-south-1
 ```
 
-Check FailedEntryCount is zero; this alone does not prove delivery. In Step Functions > orbitwatch-mission-validation > Executions, inspect the execution for the matching event and confirm SUCCEEDED, with output status verified. If the workflow fails, inspect the execution rather than repeatedly sending events. An invalid/missing record should be rejected. The original mission API still works independently.
+Alternatively use EventBridge > Event buses > orbitwatch-events > Send events: source orbitwatch.missions, detail type MissionCreated, event detail {"schemaVersion":1,"missionId":"db183953-ada8-4291-9e7e-3f4e1b5d5484"}. Check FailedEntryCount is zero; this alone does not prove delivery. In Step Functions > orbitwatch-mission-validation > Executions, inspect the execution for the matching event and confirm SUCCEEDED, with output status verified and notification.MessageId present. If an email subscription was confirmed, check delivery separately. If the workflow fails, inspect the execution rather than repeatedly sending events. An invalid/missing record should be rejected. The original mission API still works independently.
 
 ## Remaining integration
 
-Automatic publication after a successful Lambda save is not enabled. A later authorized change must add narrowly scoped events:PutEvents on the bus to the mission Lambda, handle partial failures, and avoid claiming that a successful DynamoDB write guarantees event delivery. For strong delivery guarantees use a transactional outbox or DynamoDB Streams with idempotent consumers. SNS and website workflow status are not part of this stack.
+Automatic publication after a successful Lambda save is not enabled. A later authorized change must add narrowly scoped events:PutEvents on the bus to the mission Lambda, handle partial failures, and avoid claiming that a successful DynamoDB write guarantees event delivery. For strong delivery guarantees use a transactional outbox or DynamoDB Streams with idempotent consumers. SNS publishing is part of this stack; website workflow status and automatic Lambda publishing are not.
 
 ## Cleanup
 

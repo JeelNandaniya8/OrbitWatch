@@ -1,6 +1,6 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
-  "Description": "OrbitWatch optional event-driven mission validation; uses the existing DynamoDB table without modifying existing APIs.",
+  "Description": "OrbitWatch event-driven mission validation and SNS notification; retains existing API and DynamoDB.",
   "Resources": {
     "MissionBus": {
       "Type": "AWS::Events::EventBus",
@@ -46,6 +46,21 @@
                   "Action": "dynamodb:GetItem",
                   "Resource": {
                     "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/orbitwatch-missions"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "PolicyName": "PublishMissionNotification",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sns:Publish",
+                  "Resource": {
+                    "Ref": "MissionNotifications"
                   }
                 }
               ]
@@ -155,7 +170,7 @@
                 "status": "verified",
                 "groundStation": "not-connected"
               },
-              "End": true
+              "Next": "PublishNotification"
             },
             "Rejected": {
               "Type": "Fail",
@@ -166,6 +181,21 @@
               "Type": "Fail",
               "Error": "MissionReadFailed",
               "Cause": "Unable to verify the stored mission."
+            },
+            "PublishNotification": {
+              "Type": "Task",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:states:::sns:publish"
+              },
+              "Parameters": {
+                "TopicArn": {
+                  "Ref": "MissionNotifications"
+                },
+                "Subject": "OrbitWatch mission validation",
+                "Message.$": "States.JsonToString($)"
+              },
+              "ResultPath": "$.notification",
+              "End": true
             }
           }
         },
@@ -268,6 +298,25 @@
           }
         ]
       }
+    },
+    "MissionNotifications": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "TopicName": "orbitwatch-mission-notifications"
+      }
+    },
+    "EmailSubscription": {
+      "Type": "AWS::SNS::Subscription",
+      "Condition": "HasNotificationEmail",
+      "Properties": {
+        "Protocol": "email",
+        "Endpoint": {
+          "Ref": "NotificationEmail"
+        },
+        "TopicArn": {
+          "Ref": "MissionNotifications"
+        }
+      }
     }
   },
   "Outputs": {
@@ -285,6 +334,33 @@
       "Value": {
         "Ref": "MissionRule"
       }
+    },
+    "NotificationTopicArn": {
+      "Value": {
+        "Ref": "MissionNotifications"
+      }
+    }
+  },
+  "Parameters": {
+    "NotificationEmail": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Optional operator email for mission notifications; leave blank to test SNS publishing without external delivery.",
+      "AllowedPattern": "^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+    }
+  },
+  "Conditions": {
+    "HasNotificationEmail": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "NotificationEmail"
+            },
+            ""
+          ]
+        }
+      ]
     }
   }
 }
