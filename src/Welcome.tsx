@@ -60,7 +60,7 @@ export default function Welcome({ onMission, onArchive, onLab,onNavigate }: {
       </div>
     </div>
     <section className="observatory-directory" aria-label="Explore OrbitWatch">
-      <div className="directory-intro"><p className="eyebrow">The observatory</p><h2>From orbit<br/>to evidence.</h2><p>Follow a calculated pass, then investigate the independent observations behind the exercise.</p><div className="directory-help"><a href="#presentation" onClick={event=>{event.preventDefault();onNavigate('presentation');}}>Watch the demo <span aria-hidden="true">↗</span></a><Onboarding onNavigate={onNavigate}/></div></div>
+      <div className="directory-intro"><p className="eyebrow">The observatory</p><h2>From orbit<br/>to evidence.</h2><p>Follow a calculated pass, then investigate the independent observations behind the exercise.</p><div className="directory-help"><a href="#presentation" onClick={event=>{event.preventDefault();onNavigate('presentation');}}>Watch the demo <span aria-hidden="true">↗</span></a><Onboarding onNavigate={onNavigate}/><button className="directory-guide-link" onClick={() => {const section=document.getElementById("cloud-services");section?.focus();section?.scrollIntoView({block:"start"});}}>AWS cloud services <span aria-hidden="true">↓</span></button></div></div>
       <div className="welcome-paths">
         {([
           ['01','Mission control','Decide which file to send before the briefing.',onMission],

@@ -25,10 +25,10 @@ export default function CloudMissionCheck(){
   }
   const label={idle:'Cloud mission not checked',checking:'Checking cloud mission…',verified:'DynamoDB mission verified',failed:'Cloud mission could not be verified',unconfigured:'Cloud backend not configured'}[state];
   return <section className="cloud-mission-check" aria-label="Cloud mission record">
-    <p className="aws-kicker">Mission storage · Mumbai</p>
+    <p className="aws-kicker">02 / Mission storage</p>
     <h3>Cloud mission record</h3>
-    <p>Retrieve a pre-saved simulation record through API Gateway, Lambda and DynamoDB. This is separate from your local mission history.</p>
-    <div className="cloud-mission-state" data-state={state} role="status">{label}</div>
+    <p>Retrieve a saved simulation record from DynamoDB. Local mission history stays on this device.</p>
+    <div className="cloud-mission-state" data-state={state} role="status"><span aria-hidden="true"/>{label}</div><ol className="cloud-mission-chain" aria-label="Mission storage architecture">{["API Gateway","Lambda","DynamoDB"].map(service=><li key={service}>{service}</li>)}</ol>
     <button className="secondary" disabled={state==='checking'} onClick={check}>{state==='checking'?'Checking mission…':'Check cloud mission'}</button>
     {mission && <dl className="cloud-mission-fields">
       <div><dt>Satellite</dt><dd>{mission.satellite}</dd></div>

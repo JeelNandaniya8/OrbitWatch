@@ -39,9 +39,8 @@ export default function AwsStatus() {
   const serviceState=(index:number)=>index===0?'local':attempt==='checking'?'checking':!result?attempt: index===3&&result.archive.status!=='available'?'unavailable':'verified';
   const serviceLabel=(index:number)=>index===0?'Frontend loaded':attempt==='checking'?'Checking…':attempt==='failed'?'Unverified':attempt==='unconfigured'?'Not configured':!result?'Awaiting check':index===3&&result.archive.status!=='available'?'Unavailable':'Responded';
   return <div className="aws-status" data-check-state={attempt}>
-    <p className="aws-kicker">Cloud archive · Mumbai</p>
-    <h2>AWS cloud archive</h2>
-    <p>Check the independent historical archive. No satellite contact is scheduled.</p>
+    <header className="cloud-overview"><div><p className="aws-kicker">Infrastructure / Mumbai</p><h2>AWS cloud services</h2><p>Two independent checks of the deployed backend. The mission simulation works locally.</p></div><span className="cloud-mode">Read-only access</span></header>
+    <div className="cloud-service-grid"><section className="cloud-archive-check" aria-label="Historical cloud archive"><p className="aws-kicker">01 / Historical evidence</p><h3>AWS cloud archive</h3><p>Retrieve the status of the independent historical archive.</p>
     <div className="aws-check-summary" role="status"><span className="aws-check-dot" aria-hidden="true"/><strong>{statusLabel}</strong><span>Ground Station not connected</span></div>
     <ol className="aws-chain" aria-label="Cloud architecture">
       {['OrbitWatch', 'API Gateway', 'Lambda', 'Amazon S3'].map((service, i) => <li key={service} data-service-state={serviceState(i)}><span className="archive-node" aria-hidden="true">0{i+1}</span><strong>{service}</strong><small>{serviceLabel(i)}</small></li>)}
@@ -50,6 +49,9 @@ export default function AwsStatus() {
     <button className="secondary" disabled={loading} onClick={check}>{loading ? 'Checking…' : 'Check AWS services'}</button>
     <p className="aws-check-policy">Checks are on demand; the simulation works without AWS.</p>
     <div aria-live="polite"><p>{message}</p>{result && <><p>Historical S3 archive: {result.archive.status === 'available' ? '303 of 350 observations retained' : 'unavailable'}</p><p>Checked {new Date(result.checkedAt).toLocaleString()} · Ground Station not connected.</p></>}</div>
+    </section>
     <CloudMissionCheck />
+    </div>
+    <div className="cloud-workflow-note"><strong>Mission validation workflow</strong><p>Authorized Lambda save → DynamoDB → EventBridge → Step Functions → SNS. The notification path was tested by the operator; these public checks do not test that workflow or a satellite contact.</p></div>
   </div>;
 }

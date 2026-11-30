@@ -294,7 +294,7 @@ function App() {
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page">
         {view !== 'home' && <nav className="page-trail" aria-label="Breadcrumb"><button onClick={() => changeView('home')}>Overview</button><span aria-hidden="true">/</span><span aria-current="page">{viewLabels[view]}</span></nav>}
-        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} onNavigate={changeView} /><section className="aws-home" aria-label="AWS cloud integration"><AwsStatus /></section></>}
+        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} onNavigate={changeView} /><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></>}
         {view === 'mission' && <>
           <div className="mission-intro page-intro">
             <div>
@@ -321,6 +321,7 @@ function App() {
               </li>;
             })}
           </ol>
+          <div className="mission-mobile-shortcut"><button className="secondary" onClick={() => { const plan=document.getElementById("delivery-plan"); plan?.focus(); plan?.scrollIntoView({block:"start"}); }}>Go to delivery plan <span aria-hidden="true">↓</span></button></div>
           <div className="mission-workspace">
             <section className="orbit-workspace" aria-label="Orbit and receiver">
               <div className="globe-stage">
@@ -343,7 +344,7 @@ function App() {
               </dl>
             </section>
 
-            <aside className="mission-console" aria-label="Delivery plan">
+            <aside className="mission-console" id="delivery-plan" tabIndex={-1} aria-label="Delivery plan">
               <div className="console-header"><h2>Delivery plan</h2><p>One file, usable after full transfer.</p></div>
 
               <fieldset className="package-options">
