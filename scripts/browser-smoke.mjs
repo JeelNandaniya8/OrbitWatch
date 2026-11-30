@@ -22,23 +22,24 @@ try{
   await page.route('https://raw.githubusercontent.com/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(fixture)}));
   await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({schemaVersion:1,source:'aws-lambda',checkedAt:fixture.attemptedAt,groundStation:'not-connected',archive:{status:'available',retained:303,observations:350}})}));
   const visit=async(hash,heading)=>{const start=performance.now();await page.goto(origin+'/#'+hash);await page.getByRole('heading',{name:heading,exact:false}).first().waitFor({timeout:30000});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=3,hash+' horizontal overflow '+overflow+'px at '+viewport.width);metrics.push({viewport:viewport.width,workspace:hash,headingReadyMs:Math.round(performance.now()-start),horizontalOverflowPx:overflow});console.log(viewport.width+'px '+hash+' ready');};
-  await visit('home','Earth moves.');
-  assert.equal(await page.locator('.welcome-paths>button').count(),6);
-  assert.equal(await page.locator('.mission-facts>div').count(),4);
+  await visit('home','Mission overview');
+  assert.equal(await page.locator('.home-mission-specs>div').count(),4);
+  assert.equal(await page.locator('.welcome-paths').count(),0);
   assert.equal(await page.locator('.app-header .header-reset').count(),0);
-  const hero=page.locator('.welcome-copy');assert.equal(await hero.getByRole('button').count(),1);assert.equal(await hero.getByRole('button',{name:'Enter mission control'}).count(),1);
+  const hero=page.locator('.welcome-copy');assert.equal(await hero.getByRole('button').count(),1);assert.equal(await hero.getByRole('button',{name:'Open mission control'}).count(),1);
   await page.getByRole('link',{name:'Watch the demo'}).waitFor();
   await page.getByText('Awaiting connection check',{exact:true}).waitFor();
   assert.equal(await page.getByText('Awaiting check',{exact:true}).count(),3);
-  const appearance=page.getByRole('combobox',{name:'Appearance',exact:true});
-  await appearance.selectOption('light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-  await page.screenshot({path:out+'/light-home-'+viewport.width+'.png',fullPage:true});
-  await page.reload();await page.getByRole('heading',{name:'Earth moves.',exact:false}).waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');assert.equal(await appearance.inputValue(),'light');
-  await appearance.selectOption('dark');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-  await page.screenshot({path:out+'/dark-home-'+viewport.width+'.png',fullPage:true});
-  await appearance.selectOption('system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');await appearance.selectOption('dark');
+  assert.equal(await page.getByRole('combobox',{name:'Appearance',exact:true}).count(),0);
+  await page.evaluate(()=>localStorage.setItem('orbitwatch-appearance','light'));
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();await page.getByRole('heading',{name:'Mission overview',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim()),'#111315');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=3);
   const nav=page.getByRole('navigation',{name:'Main navigation'});assert.equal(await nav.getByRole('button',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
-  await page.getByRole('region',{name:'Explore OrbitWatch'}).getByRole('button',{name:/Satellite tracker/}).waitFor();
+  assert.equal(await nav.getByRole('button').count(),8);
+  await nav.getByRole('button',{name:'Tracker',exact:true}).waitFor();
   await page.getByRole('button',{name:'AWS cloud services'}).click();assert.equal(await page.locator('#cloud-services').evaluate(el=>document.activeElement===el),true);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=3);await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:out+'/observatory-home-'+viewport.width+'.png',fullPage:true});
   if(viewport.width===1440){
@@ -67,9 +68,9 @@ try{
    await page.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.5);await page.mouse.move(bounds.x+bounds.width*.6,bounds.y+bounds.height*.5);await page.waitForTimeout(200);assert.equal(await canvas.evaluate(c=>c.toDataURL()),before,'hover must not rotate globe');
    await page.mouse.down();await page.mouse.move(bounds.x+bounds.width*.4,bounds.y+bounds.height*.5,{steps:5});await page.mouse.up();await page.waitForTimeout(400);assert.notEqual(await canvas.evaluate(c=>c.toDataURL()),before,'drag must rotate globe');
   }
-  await visit('mission','Mission control');if(viewport.width<=850){await page.getByRole('button',{name:'Go to delivery plan'}).click();assert.equal(await page.locator('#delivery-plan').evaluate(el=>document.activeElement===el),true);await page.evaluate(()=>window.scrollTo(0,0));}if(viewport.width===1440){await appearance.selectOption('light');await page.screenshot({path:out+'/light-mission-1440.png',fullPage:true});await appearance.selectOption('dark');}await page.screenshot({path:out+'/observatory-mission-'+viewport.width+'.png',fullPage:true});await page.getByRole('button',{name:'Skip to result'}).click();await page.getByRole('button',{name:'Save to history'}).click();await page.getByText('Saved to local mission history.').waitFor();
+  await visit('mission','Mission control');if(viewport.width<=850){await page.getByRole('button',{name:'Go to delivery plan'}).click();assert.equal(await page.locator('#delivery-plan').evaluate(el=>document.activeElement===el),true);await page.evaluate(()=>window.scrollTo(0,0));}await page.screenshot({path:out+'/observatory-mission-'+viewport.width+'.png',fullPage:true});await page.getByRole('button',{name:'Skip to result'}).click();await page.getByRole('button',{name:'Save to history'}).click();await page.getByText('Saved to local mission history.').waitFor();
   const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download PDF'}).click()]);const pdf=await readFile(await download.path());assert.equal(pdf.subarray(0,8).toString(),'%PDF-1.4');assert.ok(pdf.includes(Buffer.from('%%EOF')));
-  if(viewport.width===1440){await appearance.selectOption('light');await page.goto(origin+'/#evidence');await page.getByRole('heading',{name:'Historical archive',exact:true}).waitFor();await page.getByRole('heading',{name:'Thermal detections'}).waitFor();await page.screenshot({path:out+'/light-evidence-1440.png',fullPage:true});await appearance.selectOption('dark');}
+  if(viewport.width===1440){await page.goto(origin+'/#evidence');await page.getByRole('heading',{name:'Historical archive',exact:true}).waitFor();await page.getByRole('heading',{name:'Thermal detections'}).waitFor();await page.screenshot({path:out+'/evidence-1440.png',fullPage:true});}
   await visit('history','Mission history');await page.getByText('Camp Fire delivery exercise').waitFor();
   await visit('tracker','Satellite tracker');await page.getByText('Recent elements',{exact:true}).waitFor({timeout:30000});if(viewport.width===1440){await page.route('https://raw.githubusercontent.com/**',route=>route.abort('failed'));await page.getByRole('button',{name:'Refresh cached feed'}).click();await page.getByText('Shared feed unavailable. Using a saved orbital snapshot; check the element epoch.',{exact:true}).waitFor();await page.getByText('Recent elements',{exact:true}).waitFor();console.log('Orbital feed outage fallback passed.');}await page.getByLabel('Receiver location').selectOption('4');await page.getByLabel('Disaster exercise').selectOption('1');await page.getByRole('button',{name:/NORAD 54234/}).click();await page.getByText('SVALBARD / 10° MASK').waitFor();await page.getByRole('heading',{name:'Predicted visibility windows'}).waitFor();await page.waitForFunction(()=>!document.body.textContent.includes('Calculating visibility windows…'),null,{timeout:30000});
   await visit('presentation','The challenge');await page.getByRole('button',{name:'Sound off',exact:true}).waitFor();if(viewport.width===1440){await page.getByRole('button',{name:'Sound off',exact:true}).click();await page.getByRole('button',{name:'Sound on',exact:true}).waitFor();await page.getByRole('button',{name:'Sound on',exact:true}).click();await page.getByRole('button',{name:'Sound off',exact:true}).waitFor();}await page.getByRole('button',{name:'Next chapter'}).click();await page.getByRole('heading',{name:'Mission replay',exact:false}).waitFor();await page.getByRole('button',{name:'Show result'}).click();await page.getByText('100% simulated file transfer').waitFor();await page.getByRole('button',{name:'Next chapter'}).click();await page.getByRole('heading',{name:'Decision outcome',exact:false}).waitFor();

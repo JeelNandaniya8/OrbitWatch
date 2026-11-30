@@ -1,3 +1,3 @@
-# Appearance
+# Fixed appearance
 
-OrbitWatch offers Light, Dark and System in the header. System follows the device's preference, including changes while the application is open. Explicit choices are stored locally. No account or network request is required. Dark uses neutral charcoal; Light uses warm paper and white with a restrained blue action color. Optical Earth views and the fixed-color historical detection plot stay dark for scientific contrast in either mode. The elevation chart redraws on theme changes. Both palettes are covered by semantic contrast tests. Browser tests exercise switching, persistence and system preference updates. The v0.1.0 release remains untouched.
+OrbitWatch uses a single charcoal instrument palette. There is no appearance selector and OS or old stored theme preferences do not change the interface. Blue indicates an action or selected control; green and amber remain semantic outcome colors. The globe retains its optical colors. Browser tests check fixed appearance and token contrast.

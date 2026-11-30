@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QuickNavigation from './QuickNavigation';
-import Appearance from './Appearance';
 import EarthFocus from './EarthFocus';
 import Welcome from './Welcome';
 import MissionShare from './MissionShare';
@@ -32,6 +31,8 @@ type View = AppView;
 const viewLabels: Record<View, string> = {
   home: 'Home', mission: 'Mission', tracker: 'Tracker', history:'History', presentation:'Demo', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
 };
+
+const navIcons: Record<View,string> = {"home":"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z","mission":"M12 3v4M12 17v4M3 12h4M17 12h4M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0","tracker":"M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M3 19L21 5","lab":"M9 3h6M10 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M7 15h10","evidence":"M3 5h18v4H3zM5 9v12h14V9M9 13h6","history":"M12 7v6l4 2M4 4v5h5M4 9a9 9 0 1 1 0 6","presentation":"M3 4h18v13H3zM12 17v4M8 21h8M10 8l5 3-5 3z","methods":"M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"};
 
 const initialRoute = readAppRoute(window.location.hash);
 const initialSettings = initialRoute.settings;
@@ -283,22 +284,22 @@ function App() {
         <nav className="header-nav" aria-label="Main navigation">
           {(['home','mission','tracker','lab','evidence','history','presentation','methods'] as View[]).map((item) => <button key={item}
             className={view === item ? 'active' : ''} aria-current={view === item ? 'page' : undefined}
-            onClick={() => changeView(item)}>{viewLabels[item]}</button>)}
+            onClick={() => changeView(item)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIcons[item]}/></svg><span>{viewLabels[item]}</span></button>)}
         </nav>
         <div className="header-right">
-          <Appearance />
           <QuickNavigation onNavigate={changeView} />
           {view !== 'home' && <button className="header-reset" onClick={newMission}>New mission<span aria-hidden="true">+</span></button>}
+          <div className="sidebar-context"><strong>Simulation environment</strong><span>Ground Station not connected</span></div>
         </div>
       </header>
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page">
         {view !== 'home' && <nav className="page-trail" aria-label="Breadcrumb"><button onClick={() => changeView('home')}>Overview</button><span aria-hidden="true">/</span><span aria-current="page">{viewLabels[view]}</span></nav>}
-        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onLab={() => changeView('lab')} onArchive={() => changeView('evidence')} onNavigate={changeView} /><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></>}
+        {view === 'home' && <><Welcome onMission={() => changeView('mission')} onNavigate={changeView} /><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></>}
         {view === 'mission' && <>
           <div className="mission-intro page-intro">
             <div>
-              <h1>Mission control<span>.</span></h1>
+              <h1>Mission control</h1>
               <p>Send the richest complete file before the <strong>{formatTime(deadline, false)} UTC</strong> briefing.</p>
             </div>
             <button ref={briefTrigger} className="brief-trigger" onClick={() => setGuide(!guide)} aria-expanded={guide} aria-controls="mission-brief">
@@ -461,10 +462,10 @@ function App() {
 
           {resultReady && <EvidenceCheck />}
 
-          <div className="mission-next"><p>Go deeper when you’re ready.</p><button className="secondary" onClick={() => changeView('lab')}>Open the experiment lab</button><button className="text-button" onClick={() => changeView('evidence')}>Explore the source archive</button></div>
+          <div className="mission-next"><p>Related workspaces</p><button className="secondary" onClick={() => changeView('lab')}>Open the experiment lab</button><button className="text-button" onClick={() => changeView('evidence')}>Explore the source archive</button></div>
         </>}
 
-        {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Change one thing.<br />Discover the difference.</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
+        {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Receiver experiment</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
         {view === 'evidence'  && <Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} />}
         <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
         {view === 'tracker' && <LiveTracker />}

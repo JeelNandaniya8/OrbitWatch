@@ -14,7 +14,9 @@ import './production.css';
 import './observatory.css';
 import './appearance.css';
 import './usability.css';
-import './product-interface.css';
+import './console-layout.css';
+
+document.documentElement.dataset.theme = 'dark';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -1,47 +1,24 @@
-/* OrbitWatch: ink, paper and one navigation accent; green/amber denote outcomes. */
+/* Fixed OrbitWatch instrument palette. */
 :root {
   color-scheme: dark;
-  --color-canvas: #0d1420;
-  --color-glow: #192638;
-  --color-surface: #151f2d;
-  --color-inset: #101925;
-  --color-raised: #1c293a;
-  --color-hover: #25364b;
-  --color-selected: #243b58;
-  --color-line: #334358;
-  --color-edge: #7a8ba4;
-  --color-text: #f3f6fb;
-  --color-muted: #bdc9d9;
-  --color-faint: #a1b0c4;
-  --color-accent: #a9c8ff;
-  --color-accent-hover: #c5d9ff;
-  --color-inverse: #111c30;
-  --color-amber: #f5c986;
-  --color-amber-surface: #382e24;
-  --color-success: #9bdfc1;
-  --color-success-surface: #17372f;
-  --color-action: #a9c8ff;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --color-canvas: #f5f5f1;
-  --color-glow: #e4e9f1;
-  --color-surface: #ffffff;
-  --color-inset: #f1f3f6;
-  --color-raised: #f8f9fb;
-  --color-hover: #e8edf5;
-  --color-selected: #e1e9f7;
-  --color-line: #d4dbe5;
-  --color-edge: #758398;
-  --color-text: #182335;
-  --color-muted: #4c5c70;
-  --color-faint: #5e6c7e;
-  --color-accent: #244e9b;
-  --color-accent-hover: #183c7e;
-  --color-inverse: #ffffff;
-  --color-amber: #79500c;
-  --color-amber-surface: #fcf0d9;
-  --color-success: #176347;
-  --color-success-surface: #e2f2e9;
-  --color-action: #244e9b;
+  --color-canvas: #111315;
+  --color-glow: #24282d;
+  --color-surface: #191c20;
+  --color-inset: #14171a;
+  --color-raised: #202429;
+  --color-hover: #292f36;
+  --color-selected: #263748;
+  --color-line: #343a42;
+  --color-edge: #84909e;
+  --color-text: #f3f4f5;
+  --color-muted: #bdc4cd;
+  --color-faint: #a1aab6;
+  --color-accent: #9dccf7;
+  --color-accent-hover: #c1e1ff;
+  --color-inverse: #10202f;
+  --color-amber: #f3cb91;
+  --color-amber-surface: #382c21;
+  --color-success: #a6dec0;
+  --color-success-surface: #20352b;
+  --color-action: #9dccf7;
 }
