@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildIntelligenceBrief,type BriefInput,type BriefContact} from './intelligenceBrief';
+import type {FirmsSnapshot} from './firms';
+import type {SatnogsSnapshot,StationObservation} from './satnogs';
+
+const now=Date.parse('2026-12-01T12:00:00Z')/1000;
+const input:BriefInput={now,deadline:now+300,size:3,rate:.1,scenario:'Wildfire response',contact:null,firms:null,stations:null,imagery:null};
+const contact:BriefContact={satellite:'NOAA-20',receiver:'Ahmedabad',elementEpoch:'2026-12-01T00:00:00Z',quality:'recent',rise:now+30,set:now+500,completion:now+120,fits:true,capacityMB:41};
+const firms:FirmsSnapshot={schemaVersion:1,source:'NASA FIRMS',dataset:'VIIRS_NOAA20_NRT',satellite:'NOAA-20',instrument:'VIIRS',bounds:[68,7,98,37],dayRange:1,fetchedAt:'2026-12-01T11:00:00Z',totalObservations:2,returnedObservations:2,rejectedRows:0,groundStation:'not-connected',observations:[{latitude:20,longitude:70,acquiredAt:'2026-12-01T06:29:00Z',confidence:'h',frpMW:5},{latitude:21,longitude:71,acquiredAt:'2026-11-30T20:00:00Z',confidence:'n',frpMW:2}]};
+const row:StationObservation={id:1,noradId:43013,stationId:1,stationName:'Example',latitude:20,longitude:70,start:'2026-11-29T01:00:00Z',end:'2026-11-29T01:10:00Z',status:'good',maxElevationDeg:30,hasWaterfall:true,hasDecodedData:false};
+const stations:SatnogsSnapshot={schemaVersion:1,source:'SatNOGS Network',groundStation:'not-connected',scope:'public community observation records',unavailableNoradIds:[25544],datasets:[{noradId:43013,filter:'all',fetchedAt:'2026-12-01T11:00:00Z',returnedObservations:3,rejectedRows:0,observations:[row,{...row,id:2,status:'future',start:'2026-12-01T17:00:00Z',end:'2026-12-01T17:10:00Z'},{...row,id:3,status:'bad'}]}]};
+test('missing sources remain absent and station connection is never asserted',()=>{const b=buildIntelligenceBrief(input);assert.equal(b.plan,null);assert.equal(b.evidence,null);assert.equal(b.stationEvidence,null);assert.equal(b.imagery,null);assert.equal(b.groundStation,'not-connected');});
+test('recent feasible simulated contact is on time; stale or expired never qualify',()=>{assert.equal(buildIntelligenceBrief({...input,contact}).plan?.outcome,'on-time');assert.equal(buildIntelligenceBrief({...input,contact:{...contact,quality:'stale'}}).plan?.outcome,'unqualified');assert.equal(buildIntelligenceBrief({...input,contact:{...contact,set:now-1}}).plan?.outcome,'expired-window');});
+test('late and incomplete estimates remain distinct',()=>{assert.equal(buildIntelligenceBrief({...input,deadline:now+90,contact}).plan?.outcome,'late');const p=buildIntelligenceBrief({...input,contact:{...contact,fits:false}}).plan;assert.equal(p?.outcome,'incomplete');assert.equal(p?.completionUTC,null);});
+test('acquisition and retrieval are distinct; count confidence only in returned records',()=>{const b=buildIntelligenceBrief({...input,firms});assert.equal(b.evidence?.latestAcquisition,'2026-12-01T06:29:00Z');assert.equal(b.evidence?.retrievedAt,firms.fetchedAt);assert.deepEqual(b.evidence?.confidence,{low:0,nominal:1,high:1});});
+test('station summaries exclude future and bad records from good completed count',()=>{const b=buildIntelligenceBrief({...input,stations});assert.equal(b.stationEvidence?.goodCompleted,1);assert.equal(b.stationEvidence?.latestGood?.id,1);});
+test('imagery date agreement is not evidence of a shared pass',()=>{const b=buildIntelligenceBrief({...input,firms,imagery:{date:'2026-12-01',url:'https://gibs.earthdata.nasa.gov/example',loadedAt:'2026-12-01T11:00:00Z'}});assert.equal(b.imagery?.sameUTCDateAsLatestThermalDetection,true);assert.ok(b.limitations.some(x=>x.includes('does not establish simultaneous acquisition')));});
