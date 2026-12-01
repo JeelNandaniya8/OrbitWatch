@@ -12,6 +12,9 @@ import ElevationChart from './ElevationChart';
 import Evidence, { type CaseData } from './Evidence';
 import RecentObservations from './RecentObservations';
 import SatelliteImagery from './SatelliteImagery';
+import type {FirmsSnapshot} from './firms';
+import type {SatnogsSnapshot} from './satnogs';
+import type {ImageReceipt} from './intelligenceBrief';
 
 import AwsStatus from './AwsStatus';
 
@@ -41,6 +44,9 @@ const initialSettings = initialRoute.settings;
 
 function App() {
   const [view, setView] = useState<View>(initialRoute.view);
+  const [firmsSnapshot,setFirmsSnapshot]=useState<FirmsSnapshot|null>(null);
+  const [stationSnapshot,setStationSnapshot]=useState<SatnogsSnapshot|null>(null);
+  const [imageReceipt,setImageReceipt]=useState<ImageReceipt|null>(null);
   const [time, setTime] = useState(REPLAY_START);
   const [playing, setPlaying] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<PackageId>(initialSettings.payload);
@@ -434,9 +440,9 @@ function App() {
         </>}
 
         {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Receiver experiment</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
-        {view === 'evidence' && <><RecentObservations /><SatelliteImagery /><Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} /></>}
+        {view === 'evidence' && <><RecentObservations snapshot={firmsSnapshot} onSnapshot={setFirmsSnapshot}/><SatelliteImagery onReceipt={setImageReceipt}/><Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} /></>}
         <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
-        {view === 'tracker' && <LiveTracker />}
+        {view === 'tracker' && <LiveTracker firms={firmsSnapshot} stations={stationSnapshot} imagery={imageReceipt} onStations={setStationSnapshot} onArchive={()=>changeView('evidence')}/>}
         {view === 'history' && <MissionHistory />}
         {view === 'presentation' && <Presentation onNavigate={changeView} />}
         {view === 'methods' && <Methods />}
