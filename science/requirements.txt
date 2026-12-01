@@ -1,0 +1,6 @@
+boto3>=1.35,<2
+satpy[viirs-sdr]>=0.57,<0.60
+h5py>=3.11,<4
+numpy>=1.26,<3
+pyresample>=1.30,<2
+Pillow>=10,<13
