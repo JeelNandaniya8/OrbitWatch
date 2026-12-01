@@ -33,6 +33,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Packaged offline demo acceptance test
         run: node scripts/offline-smoke.mjs
+      - name: Published evidence and export acceptance (mocked)
+        run: node scripts/published-evidence-smoke.mjs
       - name: Browser smoke checks (desktop, tablet, phone)
         run: node scripts/browser-smoke.mjs
       - name: WebGL renderer smoke (SwiftShader)
