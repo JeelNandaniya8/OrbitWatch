@@ -1,0 +1,4 @@
+.network-planner .instrument-detail>button{justify-self:start}
+.network-planner .instrument-data{overflow-wrap:anywhere}
+.network-alternatives>div{display:grid;gap:6px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.network-alternatives>div:last-child{border-bottom:0}
