@@ -288,7 +288,7 @@ function App() {
             className={view===item?'active':''} aria-current={view===item?'page':undefined} onClick={()=>changeView(item)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIcons[item]}/></svg><span>{viewLabels[item]}</span></button>)}</div>)}
         </nav>
         <div className="header-right">
-          <QuickNavigation onNavigate={changeView} />
+          <QuickNavigation onNavigate={changeView} currentView={view} />
 
         </div>
       </header>
