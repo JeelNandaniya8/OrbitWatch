@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import './satellite-imagery.css';
+import type {ImageReceipt} from './intelligenceBrief';
 
 const layer = 'VIIRS_NOAA20_CorrectedReflectance_TrueColor';
 const endpoint = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi';
@@ -14,7 +15,7 @@ export function imageryURL(date: string) {
   return endpoint + '?' + params.toString();
 }
 
-export default function SatelliteImagery() {
+export default function SatelliteImagery({onReceipt}:{onReceipt:(value:ImageReceipt)=>void}) {
   const heading = useId();
   const dateId = useId();
   const [date,setDate] = useState(yesterdayUTC);
@@ -40,7 +41,7 @@ export default function SatelliteImagery() {
       <button className="ev-action" type="button" onClick={load} disabled={!valid||status==='loading'}>{status==='loading'?'Loading imagery…':'Load satellite imagery'}</button></div>
     <p role="status" className="imagery-status">{status==='idle'?'Select a date to retrieve an image directly from NASA.':status==='loading'?'Requesting published imagery…':status==='failed'?'The image could not load. Try again or choose another date.':'Image returned by NASA GIBS. Coverage may be incomplete.'}</p>
     {requested&&url&&<figure className="imagery-result">
-      {status!=='failed'&&<img key={requested.attempt} src={url} alt={'NOAA-20 VIIRS true-color daily imagery, regional extent 68–98 degrees east and 7–37 degrees north, '+requested.date} width={768} height={768} onLoad={()=>setStatus('loaded')} onError={()=>setStatus('failed')} referrerPolicy="no-referrer"/>}
+      {status!=='failed'&&<img key={requested.attempt} src={url} alt={'NOAA-20 VIIRS true-color daily imagery, regional extent 68–98 degrees east and 7–37 degrees north, '+requested.date} width={768} height={768} onLoad={()=>{setStatus('loaded');onReceipt({date:requested.date,url,loadedAt:new Date().toISOString()});}} onError={()=>setStatus('failed')} referrerPolicy="no-referrer"/>}
       <figcaption><span className="instrument-data">{requested.date} UTC · 68–98° E / 7–37° N</span><p>Imagery provided by NASA Global Imagery Browse Services (GIBS), part of NASA ESDIS. Daily composite, not an individual pass or a direct downlink.</p><a href={url} target="_blank" rel="noreferrer">Open original NASA image</a></figcaption>
     </figure>}
     <details className="instrument-disclosure"><summary>Imagery source and limitations</summary><div className="instrument-detail"><p>GIBS supplies a rendered WMS browse product, not the calibrated raw scientific files. Clouds, swath gaps and publication delays can affect coverage. A successful image response alone does not establish coverage or the presence of fire. The date and regional extent do not imply that this imagery and individual FIRMS detections were acquired simultaneously.</p><p>Original NOAA-20 VIIRS sensor files are distributed separately. Independent Satpy processing is not part of this viewer.</p><a href="https://registry.opendata.aws/noaa-jpss/" target="_blank" rel="noreferrer">NOAA JPSS Open Data</a><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noreferrer">NASA Worldview</a></div></details>
