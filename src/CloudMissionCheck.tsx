@@ -25,19 +25,17 @@ export default function CloudMissionCheck(){
   }
   const label={idle:'Cloud mission not checked',checking:'Checking cloud mission…',verified:'DynamoDB mission verified',failed:'Cloud mission could not be verified',unconfigured:'Cloud backend not configured'}[state];
   return <section className="cloud-mission-check" aria-label="Cloud mission record">
-    <p className="aws-kicker">02 / Mission storage</p>
     <h3>Cloud mission record</h3>
-    <p>Retrieve a saved simulation record from DynamoDB. Local mission history stays on this device.</p>
-    <div className="cloud-mission-state" data-state={state} role="status"><span aria-hidden="true"/>{label}</div><ol className="cloud-mission-chain" aria-label="Mission storage architecture">{["API Gateway","Lambda","DynamoDB"].map(service=><li key={service}>{service}</li>)}</ol>
+    <div className="cloud-mission-state" data-state={state} role="status">{label}</div>
     <button className="secondary" disabled={state==='checking'} onClick={check}>{state==='checking'?'Checking mission…':'Check cloud mission'}</button>
-    {mission && <dl className="cloud-mission-fields">
+    <details className="instrument-disclosure cloud-check-details"><summary>Record &amp; storage details</summary><div className="instrument-detail"><p>Retrieve a saved simulation record from DynamoDB. Local mission history stays on this device.</p><ol className="cloud-mission-chain" aria-label="Mission storage architecture">{["API Gateway","Lambda","DynamoDB"].map(service=><li key={service}>{service}</li>)}</ol>{mission && <dl className="cloud-mission-fields">
       <div><dt>Satellite</dt><dd>{mission.satellite}</dd></div>
       <div><dt>Receiver</dt><dd>{mission.receiver} (fictional)</dd></div>
       <div><dt>Payload</dt><dd>{mission.payload}</dd></div>
       <div><dt>Record type</dt><dd>Simulation</dd></div>
-      <div><dt>Saved at (UTC)</dt><dd>{new Date(mission.createdAt).toISOString()}</dd></div>
+      <div><dt>Saved at (UTC)</dt><dd className="instrument-data">{new Date(mission.createdAt).toISOString()}</dd></div>
       <div><dt>Mission ID</dt><dd className="cloud-mission-id">{mission.missionId}</dd></div>
     </dl>}
-    <p className="aws-check-policy">Read-only, on demand. No public writes, live downlink or automatic polling.</p>
+    <p className="aws-check-policy">Read-only, on demand. No public writes, live downlink or automatic polling.</p></div></details>
   </section>;
 }
