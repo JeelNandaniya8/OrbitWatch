@@ -1,24 +1,26 @@
-/* OrbitWatch: orbital night, deep-space navy and restrained telemetry blue. */
+/* DESIGN.md: obsidian instrument palette. Faint text uses accessible secondary; quiet pigment is non-text only. */
 :root {
   color-scheme: dark;
-  --color-canvas: #050914;
-  --color-glow: #122742;
-  --color-surface: #0D1728;
-  --color-inset: #080F1D;
-  --color-raised: #142238;
-  --color-hover: #1B3049;
-  --color-selected: #163753;
-  --color-line: #253B55;
-  --color-edge: #6D8EAE;
-  --color-text: #F1F6FF;
-  --color-muted: #B2C7E0;
-  --color-faint: #94ACC9;
-  --color-accent: #8AD4FF;
-  --color-accent-hover: #B8E6FF;
-  --color-inverse: #071320;
-  --color-amber: #F6CC91;
-  --color-amber-surface: #332517;
-  --color-success: #9DE0C1;
-  --color-success-surface: #112F29;
-  --color-action: #8AD4FF;
+  --color-canvas: #0A0C10;
+  --color-glow: #12151C;
+  --color-surface: #12151C;
+  --color-inset: #0A0C10;
+  --color-raised: #161A22;
+  --color-hover: #1C2029;
+  --color-selected: #1B2941;
+  --color-line: #252831;
+  --color-edge: #5C657A;
+  --color-text: #F0F2F5;
+  --color-muted: #8B93A7;
+  --color-faint: #8B93A7;
+  --color-accent: #3B82F6;
+  --color-accent-hover: #3B82F6;
+  --color-inverse: #0A0C10;
+  --color-amber: #E8BB80;
+  --color-amber-surface: #2A2119;
+  --color-success: #A4D6B8;
+  --color-success-surface: #17251F;
+  --color-action: #3B82F6;
+  --quiet-pigment: #5C657A;
+  --hairline: rgba(255,255,255,.08);
 }
