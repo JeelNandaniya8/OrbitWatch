@@ -22,3 +22,7 @@ The sourceSafety helper passed standalone strict TypeScript compilation (TypeScr
 5. Test laptop/mobile performance and event rehearsal with a known-good offline fallback.
 
 No independent security certification or final production readiness is claimed.
+
+## Observation backend regression run
+
+Python 3.13.5 local execution: 10/10 passed (five FIRMS and five SatNOGS tests). Both Lambda source files were extracted from the operator's existing deployment ZIPs and verified against the repository Git blob hashes: FIRMS `7f92ed6e99b193ebb4d864c5f6b5bc34f437051a`; SatNOGS `21aa3c2722fbfaf7a20152435b45a4bce1dba623`. Test source: `aws/test_observation_backends.py` (blob `fe222832e969c75ca096ba8f27cdcd12a47a541f`). Tests use synthetic fixtures and mocked upstream failures, not live AWS or satellite requests. The existing CI now executes the backend and scientific granule-pairing unit tests before npm installation. No deployed backend changes were made. Full application CI status could not be retrieved; the connector returned no combined statuses, which is not evidence of success or failure. Scientific calibration and deployed browser validation remain open.
