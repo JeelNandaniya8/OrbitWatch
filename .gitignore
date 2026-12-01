@@ -16,3 +16,5 @@ __pycache__/
 *.py[cod]
 /viirs-output/
 *.h5
+
+/orbitwatch-offline/
