@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { downloadFile } from './mission';
+import { earthSpring } from './earthNavigation';
 import './evidence.css';
 
 export type Hotspot = {
@@ -212,6 +213,41 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
   const retryImage = useRef<HTMLButtonElement>(null);
   const imageURL = './images/camp-fire.jpg' + (imageAttempt ? '?retry=' + imageAttempt : '');
   const dialog = useRef<HTMLDialogElement>(null);
+  const inspector = useRef<HTMLDetailsElement>(null);
+  const imageMotion = useRef<Animation | null>(null);
+  const closingImage = useRef(false);
+  useEffect(() => () => imageMotion.current?.cancel(), []);
+  function animateImage(opening: boolean) {
+    const element = dialog.current;
+    if (!element || !element.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    const frames = Array.from({ length: 25 }, (_, i) => {
+      const p = i === 24 ? 1 : earthSpring(i * .44 / 24);
+      const progress = opening ? p : 1 - p;
+      return { offset: i / 24, opacity: Math.max(0, Math.min(1, progress)), transform: `scale(${.98 + .02 * progress})` };
+    });
+    return element.animate(frames, { duration: 440, fill: 'both' });
+  }
+  function openImage() {
+    const element = dialog.current;
+    if (!element || element.open) return;
+    closingImage.current = false;
+    element.showModal();
+    const animation = animateImage(true);
+    imageMotion.current = animation;
+    if (animation) void animation.finished.then(() => {
+      if (imageMotion.current === animation) { animation.cancel(); imageMotion.current = null; }
+    }).catch(() => {});
+  }
+  function closeImage() {
+    const element = dialog.current;
+    if (!element?.open || closingImage.current) return;
+    closingImage.current = true;
+    imageMotion.current?.cancel();
+    const animation = animateImage(false);
+    imageMotion.current = animation;
+    if (!animation) { element.close(); return; }
+    void animation.finished.then(() => { if (imageMotion.current === animation && element.open) element.close(); }).catch(() => {});
+  }
   const imageButton = useRef<HTMLButtonElement>(null);
   const pixelSelectId = useId();
   const dialogTitleId = useId();
@@ -262,13 +298,13 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
         <div className="ev-filter-row">
           <p aria-live="polite" aria-atomic="true"><strong>{visible.length}</strong><span> thermal detections shown</span></p>
         </div>
-        <PixelMap points={visible} selected={point} onSelect={setSelected} extent={data.bounds} />
+        <PixelMap points={visible} selected={point} onSelect={id => { setSelected(id); if (inspector.current) inspector.current.open = true; }} extent={data.bounds} />
         <ul className="ev-legend" aria-label="Counts by confidence">
           <li><i className="ev-dot ev-nominal" aria-hidden="true" />Nominal <strong>{counts.n}</strong></li>
           <li><i className="ev-dot ev-high" aria-hidden="true" />High <strong>{counts.h}</strong></li>
           <li className={includeLow ? '' : 'ev-hidden-series'}><i className="ev-dot ev-low" aria-hidden="true" />Low <strong>{counts.l}</strong>{!includeLow && <span className="sr-only"> (hidden)</span>}</li>
         </ul>
-        <details className="instrument-disclosure ev-inspection"><summary>Inspect pixels &amp; filters</summary><div className="ev-inspector"><label className="ev-switch"><input type="checkbox" checked={includeLow} onChange={(event) => setIncludeLow(event.target.checked)} /><span>Include low confidence</span></label><p className="ev-filter-count instrument-data">{visible.length} of {data.points.length} pixels shown</p>
+        <details ref={inspector} className="instrument-disclosure ev-inspection"><summary>Inspect pixels &amp; filters</summary><div className="ev-inspector"><label className="ev-switch"><input type="checkbox" checked={includeLow} onChange={(event) => setIncludeLow(event.target.checked)} /><span>Include low confidence</span></label><p className="ev-filter-count instrument-data">{visible.length} of {data.points.length} pixels shown</p>
           <div className="ev-select-row">
             <label htmlFor={pixelSelectId}><span className="ev-target-icon" aria-hidden="true" />Inspect a pixel</label>
             <select id={pixelSelectId} value={point?.id ?? ''} onChange={(event) => setSelected(Number(event.target.value))}>
@@ -290,7 +326,7 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
           {imageFailed ? <div className="ev-image-unavailable" role="status">
             <p>The Landsat image could not load. The detection records are still available.</p>
             <button ref={retryImage} className="ev-action" onClick={() => { setImageAttempt(value => value + 1); setImageFailed(false); }}>Retry Landsat image</button>
-          </div> : <button ref={imageButton} className="ev-image-open" type="button" onClick={() => dialog.current?.showModal()} aria-label="Enlarge Landsat 8 image of the Camp Fire">
+          </div> : <button ref={imageButton} className="ev-image-open" type="button" onClick={openImage} aria-label="Enlarge Landsat 8 image of the Camp Fire">
             <img src={imageURL} alt={imageAlt} onError={() => setImageFailed(true)} />
             <span><i className="ev-expand-icon" aria-hidden="true" />Enlarge image</span>
           </button>}
@@ -318,10 +354,11 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
         <p className="ev-checksum"><strong>Source CSV SHA-256</strong> <code>{data.sha256}</code></p>
       </div>
     </details>
-    <dialog ref={dialog} className="ev-lightbox" aria-labelledby={dialogTitleId} onClose={() => (imageButton.current ?? retryImage.current)?.focus()}
-      onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+    <dialog ref={dialog} className="ev-lightbox" aria-labelledby={dialogTitleId} onClose={() => { imageMotion.current?.cancel(); imageMotion.current = null; closingImage.current = false; (imageButton.current ?? retryImage.current)?.focus(); }}
+      onCancel={event => { event.preventDefault(); closeImage(); }}
+      onClick={(event) => { if (event.target === dialog.current) closeImage(); }}>
       <div className="ev-lightbox-frame">
-        <div><h2 id={dialogTitleId}>Camp Fire · Landsat 8</h2><button type="button" className="ev-action" onClick={() => dialog.current?.close()}>Close image</button></div>
+        <div><h2 id={dialogTitleId}>Camp Fire · Landsat 8</h2><button type="button" className="ev-action" onClick={closeImage}>Close image</button></div>
         <img src={imageURL} alt={imageAlt} onError={() => { setImageFailed(true); if (dialog.current?.open) dialog.current.close(); }} />
         <p>8 November 2018, ~18:45 UTC. Joshua Stevens, NASA Earth Observatory, using USGS Landsat data.</p>
       </div>
