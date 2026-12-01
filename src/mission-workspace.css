@@ -313,7 +313,7 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
 .mission-console .payload-choice[data-selected=true]{background:var(--color-raised);border-color:var(--color-accent)}
 .mission-console .payload-description strong{font-size:14px;font-weight:500;line-height:1.4}
 .mission-console .payload-choice input,.mission-console .deadline-segments input{accent-color:var(--color-accent);flex:none}
-.mission-console .deadline-segments{padding:4px;gap:4px;border-color:var(--hairline);border-radius:8px;background:var(--color-inset)}
+.mission-console .deadline-segments{padding:4px;gap:4px;border-color:transparent;border-radius:8px;background:transparent}
 .mission-console .deadline-segments label{min-height:44px;padding:8px;gap:8px;border-radius:8px;flex-wrap:nowrap}
 .mission-console .deadline-segments label[data-selected=true]{border-color:var(--color-accent);background:var(--color-raised)}
 .mission-console .deadline-segments strong{font-size:14px;font-weight:500}
@@ -378,6 +378,15 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
  .mission-inspector-slot{grid-row:1/3;overflow:clip;align-self:stretch}
  .mission-inspector-inner{width:360px;max-width:none}
  .mission-workspace .mission-console{width:100%;position:static;grid-row:auto}
+}
+/* Horizontal breathing on roomy desktops only. Preserve accepted vertical spacing and inspector width. */
+@media(min-width:1280px){
+ main.studio-page[data-view=mission]{padding-inline:clamp(64px,5vw,80px)}
+ .mission-workspace:not([data-earth-focus=true]){column-gap:48px}
+}
+@media(min-width:1536px){
+ main.studio-page[data-view=mission]{padding-inline:clamp(80px,6vw,96px)}
+ .mission-workspace:not([data-earth-focus=true]){column-gap:64px}
 }
 @media(max-width:1000px){
  .mission-workspace,.mission-workspace[data-earth-focus=true]{grid-template-columns:minmax(0,1fr);grid-template-areas:"orbit" "timeline" "console";gap:0}
