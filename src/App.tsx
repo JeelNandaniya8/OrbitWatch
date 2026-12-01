@@ -281,7 +281,7 @@ function App() {
       <header className="app-header">
         <a className="brand" href="#mission" onClick={(event) => { event.preventDefault(); changeView('mission'); }} aria-label="OrbitWatch home">
           <span className="brand-mark" aria-hidden="true"><i /></span>
-          <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION STUDIO</small></span>
+          <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION LAB</small></span>
         </a>
         <nav className="header-nav" aria-label="Main navigation">
           {([{title:'Workspace',items:['mission','tracker','evidence','cloud']},{title:'Tools',items:['lab','history','presentation','methods']}] as {title:string;items:View[]}[]).map(group=><div className="nav-group" key={group.title}><span className="nav-group-title" aria-hidden="true">{group.title}</span>{group.items.map(item=><button key={item} data-workspace={item}
@@ -293,12 +293,12 @@ function App() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} key={view} className="studio-page">
+      <main id="main-content" tabIndex={-1} key={view} className="studio-page" data-view={view}>
         {view === 'cloud' && <section className="cloud-workspace" aria-labelledby="cloud-heading"><header className="page-intro"><h1 id="cloud-heading">Cloud services</h1><p>Verify the deployed archive and stored simulation record. Ground Station is not connected.</p></header><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></section>}
         {view === 'mission' && <>
           <header className="mission-intro page-intro mission-command">
-            <div><p className="mission-eyeline">NOAA-20 / 28 NOV 2026</p><h1>Mission control</h1><p>Ahmedabad fictional receiver · Historical replay</p></div>
-            <div className="mission-command-tools"><Onboarding onNavigate={changeView}/><button className="secondary" onClick={newMission}>New mission</button><button ref={briefTrigger} className="brief-trigger" onClick={()=>setGuide(!guide)} aria-expanded={guide} aria-controls="mission-brief">{guide?'Close briefing':'Briefing'}</button></div>
+            <div><p className="mission-eyeline">NOAA-20 / 28 NOV 2026</p><h1>Mission Lab</h1><p>Ahmedabad fictional receiver · Historical replay</p></div>
+            <div className="mission-command-tools"><button ref={briefTrigger} className="brief-trigger" onClick={()=>setGuide(!guide)} aria-expanded={guide} aria-controls="mission-brief">{guide?'Close briefing':'Briefing'}</button><details className="mission-utility"><summary aria-label="Mission tools"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></summary><div><Onboarding onNavigate={changeView}/><button className="secondary" onClick={event=>{event.currentTarget.closest('details')?.removeAttribute('open');newMission();}}>New mission</button></div></details></div>
           </header>
           {guide && <section className="mission-brief" id="mission-brief" aria-label="Mission brief"><div><h2>Deliver a complete file before the briefing.</h2><p>Compare the two payloads, select a deadline and run the simulated pass. The historical wildfire archive is independent of the 2026 orbit replay.</p></div><button className="text-button" onClick={()=>{setGuide(false);briefTrigger.current?.focus();}}>Got it</button></section>}
           <div className="mission-taskbar">
@@ -324,12 +324,12 @@ function App() {
                 </div>
               <div className="orbit-caption"><span>Ahmedabad · fictional receiver · 10° mask</span><span>Orbit guide · illustrative coverage</span></div>
 
-              <dl className="orbital-readouts">
+              <details className="orbital-disclosure"><summary>Orbital telemetry <span>{position.altitude.toFixed(0)} km · {position.elevation.toFixed(1)}°</span></summary><dl className="orbital-readouts">
                 <div><dt>Altitude</dt><dd>{position.altitude.toFixed(0)}<small>km</small></dd></div>
                 <div><dt>Elevation</dt><dd>{position.elevation.toFixed(1)}<small>deg</small></dd></div>
                 <div><dt>Latitude</dt><dd>{Math.abs(position.latitude).toFixed(2)}<small>°{position.latitude >= 0 ? 'N' : 'S'}</small></dd></div>
                 <div><dt>Longitude</dt><dd>{Math.abs(position.longitude).toFixed(2)}<small>°{position.longitude >= 0 ? 'E' : 'W'}</small></dd></div>
-              </dl>
+              </dl></details>
             </section>
 
             <section className="timeline-panel" aria-label="Pass timeline">
@@ -338,7 +338,7 @@ function App() {
                 <div className="replay-clock"><strong>{formatTime(time)}</strong><span>UTC / 28 NOV 2026</span></div>
               </div>
               <ElevationChart time={time} deadline={deadline} />
-              <div className="timeline-moments" role="group" aria-label="Jump to a pass milestone">
+              <details className="timeline-disclosure"><summary>Pass milestones</summary><div className="timeline-moments" role="group" aria-label="Jump to a pass milestone">
                 {([
                   { label: 'Rise', at: PASS.rise, hint: 'Receiver reaches the 10 degree elevation mask.' },
                   { label: 'Peak', at: PASS.peak, hint: 'Highest elevation during this replay.' },
@@ -348,10 +348,10 @@ function App() {
                   onClick={() => { setPlaying(false); setTime(moment.at); }}>
                   <strong>{moment.label}</strong><time>{formatTime(moment.at)}</time>
                 </button>)}
-              </div>
+              </div></details>
               <div className="playback-controls">
                 <button className={'play-button ' + (playing ? 'is-playing' : '')} aria-label={playing ? 'Pause replay' : 'Play replay'} onClick={togglePlayback}>
-                  <span className={playing ? 'pause-symbol' : 'play-symbol'} aria-hidden="true" />
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{playing?<path d="M9 5v14M15 5v14"/>:<path d="m8 5 12 7-12 7z"/>}</svg>
                 </button>
                 <label className="sr-only" htmlFor="timeline">Replay time</label>
                 <input id="timeline" type="range" min={0} max={REPLAY_END - REPLAY_START} step={1}
@@ -365,7 +365,8 @@ function App() {
             </section>
 
             <aside className="mission-console" id="delivery-plan" tabIndex={-1} aria-label="Delivery plan" hidden={earthFocus}>
-              <div className="console-header"><h2>Delivery plan</h2><p>Compare the options before running the pass.</p></div>
+              <div className="console-header"><p className="instrument-kicker">Decision / 01</p><h2>Delivery plan</h2><p>Can the complete file arrive before briefing?</p></div>
+              <div className="decision-summary" data-outcome={delivery.onTime?'success':'warning'} aria-live="polite"><span>Estimated outcome</span><strong>{!delivery.fits?'Incomplete pass':delivery.onTime?'On time':'Late'}</strong><p>{delivery.fits ? formatTime(delivery.completion)+' UTC · '+formatDuration(Math.abs(delivery.margin))+(delivery.onTime?' early':' late') : 'The full file exceeds the receiver window.'}</p></div>
               <fieldset className="decision-payloads"><legend>Payload</legend>
                 {(['brief','context'] as const).map(id=>{const forecast=calculateDelivery(PACKAGE_SIZES[id],rate,deadline);return <label key={id} className="payload-choice" data-selected={selectedPackage===id}>
                     <input type="radio" name="package" value={id} checked={selectedPackage===id} onChange={()=>{setSelectedPackage(id);reset();}}/>
@@ -375,18 +376,19 @@ function App() {
                 <p className="choice-note">Estimated completion (UTC) · assumed file sizes</p>
               </fieldset>
               <fieldset className="decision-deadlines"><legend>Briefing deadline (UTC)</legend><div className="deadline-segments">{([EARLY_DEADLINE,LATE_DEADLINE] as const).map(value=><label key={value} data-selected={deadline===value}><input type="radio" name="deadline" value={value} checked={deadline===value} onChange={()=>{setDeadline(value);reset();}}/><strong>{formatTime(value,false)}</strong><small>{value===EARLY_DEADLINE?'Early':'Later'}</small></label>)}</div></fieldset>
-              <details className="mission-rate-disclosure"><summary><span>Transfer rate</span><strong>{rate.toFixed(2)} MB/s</strong></summary><div className="decision-rate"><label className="sr-only" htmlFor="rate">Transfer rate in megabytes per second</label><input id="rate" type="range" min={0.05} max={0.2} step={0.05} value={rate} aria-valuetext={rate.toFixed(2)+' MB/s'} onChange={event=>{setRate(Number(event.target.value));reset();}}/><div className="range-endpoints"><span>0.05</span><span>0.20 MB/s</span></div><p className="choice-note">60 seconds of receiver setup is included.</p></div></details>
-              <div className="decision-summary" data-outcome={delivery.onTime?'success':'warning'} aria-live="polite"><span>Estimated outcome</span><strong>{!delivery.fits?'Incomplete pass':delivery.onTime?'Before briefing':'After briefing'}</strong><dl><div><dt>Complete file</dt><dd>{delivery.fits?formatTime(delivery.completion)+' UTC':'Not completed'}</dd></div><div><dt>Briefing margin</dt><dd>{delivery.fits?(delivery.margin<0?'−':'+')+formatDuration(Math.abs(delivery.margin)):'—'}</dd></div><div><dt>Pass capacity</dt><dd>{delivery.capacityMB.toFixed(2)} MB</dd></div></dl></div>
+
+
               <div className="mission-actions">
                 <button className="primary" onClick={() => {
                   if (started && playing) setPlaying(false);
                   else if (started && !resultReady) setPlaying(true);
                   else begin();
-                }}><span className={started && playing ? 'pause-symbol' : 'action-play'} aria-hidden="true" />
+                }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{started && playing?<path d="M9 5v14M15 5v14"/>:<path d="m8 5 12 7-12 7z"/>}</svg>
                   {started && playing ? 'Pause mission' : started && !resultReady ? 'Resume mission' : started ? 'Run mission again' : 'Run mission'}
                 </button>
-                <button className="text-button" onClick={skip}>Skip to result</button>
               </div>
+              <details className="mission-rate-disclosure"><summary><span>Advanced settings</span><strong>{rate.toFixed(2)} MB/s</strong></summary><div className="decision-rate"><label className="sr-only" htmlFor="rate">Transfer rate in megabytes per second</label><input id="rate" type="range" min={0.05} max={0.2} step={0.05} value={rate} aria-valuetext={rate.toFixed(2)+' MB/s'} onChange={event=>{setRate(Number(event.target.value));reset();}}/><div className="range-endpoints"><span>0.05</span><span>0.20 MB/s</span></div><p className="choice-note">60 seconds of receiver setup is included. Pass capacity: {delivery.capacityMB.toFixed(2)} MB.</p></div></details>
+              <details className="mission-secondary"><summary>More actions</summary><button className="text-button" onClick={skip}>Skip to result</button></details>
               {started && <div className="transfer-status" data-transmitting={playing&&time>=delivery.transferStart&&!resultReady}>
                 <div className="status-heading"><span aria-live="polite">{!playing && !resultReady ? 'Paused · ' : ''}{phase}</span><strong>{(PACKAGE_SIZES[selectedPackage]*transferProgress/100).toFixed(2)} / {PACKAGE_SIZES[selectedPackage]} MB · {Math.floor(transferProgress)}%</strong></div>
                 <div className="progress-track" role="progressbar" aria-label="Simulated file transfer" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(transferProgress)}><span style={{ transform: `scaleX(${transferProgress / 100})` }} /></div>
@@ -398,7 +400,7 @@ function App() {
                 <button className="text-button" onClick={revealDebrief}>Review both outcomes</button>
               </div>}
 
-              <div className="console-footer"><span className="service-symbol" aria-hidden="true" /><div><strong>AWS Ground Station</strong><span>Not connected</span></div><button onClick={() => changeView('methods')} aria-label="About AWS Ground Station connection">?</button></div>
+              <p className="instrument-source">Simulation only · <button className="text-button" onClick={()=>changeView('methods')}>Ground Station not connected</button></p>
             </aside>
 
           </div>
