@@ -6,10 +6,9 @@ const names: Record<NoradId,string> = {43013:'NOAA-20',25544:'ISS'};
 const labels: Record<ObservationStatus,string> = {good:'Good',bad:'Bad',failed:'Failed',future:'Scheduled at retrieval',unknown:'Unknown','non-vetted':'Not vetted'};
 const utc = (value:string) => new Date(value).toISOString().replace('T',' ').replace(/\.\d+Z$/,' UTC');
 
-export default function StationObservations() {
+export default function StationObservations({snapshot,onSnapshot}:{snapshot:SatnogsSnapshot|null;onSnapshot:(value:SatnogsSnapshot)=>void}) {
   const heading = useId();
   const selector = useId();
-  const [snapshot,setSnapshot] = useState<SatnogsSnapshot|null>(null);
   const [satellite,setSatellite] = useState<NoradId>(43013);
   const [selected,setSelected] = useState(0);
   const [loading,setLoading] = useState(false);
@@ -24,7 +23,7 @@ export default function StationObservations() {
     const timer=window.setTimeout(()=>controller.abort(),28000);
     try {
       const data=await fetchSatnogsSnapshot(controller.signal);
-      if(active.current===controller){setSnapshot(data);setSelected(0);}
+      if(active.current===controller){onSnapshot(data);setSelected(0);}
     } catch {
       if(active.current===controller)setFailed(true);
     } finally {
