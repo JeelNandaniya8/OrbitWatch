@@ -20,3 +20,7 @@ The timestamp is an example investigation target, not a confirmed granule. If th
 Outputs: a 768×768 PNG representing calibrated I1 reflectance (not RGB/true-color), nearest-neighbor resampled to EPSG:4326 with transparent missing pixels, and a JSON manifest with source keys, byte counts, SHA-256, exact granule identity, software versions, valid coverage fraction and image hash. Display values are clipped to 0–100%; this browse image is not a replacement for original scientific measurements. It is independently processed NOAA data and is not endorsed by NOAA. Do not commit large downloads or private virtual environments.
 
 Status: source code prototype only; live matching/download, scientific processing and independent visual inspection must be verified before publishing output to OrbitWatch. The filename pairing tests do not test Satpy's calibration or geolocation.
+
+## Optional GitHub Actions validation
+
+Open Actions → VIIRS scientific validation → Run workflow. By default it runs unit tests and checks metadata only. The target UTC is an unconfirmed candidate; an exact matching pair is required. Enable process_image only when ready to download and process one matched pair. The workflow has a 15-minute timeout, uses no team AWS credentials and uploads candidate PNG plus provenance for three days; it never publishes to the website automatically. GitHub Actions usage limits and applicable billing still apply. Live processing has not yet been verified.
