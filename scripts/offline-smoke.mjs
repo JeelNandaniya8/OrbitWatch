@@ -33,7 +33,12 @@ try {
  await page.goto(origin+'/#evidence');
  await page.getByRole('heading',{name:'Historical archive',exact:true}).waitFor();
  await page.getByRole('heading',{name:'Thermal detections'}).waitFor();
- await page.locator('.evidence-workspace img[src*="camp-fire.jpg"]').first().waitFor();
+ // Historical Landsat imagery is intentionally collapsed in the Archive UI.
+ const historicalImagery=page.locator('details.ev-imagery');
+ await historicalImagery.locator('summary').click();
+ const image=historicalImagery.locator('img[src*="camp-fire.jpg"]');
+ await image.waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const image=document.querySelector('details.ev-imagery img');return image instanceof HTMLImageElement && image.complete && image.naturalWidth>0;});
  await page.goto(origin+'/#tracker');
  await page.getByText('Orbital data source & manual import',{exact:true}).click();
  await page.getByText('Shared feed unavailable. Using a saved orbital snapshot; check the element epoch.',{exact:true}).waitFor({timeout:30000});
