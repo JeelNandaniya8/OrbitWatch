@@ -246,11 +246,11 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
   return <article className="evidence-workspace">
     <header className="ev-intro">
       <div>
-        <p className="ev-kicker"><span className="ev-archive-mark" aria-hidden="true" />Camp Fire <span>/</span> California</p>
+        <p className="ev-kicker">Camp Fire / California</p>
         <h1>Historical archive</h1>
-        <p className="ev-intro-copy">Two observations near Paradise on 8 November 2018. Both sources are preloaded here, independently of the simulated delivery.</p>
+        <p className="ev-intro-copy">8 November 2018 · Paradise, California. Historical observations, independent of the simulated delivery.</p>
       </div>
-      <button type="button" className="ev-action" onClick={download}><i className="ev-download-icon" aria-hidden="true" />Export GeoJSON</button>
+      <button type="button" className="ev-action" onClick={download}>Export GeoJSON</button>
     </header>
 
     <div className="ev-grid">
@@ -260,9 +260,7 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
           <time className="ev-time" dateTime={data.date}>19:50 UTC</time>
         </div>
         <div className="ev-filter-row">
-          <p aria-live="polite" aria-atomic="true"><strong>{visible.length}</strong><span> of {data.points.length} pixels shown</span></p>
-          <label className="ev-switch"><input type="checkbox" checked={includeLow} onChange={(event) => setIncludeLow(event.target.checked)} />
-            <span>Include low confidence</span></label>
+          <p aria-live="polite" aria-atomic="true"><strong>{visible.length}</strong><span> thermal detections shown</span></p>
         </div>
         <PixelMap points={visible} selected={point} onSelect={setSelected} extent={data.bounds} />
         <ul className="ev-legend" aria-label="Counts by confidence">
@@ -270,7 +268,7 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
           <li><i className="ev-dot ev-high" aria-hidden="true" />High <strong>{counts.h}</strong></li>
           <li className={includeLow ? '' : 'ev-hidden-series'}><i className="ev-dot ev-low" aria-hidden="true" />Low <strong>{counts.l}</strong>{!includeLow && <span className="sr-only"> (hidden)</span>}</li>
         </ul>
-        <div className="ev-inspector">
+        <details className="instrument-disclosure ev-inspection"><summary>Inspect pixels &amp; filters</summary><div className="ev-inspector"><label className="ev-switch"><input type="checkbox" checked={includeLow} onChange={(event) => setIncludeLow(event.target.checked)} /><span>Include low confidence</span></label><p className="ev-filter-count instrument-data">{visible.length} of {data.points.length} pixels shown</p>
           <div className="ev-select-row">
             <label htmlFor={pixelSelectId}><span className="ev-target-icon" aria-hidden="true" />Inspect a pixel</label>
             <select id={pixelSelectId} value={point?.id ?? ''} onChange={(event) => setSelected(Number(event.target.value))}>
@@ -283,14 +281,11 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
             <div><dt>Scan × track</dt><dd>{point.scan} × {point.track} <small>km</small></dd></div>
             <div><dt>I4 brightness</dt><dd>{point.brightness} <small>K</small></dd></div>
           </dl>}
-        </div>
+        </div></details>
       </section>
 
-      <section className="ev-panel ev-imagery">
-        <div className="ev-panel-head">
-          <div><p className="ev-kicker">Landsat 8 <span>/</span> OLI</p><h2>Satellite imagery</h2></div>
-          <time className="ev-time" dateTime="2018-11-08T18:45:00Z">~18:45 UTC</time>
-        </div>
+      <details className="instrument-disclosure ev-panel ev-imagery">
+        <summary className="ev-panel-head"><span><span className="ev-kicker">Landsat 8 / OLI</span><span className="ev-record-title">Satellite imagery</span></span><time className="ev-time" dateTime="2018-11-08T18:45:00Z">~18:45 UTC</time></summary><div className="ev-imagery-content">
         <figure>
           {imageFailed ? <div className="ev-image-unavailable" role="status">
             <p>The Landsat image could not load. The detection records are still available.</p>
@@ -306,14 +301,14 @@ export default function Evidence({ data, onRetry, failed }: { data: CaseData | n
           </figcaption>
         </figure>
         <a className="ev-source-link" href={landsatSource} target="_blank" rel="noreferrer">Original NASA observation</a>
-      </section>
+        </div></details>
     </div>
 
-    <section className="ev-interpret">
-      <h2>Reading the evidence</h2>
+    <details className="instrument-disclosure ev-interpret">
+      <summary>Reading the evidence</summary>
       <p>Each marker represents the centre of a pixel where VIIRS detected heat. Several pixels can belong to one fire. Clouds, coverage and viewing angle affect which pixels appear. Burned area, the number of fires and road safety require other evidence.</p>
-    </section>
-    <details className="ev-provenance">
+    </details>
+    <details className="instrument-disclosure ev-provenance">
       <summary>Source, filters and reproducibility</summary>
       <div className="ev-provenance-body">
         <p>Use the 2018 US Suomi NPP VIIRS standard archive, version {data.version}. Include pixels between {data.bounds.south.toFixed(2)} and {data.bounds.north.toFixed(2)}° N and between {Math.abs(data.bounds.west).toFixed(2)} and {Math.abs(data.bounds.east).toFixed(2)}° W, including the boundaries.</p>
