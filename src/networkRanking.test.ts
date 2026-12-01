@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rankNetworkContacts,type ContactOption} from './networkRanking';
+const p:ContactOption={satelliteId:43013,satelliteName:'NOAA-20',receiverIndex:0,receiverName:'Ahmedabad',rise:100,set:500,peakElevation:40};
+const req={now:100,deadline:300,size:10,rate:.1};
+test('earliest on-time contact wins',()=>{const r=rankNetworkContacts([p,{...p,receiverIndex:1,rise:110}],req);assert.equal(r.best?.receiverIndex,0);assert.equal(r.feasibleCount,2);assert.equal(r.best?.completion,260);});
+test('late contact does not qualify and capacity is deadline limited',()=>{const r=rankNetworkContacts([p],{...req,deadline:200});assert.equal(r.best?.onTime,false);assert.equal(r.bestCapacity?.deadlineCapacityMB,4);});
+test('active windows cannot use elapsed time',()=>{const r=rankNetworkContacts([p],{...req,now:450,deadline:600});assert.equal(r.best?.fits,false);assert.equal(r.best?.windowCapacityMB,0);});
+test('expired and invalid windows are excluded',()=>{assert.equal(rankNetworkContacts([{...p,set:99},{...p,rise:NaN}],req).considered,0);});
+test('rejects invalid assumptions',()=>{assert.throws(()=>rankNetworkContacts([p],{...req,rate:0}));});
+test('exact deadline and contact end qualify',()=>{assert.equal(rankNetworkContacts([{...p,set:260}],{...req,deadline:260}).best?.onTime,true);});
