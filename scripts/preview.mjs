@@ -7,6 +7,8 @@ import { spawn } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const securityHeaders = {"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=(), payment=()","Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://po6bftxlcj.execute-api.ap-south-1.amazonaws.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"};
+const offline = process.env.ORBITWATCH_OFFLINE === '1';
+if (offline) securityHeaders['Content-Security-Policy'] = securityHeaders['Content-Security-Policy'].replace(' https://gibs.earthdata.nasa.gov','').replace(' https://raw.githubusercontent.com https://po6bftxlcj.execute-api.ap-south-1.amazonaws.com','');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 try { await stat(path.join(root, 'index.html')); }
 catch { console.error('The ready build is missing. Run npm install and npm run build first.'); process.exit(1); }
@@ -30,7 +32,7 @@ server.on('error', error => {
 });
 server.on('listening', () => {
   const url = `http://127.0.0.1:${server.address().port}`;
-  console.log(`\nOrbitWatch — Developed by Team OrbitOps\n\nOpen ${url}\nKeep this window open. Stop with Control-C.\n`);
+  console.log(`\nOrbitWatch${offline?' (offline demonstration)':''} — Developed by Team OrbitOps\n\nOpen ${url}\nKeep this window open. Stop with Control-C.\n`);
   if (process.platform === 'darwin' && !process.env.ORBITWATCH_NO_OPEN) {
     const browser = spawn('open', [url], { stdio: 'ignore' });
     browser.on('error', () => console.log('Open the URL above in your browser.'));
