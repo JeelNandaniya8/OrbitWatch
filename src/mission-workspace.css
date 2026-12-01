@@ -385,7 +385,7 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
 }
 @media(max-width:600px){
  .mission-workspace .mission-console{padding:24px}
- .mission-console .decision-summary>strong{font-size:48px}
+ .mission-console .decision-summary>strong{font-size:clamp(36px,11vw,48px);overflow-wrap:anywhere}
  .mission-console .decision-summary{padding:8px 0 24px}
  .mission-console .console-header{margin:0 0 24px}
  .mission-console .payload-choice{padding:12px 8px}
