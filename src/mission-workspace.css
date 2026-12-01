@@ -168,3 +168,127 @@ main.studio-page{max-width:1680px;padding:26px clamp(16px,3vw,48px) 28px}
 
 @media(min-width:901px){.mission-workspace .mission-console{grid-row:1/3}.mission-plan-jump{display:none}}
 @media(max-width:900px){.mission-workspace[data-earth-focus=true] .mission-console[hidden]{display:none}}
+
+/* DESIGN.md — Mission Lab. Spring samples solve x'' + 32x' + 360(x-1) = 0. */
+:root{
+ --stage-background:#0a0c10;--stage-panel:#12151c;--stage-edge:#343945;--stage-text:#f0f2f5;--stage-muted:#8b93a7;
+ --glass-fill:rgba(18,21,28,.96);--glass-solid:#12151c;--glass-edge:rgba(255,255,255,.08);
+ --spring:linear(0.0000, 0.0497, 0.1635, 0.3026, 0.4432, 0.5718, 0.6821, 0.7723, 0.8431, 0.8967, 0.9359, 0.9635, 0.9821, 0.9941, 1.0013, 1.0052, 1.0069, 1.0072, 1.0067, 1.0059, 1.0048, 1.0038, 1.0029, 1.0022, 1);--spring-duration:440ms;
+ --mono:"SFMono-Regular","JetBrains Mono","IBM Plex Mono",monospace;
+}
+body,button,input,select,textarea{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","DM Sans",sans-serif;font-size:14px}
+body{background:var(--color-canvas)}
+.workspace-shell{background:var(--color-canvas)}
+.app-header{background:var(--color-canvas);border-color:var(--hairline);box-shadow:none;min-height:64px;gap:24px;padding:8px clamp(16px,4vw,64px)}
+.app-header .brand-copy strong{font-size:20px;font-weight:600}
+.header-nav button,.header-nav button[aria-current=page]{font-size:14px;font-weight:500;min-height:44px;border-radius:8px;padding:8px 16px;box-shadow:none}
+.header-nav button[aria-current=page]{background:var(--color-raised);color:var(--color-text)}
+.header-nav button[aria-current=page] svg{color:var(--color-text)}
+.header-right .quick-nav-trigger{background:transparent;border-color:var(--hairline);min-height:44px}
+main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw,64px) 48px}
+.mission-command.page-intro{margin:0 0 24px;gap:16px}
+.mission-command h1{font-family:"Inter Display",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:600;font-size:clamp(32px,3vw,44px);letter-spacing:-.045em;margin:0 0 8px}
+.mission-eyeline{font-size:13px;color:var(--color-muted);letter-spacing:.03em;margin-bottom:8px}
+.mission-command p:not(.mission-eyeline){font-size:14px;color:var(--color-muted)}
+.mission-command-tools{gap:8px;align-items:center}
+.mission-command-tools .brief-trigger,.mission-focus-toggle{border:1px solid var(--hairline);background:transparent;font-size:14px;min-height:44px;border-radius:8px}
+.mission-utility{position:relative;z-index:20}
+.mission-utility summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--hairline);border-radius:8px;cursor:pointer}
+.mission-utility summary::-webkit-details-marker{display:none}
+.mission-utility>div{position:absolute;right:0;top:calc(100% + 8px);width:224px;padding:16px;background:var(--color-raised);border:1px solid var(--hairline);border-radius:12px;display:grid;gap:8px}
+.mission-utility .directory-guide-link,.mission-utility .secondary{min-height:44px;justify-content:flex-start;padding:8px;font-size:14px;text-align:left}
+.mission-taskbar{margin-bottom:16px;min-height:44px}
+.mission-taskbar strong,.mission-taskbar small{font-size:13px}
+.taskbar-indicator{background:var(--quiet-pigment)}
+.taskbar-indicator[data-running=true]{background:var(--color-accent)}
+.mission-workspace{gap:0 32px;grid-template-columns:minmax(0,1fr) minmax(320px,360px);grid-template-areas:"orbit console" "timeline console";grid-template-rows:auto auto;border:0;background:transparent;box-shadow:none}
+.mission-workspace .orbit-workspace{background:var(--color-canvas);border-color:var(--hairline);border-radius:16px 16px 0 0}
+.mission-workspace .globe-stage,.welcome-stage,.live-map-stage,.presentation-globe{background:var(--color-canvas)}
+.mission-workspace .globe-stage{height:clamp(440px,calc(100svh - 280px),640px)}
+.mission-workspace .globe-stage>.globe-surface{inset:72px 0 72px}
+.mission-workspace .globe-stage .scene-identity{top:24px;left:24px}
+.mission-workspace .globe-stage .scene-identity h2{font-size:20px;font-weight:600}
+.mission-workspace .globe-stage .catalogue-line{font-size:13px;color:var(--color-muted)}
+.mission-workspace .globe-stage .scene-identity h2 span{font-size:13px;background:none;border-color:var(--hairline);color:var(--color-muted)}
+.mission-workspace .globe-stage>.earth-focus-trigger{top:24px;right:24px;min-height:44px;background:var(--color-surface);border:1px solid var(--hairline);border-radius:8px;font-size:13px}
+.mission-workspace .globe-stage>.visibility-tag{top:80px;right:24px;font-size:13px;background:var(--color-canvas);border-color:var(--hairline);color:var(--color-muted)}
+.mission-workspace .globe-stage>.visibility-tag.in-view{background:var(--color-canvas);border-color:var(--hairline);color:var(--color-text)}
+.mission-workspace .globe-stage .globe-controls{bottom:-56px;padding:4px;border-color:var(--hairline);background:var(--color-surface);border-radius:12px;box-shadow:none}
+.mission-workspace .globe-stage .globe-controls>button{min-width:44px;min-height:44px;padding:8px 12px;font-size:13px}
+.orbit-caption{font-size:13px;padding:12px 24px;background:transparent;border-color:var(--hairline)}
+.orbital-disclosure,.timeline-disclosure,.mission-secondary,.mission-rate-disclosure{border:0;border-top:1px solid var(--hairline)}
+.orbital-disclosure summary,.timeline-disclosure summary,.mission-secondary summary,.mission-rate-disclosure summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:13px;color:var(--color-muted);font-weight:500}
+.orbital-disclosure summary::-webkit-details-marker,.timeline-disclosure summary::-webkit-details-marker,.mission-secondary summary::-webkit-details-marker,.mission-rate-disclosure summary::-webkit-details-marker{display:none}
+.orbital-disclosure summary::after,.timeline-disclosure summary::after,.mission-secondary summary::after,.mission-rate-disclosure summary::after{content:"";display:block;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;flex:none}
+.orbital-disclosure[open] summary::after,.timeline-disclosure[open] summary::after,.mission-secondary[open] summary::after,.mission-rate-disclosure[open] summary::after{transform:rotate(225deg)}
+.orbital-disclosure summary{padding:8px 24px}
+.orbital-disclosure summary span{font-family:var(--mono);margin-left:auto}
+.orbital-disclosure summary::after{margin-left:8px}
+.orbital-readouts{background:transparent;padding:16px 24px;border:0}
+.orbital-readouts dt,.orbital-readouts dd small{font-size:13px}
+.orbital-readouts dd{font-size:20px;font-variant-numeric:tabular-nums}
+.orbital-readouts>div+div{border-color:var(--hairline)}
+.mission-workspace .timeline-panel{background:var(--color-canvas);border-color:var(--hairline);padding:24px;border-radius:0 0 16px 16px}
+.timeline-heading h2{font-size:18px;font-weight:600}
+.timeline-heading>div>span,.replay-clock span{font-size:13px;color:var(--color-muted)}
+.replay-clock strong{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.timeline-disclosure{margin-top:16px}
+.timeline-moments strong,.timeline-moments time{font-size:13px}
+.timeline-panel .play-button{background:var(--color-raised);color:var(--color-text);border-color:var(--hairline)}
+.timeline-panel .play-button:hover{background:var(--color-hover)}
+.playback-controls select,.replay-reset{font-size:13px}
+.mission-workspace .mission-console{background:var(--color-surface);border:1px solid var(--hairline);border-radius:16px;padding:32px 24px;box-shadow:none}
+.console-header{margin:0 0 24px}
+.console-header .instrument-kicker{font-size:13px;color:var(--color-muted);margin:0 0 8px}
+.mission-console .console-header h2{font-size:24px;font-weight:600;letter-spacing:-.035em}
+.console-header p:not(.instrument-kicker){font-size:14px;color:var(--color-muted);margin-top:8px}
+.decision-summary{border:0;border-bottom:1px solid var(--hairline);padding:0 0 24px;margin:0 0 24px;gap:8px}
+.decision-summary>span,.decision-summary>p{font-size:13px;line-height:1.6;color:var(--color-muted)}
+.decision-summary>strong{font-size:36px;font-weight:500;letter-spacing:-.04em;line-height:1.1}
+.decision-payloads,.decision-deadlines{margin:0 0 24px}
+.decision-payloads legend,.decision-deadlines legend{font-size:14px;font-weight:500;margin:0 0 12px}
+.payload-choice{grid-template-columns:16px minmax(0,1fr) auto;gap:8px;background:transparent;border:1px solid var(--hairline);border-radius:8px;padding:16px 12px;min-height:72px;margin-bottom:8px}
+.payload-choice[data-selected=true]{background:var(--color-raised);border-color:var(--color-accent)}
+.payload-choice input,.deadline-segments input{accent-color:var(--color-accent)}
+.payload-description strong,.payload-description small,.payload-forecast small,.payload-forecast strong,.choice-note{font-size:13px}
+.payload-description small{line-height:1.45}
+.payload-forecast strong{font-variant-numeric:tabular-nums}
+.deadline-segments{background:var(--color-canvas);border-color:var(--hairline);border-radius:8px;padding:4px;gap:4px}
+.deadline-segments label{padding:8px 4px;min-height:48px;gap:4px}
+.deadline-segments label[data-selected=true]{background:var(--color-raised);border-color:var(--color-accent)}
+.deadline-segments strong,.deadline-segments small{font-size:13px}
+.mission-console .mission-actions{margin:0 0 24px}
+.mission-console .mission-actions .primary{border-radius:8px;min-height:52px;font-size:14px;font-weight:600;background:var(--color-action);color:var(--color-inverse);border-color:var(--color-action)}
+.mission-rate-disclosure{margin:0;border-bottom:0}
+.mission-rate-disclosure summary strong{font-size:13px;margin-left:auto}
+.mission-rate-disclosure summary::after{margin-left:8px}
+.mission-secondary{margin:0}
+.mission-secondary button{min-height:44px;font-size:14px}
+.instrument-source{border-top:1px solid var(--hairline);padding-top:16px;margin-top:16px;font-size:13px;color:var(--color-muted);line-height:1.5}
+.instrument-source button{font-size:13px;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.mission-workspace[data-earth-focus=true]{grid-template-columns:minmax(0,1fr);grid-template-areas:"orbit" "timeline";gap:0}
+.mission-workspace[data-earth-focus=true] .globe-stage{height:clamp(440px,calc(100svh - 240px),800px)}
+.mission-workspace .mission-console[hidden]{display:none}
+.workspace-loading{font-size:14px;color:var(--color-muted);background:transparent;box-shadow:none}
+@keyframes instrument-arrival{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes instrument-breathe{from{opacity:.55}to{opacity:1}}
+/* Apply the sampled physical spring to legacy workspace motion as well. Continuous telemetry is direct, not eased. */
+.workspace-shell *, .workspace-shell *::before,.workspace-shell *::after{transition-timing-function:var(--spring);animation-timing-function:var(--spring)}
+.workspace-shell .progress-track>span{transition:none}
+.workspace-shell button,.workspace-shell summary,.payload-choice,.deadline-segments label{transition:transform var(--spring-duration) var(--spring),background-color var(--spring-duration) var(--spring),border-color var(--spring-duration) var(--spring),color var(--spring-duration) var(--spring)}
+@media(hover:hover){
+ .mission-workspace button:not(:disabled):hover,.mission-command-tools button:not(:disabled):hover,.mission-focus-toggle:hover,.payload-choice:hover,.deadline-segments label:hover{transform:translateY(-1px) scale(1.01)}
+ .mission-workspace button:not(:disabled):active,.mission-command-tools button:not(:disabled):active,.mission-focus-toggle:active,.payload-choice:active,.deadline-segments label:active{transform:scale(.98)}
+}
+.mission-workspace .mission-console:not([hidden]),.mission-utility[open]>div,.orbital-disclosure[open]>.orbital-readouts,.timeline-disclosure[open]>.timeline-moments,.mission-rate-disclosure[open]>.decision-rate,.mission-secondary[open]>button{animation:instrument-arrival var(--spring-duration) var(--spring) both}
+.workspace-loading{animation:instrument-breathe 1500ms var(--spring) infinite alternate}
+@media(min-width:1001px){.mission-workspace .mission-console{position:sticky;top:88px;grid-row:1/3}}
+@media(max-width:1000px){.mission-workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"orbit" "timeline" "console";gap:0}.mission-workspace .mission-console{position:static;grid-row:auto;margin-top:24px}.mission-workspace .globe-stage{height:clamp(440px,65vw,600px)}.mission-plan-jump{display:inline-flex;font-size:13px}.mission-command.page-intro{align-items:flex-start}.mission-console .payload-choice{grid-template-columns:16px minmax(0,1fr) auto}}
+@media(max-width:600px){
+ .app-header{padding:8px 16px;gap:4px 8px}.header-nav button,.header-nav button[aria-current=page]{font-size:13px;padding:8px 4px}.header-nav button svg{width:16px;height:16px}
+ main.studio-page[data-view=mission]{padding:24px 16px 32px}.mission-command.page-intro{gap:16px;margin-bottom:16px}.mission-command h1{font-size:32px}.mission-command-tools{gap:8px}.mission-taskbar{gap:8px;margin-bottom:16px}
+ .mission-workspace .globe-stage,.mission-workspace[data-earth-focus=true] .globe-stage{height:clamp(384px,106vw,480px)}.mission-workspace .globe-stage>.globe-surface{inset:96px 0 64px}.mission-workspace .globe-stage .scene-identity{top:16px;left:16px}.mission-workspace .globe-stage .scene-identity h2{font-size:18px}.mission-workspace .globe-stage .catalogue-line{font-size:13px}.mission-workspace .globe-stage>.earth-focus-trigger{top:8px;right:8px;font-size:13px;padding:8px}.mission-workspace .globe-stage>.visibility-tag{top:56px;right:8px;font-size:13px}.mission-workspace .globe-stage .globe-controls{bottom:-56px}.mission-workspace .globe-stage .globe-controls>button{padding:8px;min-width:44px}
+ .orbit-caption,.orbital-disclosure summary{padding-inline:16px}.orbital-disclosure summary span{font-size:13px}.mission-workspace .timeline-panel{padding:24px 16px}.timeline-heading h2{font-size:16px}.timeline-heading>div>span,.replay-clock span{font-size:13px}.replay-clock strong{font-size:20px}.playback-controls{gap:8px;flex-wrap:wrap}.playback-controls input[type=range]{min-width:96px}.replay-reset{font-size:13px}
+ .mission-workspace .mission-console{padding:24px}.payload-choice{padding:12px 8px}.payload-description small,.payload-forecast small{font-size:13px}.deadline-segments label{flex-wrap:wrap}.mission-command-tools .brief-trigger,.mission-focus-toggle{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.workspace-shell *, .workspace-shell *::before,.workspace-shell *::after{animation:none!important;transition:none!important}.mission-workspace button:hover,.mission-workspace button:active,.payload-choice:hover,.payload-choice:active{transform:none}}
