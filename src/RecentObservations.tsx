@@ -8,10 +8,9 @@ const utc = (value: string) => new Date(value).toISOString().replace('T', ' ').r
 const x = (longitude: number) => 56 + (longitude - 68) / 30 * 480;
 const y = (latitude: number) => 20 + (37 - latitude) / 30 * 280;
 
-export default function RecentObservations() {
+export default function RecentObservations({snapshot,onSnapshot}:{snapshot:FirmsSnapshot|null;onSnapshot:(value:FirmsSnapshot)=>void}) {
   const heading = useId();
   const selector = useId();
-  const [snapshot, setSnapshot] = useState<FirmsSnapshot | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [selected, setSelected] = useState(0);
@@ -28,7 +27,7 @@ export default function RecentObservations() {
     try {
       const result = await fetchFirmsSnapshot(controller.signal);
       if (active.current === controller) {
-        setSnapshot(result);
+        onSnapshot(result);
         setSelected(0);
       }
     } catch {
