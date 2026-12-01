@@ -308,7 +308,7 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
 .mission-console .decision-payloads{margin:0 0 32px}
 .mission-console .decision-deadlines{margin:0}
 .mission-console .decision-payloads legend,.mission-console .decision-deadlines legend{font-size:13px;font-weight:400;color:var(--color-muted);margin:0 0 8px}
-.mission-console .payload-choice{min-height:44px;padding:8px 12px;grid-template-columns:16px minmax(0,1fr);gap:12px;margin:0 0 4px;border-radius:8px;background:transparent;border-color:transparent}
+.mission-workspace .mission-console .payload-choice{min-height:44px;padding:8px 12px;grid-template-columns:16px minmax(0,1fr);gap:12px;margin:0 0 4px;border-radius:8px;background:transparent;border-color:transparent}
 .mission-console .payload-choice:last-of-type{margin-bottom:0}
 .mission-console .payload-choice[data-selected=true]{background:var(--color-raised);border-color:var(--color-accent)}
 .mission-console .payload-description strong{font-size:14px;font-weight:500;line-height:1.4}
@@ -389,7 +389,7 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
  .mission-console .decision-summary>strong{font-size:clamp(36px,11vw,48px);overflow-wrap:anywhere}
  .mission-console .decision-summary{padding:12px 0 32px}
  .mission-console .console-header{margin:0 0 24px}
- .mission-console .payload-choice{padding:8px}
+ .mission-workspace .mission-console .payload-choice{padding:8px}
  .mission-console .payload-description strong{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
