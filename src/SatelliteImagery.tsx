@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import './satellite-imagery.css';
 
 const layer = 'VIIRS_NOAA20_CorrectedReflectance_TrueColor';
@@ -20,6 +20,11 @@ export default function SatelliteImagery() {
   const [date,setDate] = useState(yesterdayUTC);
   const [requested,setRequested] = useState<{ date:string; attempt:number } | null>(null);
   const [status,setStatus] = useState<'idle'|'loading'|'loaded'|'failed'>('idle');
+  useEffect(() => {
+    if (status !== 'loading' || !requested) return;
+    const timer = window.setTimeout(() => setStatus('failed'), 20000);
+    return () => window.clearTimeout(timer);
+  }, [status, requested]);
   const maxDate = yesterdayUTC();
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= earliest && date <= maxDate && Number.isFinite(Date.parse(date));
   function load() {
