@@ -39,6 +39,11 @@ try {
  const image=historicalImagery.locator('img[src*="camp-fire.jpg"]');
  await image.waitFor({state:'visible'});
  await page.waitForFunction(()=>{const image=document.querySelector('details.ev-imagery img');return image instanceof HTMLImageElement && image.complete && image.naturalWidth>0;});
+ const processed=page.getByRole('region',{name:'Processed VIIRS granule'});
+ await processed.getByText('View processed image and provenance',{exact:true}).click();
+ await processed.locator('img').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{const i=document.querySelector('[aria-label="Processed VIIRS granule"] img');return i instanceof HTMLImageElement&&i.complete&&i.naturalWidth===768&&i.naturalHeight===768;});
+ const receipt=await fetch(origin+'/data/viirs-i1-20261201.json');assert.equal(receipt.status,200);assert.equal((await receipt.json()).imageSha256,'8ee54887a686d0061a492eb33828f1b091b953649a66b2f0e8036b4e47a2c5de');
  await page.goto(origin+'/#tracker');
  await page.getByText('Orbital data source & manual import',{exact:true}).click();
  await page.getByText('Shared feed unavailable. Using a saved orbital snapshot; check the element epoch.',{exact:true}).waitFor({timeout:30000});

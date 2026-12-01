@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "source": "NOAA JPSS via NOAA NODD",
+  "satellite": "NOAA-20",
+  "instrument": "VIIRS",
+  "product": "I1 SDR reflectance",
+  "requestedUtc": "2026-12-01T06:29:00Z",
+  "granule": [
+    "20261201",
+    "0628178",
+    "0629423",
+    "46818"
+  ],
+  "processedAt": "2026-12-01T16:22:22.618941+00:00",
+  "sources": [
+    {
+      "bucket": "noaa-nesdis-n20-pds",
+      "key": "VIIRS-I1-SDR/2026/12/01/SVI01_j01_d20261201_t0628178_e0629423_b46818_c20261201064844095000_oeac_ops.h5",
+      "bytes": 28517031,
+      "sha256": "14ef14bd471ceee909cc360fd64cc174c0e11cd5ac6e236774a75361752f5962"
+    },
+    {
+      "bucket": "noaa-nesdis-n20-pds",
+      "key": "VIIRS-IMG-GEO-TC/2026/12/01/GITCO_j01_d20261201_t0628178_e0629423_b46818_c20261201064653177000_oeac_ops.h5",
+      "bytes": 126418773,
+      "sha256": "46516e16c3a1de349ed9fdcfc2725d0a83444ee100c073bdda28b0108e09c111"
+    }
+  ],
+  "processing": {
+    "validFraction": 0.07659403483072917,
+    "width": 768,
+    "height": 768,
+    "bounds": [
+      68,
+      7,
+      98,
+      37
+    ],
+    "crs": "EPSG:4326",
+    "resampling": "nearest, radius 4000 m",
+    "display": "I1 reflectance percent; linear 0\u2013100% grayscale, clipped; transparent missing pixels",
+    "satpyVersion": "0.59.0",
+    "pyresampleVersion": "1.35.0",
+    "numpyVersion": "2.4.6"
+  },
+  "image": "i1-reflectance.png",
+  "imageSha256": "8ee54887a686d0061a492eb33828f1b091b953649a66b2f0e8036b4e47a2c5de",
+  "scope": "Independent OrbitWatch processing; not official NOAA imagery, not direct reception."
+}

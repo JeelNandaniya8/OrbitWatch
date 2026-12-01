@@ -30,6 +30,17 @@ try{
   page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
   await page.goto(origin+'/#evidence');
   await page.getByRole('heading',{name:'Recent satellite observations'}).waitFor();
+  const processed=page.getByRole('region',{name:'Processed VIIRS granule'});
+  await processed.getByRole('heading',{name:'Processed VIIRS granule'}).waitFor();
+  await processed.getByText('View processed image and provenance',{exact:true}).click();
+  const image=processed.locator('img');
+  await image.scrollIntoViewIfNeeded();
+  await image.waitFor({state:'visible'});
+  await page.waitForFunction(()=>{const i=document.querySelector('[aria-label="Processed VIIRS granule"] img');return i instanceof HTMLImageElement&&i.complete&&i.naturalWidth===768&&i.naturalHeight===768;});
+  const [provenanceDownload]=await Promise.all([page.waitForEvent('download'),processed.getByRole('link',{name:'Download scientific provenance'}).click()]);
+  const provenance=JSON.parse(await readFile(await provenanceDownload.path(),'utf8'));
+  assert.equal(provenance.imageSha256,'8ee54887a686d0061a492eb33828f1b091b953649a66b2f0e8036b4e47a2c5de');
+  assert.equal(provenance.processing.validFraction,45177/(768*768));
   assert.equal(firmsCalls,0);
   await page.getByRole('button',{name:'Load observations',exact:true}).click();
   await page.getByText('1 of 1 records returned',{exact:true}).waitFor();

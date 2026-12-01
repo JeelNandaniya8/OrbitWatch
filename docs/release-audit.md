@@ -38,3 +38,8 @@ Six additional local Node 22.16.0 tests passed, using the operator-provided actu
 ## Offline launcher HTTP integration
 
 Node 22.16.0: one additional test passed using a synthetic static build packaged with the exact committed offline packager and preview server (blobs `7388472e0988599c89275b3f3f298f68a6289c03`, `e2239d315c18f6d3fabba44f58fbe591664a83de`). The test launches the actual generated start.mjs on an ephemeral loopback port, verifies local content delivery and HEAD behavior, offline CSP, security headers, rejection of POST and encoded traversal, and hidden/missing files. Test blob `429f903b35de87d3578bd1ed3d8a60d792a7d005` is included in npm test. This is not a full React/browser acceptance run. Repeated CI lookup yielded no accessible statuses or runs; no stable release published.
+
+## Full CI and real scientific processing — 1 December 2026
+
+CI run 46688735460 (commit 2bb5e09) passed all 108 unit tests, the production build, security audit (zero known dependency vulnerabilities), offline and mocked published evidence acceptance, responsive Chromium at 1440/768/390 px, SwiftShader WebGL and backend tests.
+Scientific run 46690228246 completed actual Satpy processing of the matching NOAA-20 I1 SDR and GITCO files (154,935,804 bytes total). The retrieved artifact's ZIP SHA-256 and both output file hashes were checked locally. Output is 768 × 768, 45,177 valid pixels (7.66% regional coverage), with transparency outside valid pixels. The import workflow checks exact PNG and provenance hashes again before integration. No direct RF reception, full regional coverage, physical GPU or independent scientific certification is asserted.
