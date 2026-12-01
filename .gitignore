@@ -9,3 +9,10 @@ dist/
 # Generated from a pinned, verified imagery source during build.
 public/images/earth-hd.jpg
 public/images/earth-hd.jpg.tmp
+
+# Local scientific processing outputs and environments
+.venv*/
+__pycache__/
+*.py[cod]
+/viirs-output/
+*.h5
