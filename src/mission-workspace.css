@@ -407,3 +407,68 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
  .mission-workspace,.mission-workspace *, .mission-brief-region,.mission-utility,.mission-utility::details-content,.mission-workspace details::details-content{animation:none!important;transition:none!important}
  .mission-workspace .payload-choice:hover,.mission-workspace .deadline-segments label:hover,.mission-workspace .earth-focus-trigger:hover,.mission-focus-toggle:hover{transform:none!important}
 }
+
+/* Shared top navigation: restrained instrument strip, using DESIGN.md tokens. */
+header.app-header{
+  background:var(--color-canvas);border-bottom:1px solid var(--hairline);
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  min-height:64px;gap:24px;padding:8px clamp(16px,4vw,64px);
+}
+header.app-header .header-nav{
+  background:transparent;border:0;box-shadow:none;gap:8px;padding:0;margin:0;
+}
+header.app-header .header-nav button[data-workspace]{
+  position:relative;min-width:44px;min-height:44px;padding:8px 16px;
+  display:flex;align-items:center;justify-content:center;flex-direction:row;
+  border:1px solid transparent;border-radius:8px;background:transparent;
+  color:var(--color-muted);font-size:14px;font-weight:500;white-space:nowrap;
+  box-shadow:none;letter-spacing:0;transform:none;
+  transition:background-color var(--spring-duration) var(--spring),border-color var(--spring-duration) var(--spring),color var(--spring-duration) var(--spring),transform var(--spring-duration) var(--spring);
+}
+/* Keep names as the only navigation signal; the original labels remain accessible. */
+header.app-header .header-nav button[data-workspace] svg{display:none}
+header.app-header .header-nav button[data-workspace]::after{
+  content:"";position:absolute;inset-inline:12px;bottom:3px;height:1px;
+  background:var(--color-accent);opacity:0;transform:scaleX(.35);pointer-events:none;
+  transition:opacity var(--spring-duration) var(--spring),transform var(--spring-duration) var(--spring);
+}
+header.app-header .header-nav button[data-workspace][aria-current=page]{
+  color:var(--color-text);background:transparent;box-shadow:none;font-weight:500;
+}
+header.app-header .header-nav button[data-workspace][aria-current=page]::after{opacity:1;transform:scaleX(1)}
+/* The existing secondary destinations remain available through Tools. */
+header.app-header .header-nav .nav-group:nth-child(2)>button[data-workspace]{display:none}
+header.app-header .header-right .quick-nav-trigger{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:44px;min-height:44px;width:auto;padding:8px 12px;
+  font-size:13px;font-weight:500;white-space:nowrap;color:var(--color-muted);
+  border:1px solid transparent;border-radius:8px;background:transparent;box-shadow:none;
+  transition:background-color var(--spring-duration) var(--spring),border-color var(--spring-duration) var(--spring),color var(--spring-duration) var(--spring),transform var(--spring-duration) var(--spring);
+}
+header.app-header .quick-nav-desktop{display:inline}
+header.app-header .quick-nav-mobile{display:none}
+header.app-header .quick-nav-trigger kbd{display:none}
+header.app-header :is(.header-nav button[data-workspace],.quick-nav-trigger):focus-visible{
+  outline:2px solid var(--color-accent);outline-offset:-3px;
+}
+@media(hover:hover){
+  header.app-header :is(.header-nav button[data-workspace],.header-right .quick-nav-trigger):hover{
+    background:var(--color-raised);color:var(--color-text);border-color:var(--hairline);
+    box-shadow:none;transform:translateY(-1px) scale(1.01);
+  }
+}
+header.app-header :is(.header-nav button[data-workspace],.header-right .quick-nav-trigger):active{transform:scale(.98)}
+@media(max-width:999px){
+  header.app-header{padding:8px 16px 4px;gap:4px 12px;flex-wrap:wrap}
+  header.app-header .header-nav{gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  header.app-header .header-nav button[data-workspace]{padding:8px;font-size:13px;min-height:44px}
+}
+@media(max-width:600px){
+  header.app-header{padding-inline:12px}
+  header.app-header .header-nav button[data-workspace]{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  header.app-header :is(.header-nav button[data-workspace],.quick-nav-trigger),
+  header.app-header .header-nav button[data-workspace]::after{transition:none!important;animation:none!important}
+  header.app-header :is(.header-nav button[data-workspace],.header-right .quick-nav-trigger):is(:hover,:active){transform:none!important}
+}
