@@ -22,8 +22,14 @@ export function bindEarthNavigation(el:HTMLElement, cb:{drag:(dx:number,dy:numbe
 
 // Interpolate along the shortest longitude arc, including across the antimeridian.
 export function interpolateEarth(from:EarthView,to:EarthView,progress:number):EarthView {
-  const p=Math.max(0,Math.min(1,progress)), t=p*p*(3-2*p);
+  const t=Math.max(0,Math.min(1,progress));
   return {latitude:from.latitude+(to.latitude-from.latitude)*t,longitude:wrapLongitude(from.longitude+wrapLongitude(to.longitude-from.longitude)*t),zoom:from.zoom*Math.pow(to.zoom/from.zoom,t)};
+}
+// Unit-mass damped spring, stiffness 360 N/m and damping 32 Ns/m.
+export function earthSpring(seconds:number):number {
+  const t=Math.max(0,seconds), damping=32, stiffness=360;
+  const w=Math.sqrt(stiffness-damping*damping/4);
+  return 1-Math.exp(-damping*t/2)*(Math.cos(w*t)+damping/(2*w)*Math.sin(w*t));
 }
 export function createEarthFlight(apply:(view:EarthView,moving:boolean)=>void){
  let frame=0;
@@ -31,8 +37,13 @@ export function createEarthFlight(apply:(view:EarthView,moving:boolean)=>void){
  const fly=(from:EarthView,to:EarthView)=>{
    cancel();
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){apply(to,false);return;}
-   const start=performance.now(),duration=950;
-   const tick=(now:number)=>{const p=Math.min(1,(now-start)/duration);apply(interpolateEarth(from,to,p),p<1);if(p<1)frame=requestAnimationFrame(tick);else frame=0;};
+   const start=performance.now(),duration=440;
+   const tick=(now:number)=>{
+     const elapsed=Math.max(0,now-start);
+     const done=elapsed>=duration;
+     apply(done?to:interpolateEarth(from,to,earthSpring(elapsed/1000)),!done);
+     if(!done)frame=requestAnimationFrame(tick);else frame=0;
+   };
    frame=requestAnimationFrame(tick);
  };
  return {fly,cancel};
