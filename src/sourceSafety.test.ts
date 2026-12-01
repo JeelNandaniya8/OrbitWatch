@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {API_ORIGIN,checkedApiOrigin,isUtcStamp,readBoundedJson} from './sourceSafety';
+test('only exact configured API origin is accepted',()=>{assert.equal(checkedApiOrigin(API_ORIGIN),API_ORIGIN);for(const u of ['http://po6bftxlcj.execute-api.ap-south-1.amazonaws.com','https://other.execute-api.ap-south-1.amazonaws.com',API_ORIGIN+'/foo',API_ORIGIN+'?x=1','https://user@po6bftxlcj.execute-api.ap-south-1.amazonaws.com'])assert.throws(()=>checkedApiOrigin(u));});
+test('invalid UTC calendar values rejected',()=>{assert.equal(isUtcStamp('2026-12-01T11:18:40.096167Z'),true);for(const s of ['2026-02-30T00:00:00Z','2026-12-01T24:00:00Z','2026-12-01T00:00:00+05:30','2026-12-01'])assert.equal(isUtcStamp(s),false);});
+const json=(value:BodyInit,headers:Record<string,string>={})=>new Response(value,{headers:{'Content-Type':'application/json',...headers}});
+test('valid JSON accepted',async()=>assert.deepEqual(await readBoundedJson(json('{"ok":true}')),{ok:true}));
+test('advertised oversized and streamed oversized responses rejected',async()=>{await assert.rejects(readBoundedJson(json('{}',{'Content-Length':'999'}),10));await assert.rejects(readBoundedJson(json('12345678901'),10));});
+test('non-JSON, malformed JSON and HTTP error rejected',async()=>{for(const r of [new Response('<html>'),json('{'),new Response('{}',{status:502,headers:{'Content-Type':'application/json'}})])await assert.rejects(readBoundedJson(r));});
+test('invalid UTF-8 rejected',async()=>await assert.rejects(readBoundedJson(json(new Uint8Array([0xff,0xfe])))));
