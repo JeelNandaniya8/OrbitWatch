@@ -338,7 +338,7 @@ function App() {
                 <div className="replay-clock"><strong className="instrument-data">{formatTime(time)}</strong><span>UTC</span></div>
               </div>
               <ElevationChart time={time} deadline={deadline} />
-              <details className="timeline-disclosure"><summary>Pass milestones</summary><div className="timeline-moments" role="group" aria-label="Jump to a pass milestone">
+              <details className="timeline-disclosure"><summary>Pass milestones</summary><p className="choice-note"><span className="instrument-data">{formatDuration(PASS.set - PASS.rise)}</span> above mask</p><div className="timeline-moments" role="group" aria-label="Jump to a pass milestone">
                 {([
                   { label: 'Rise', at: PASS.rise, hint: 'Receiver reaches the 10 degree elevation mask.' },
                   { label: 'Peak', at: PASS.peak, hint: 'Highest elevation during this replay.' },
@@ -396,6 +396,7 @@ function App() {
                     <div><dt>Estimated completion</dt><dd className="instrument-data">{delivery.fits?formatTime(delivery.completion)+' UTC':'Incomplete'}</dd></div>
                     <div><dt>Briefing margin</dt><dd className="instrument-data">{delivery.fits?formatDuration(Math.abs(delivery.margin))+(delivery.onTime?' early':' late'):'—'}</dd></div>
                     <div><dt>Pass capacity</dt><dd className="instrument-data">{delivery.capacityMB.toFixed(2)} MB</dd></div>
+                    {started && <div><dt>Received / planned</dt><dd className="instrument-data">{(PACKAGE_SIZES[selectedPackage]*transferProgress/100).toFixed(2)} / {PACKAGE_SIZES[selectedPackage]} MB</dd></div>}
                   </dl>
                   <div className="comparison-detail">
                     <h3>Payload comparison</h3>
