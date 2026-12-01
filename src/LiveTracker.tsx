@@ -1,3 +1,4 @@
+import StationObservations from './StationObservations';
 import {useEffect,useMemo,useState} from 'react';
 import Globe from './Globe';
 import {SATELLITES,FEED_URL,parseFeed,parseRecord,makeModel,epochState,mergeOrbitFeeds,contactPlan,type OrbitFeed,type OrbitRecord} from './liveOrbit';
@@ -116,6 +117,7 @@ export default function LiveTracker(){
 </div></details>
  <details className="instrument-disclosure"><summary>Export &amp; save</summary><div className="instrument-detail"><div className="report-buttons"><button className="secondary" disabled={!plan||!position} onClick={exportPlan}>JSON</button><button className="secondary" disabled={!plan||!position} onClick={savePlan}>Save plan</button></div><p className="report-feedback" role="status">{historyNotice}</p></div></details>
  <small>Assumed 60 s setup. Fictional receiver, geometry only; no RF, authorization or actual transfer.</small></aside></div>
+ <StationObservations />
  <details className="instrument-disclosure live-windows strategy-comparison"><summary>Satellite recommendation</summary><div className="instrument-detail">
  <p>Ranked for the selected receiver, payload and briefing. Requires recent elements and a complete simulated delivery by the deadline. ISS is excluded from Earth-observation recommendations; actual sensor tasking, target coverage and stored payload availability are not evaluated.</p>
  <div className="strategy-best" data-available={!!recommended}>{recommended?<><strong>{recommended.satellite.name} — earliest qualifying completion</strong><span>{utc(recommended.best!.plan.completion)} · {recommended.best!.plan.capacityMB.toFixed(2)} MB estimated capacity</span><button className="primary" onClick={()=>{setId(recommended.satellite.id);setChosenRise(recommended.best!.window.rise);}}>Use recommended contact</button></>:<><strong>{predicting?'Calculating predicted contacts…':prediction.error?'Prediction unavailable':'No qualifying recommendation'}</strong><span>{predicting?'Calculations run outside the interface.':prediction.error?'Change receiver or refresh to retry.':'Try another receiver, a smaller payload, or restart the scenario budget. Stale or missing elements never qualify.'}</span></>}</div>
