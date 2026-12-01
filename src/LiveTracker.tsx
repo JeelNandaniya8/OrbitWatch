@@ -1,4 +1,8 @@
 import NetworkPlanner from './NetworkPlanner';
+import IntelligenceBrief from './IntelligenceBrief';
+import type {FirmsSnapshot} from './firms';
+import type {SatnogsSnapshot} from './satnogs';
+import type {ImageReceipt} from './intelligenceBrief';
 import StationObservations from './StationObservations';
 import {useEffect,useMemo,useState} from 'react';
 import Globe from './Globe';
@@ -9,7 +13,7 @@ import {RECEIVERS,SCENARIOS,compareContacts,type Candidate} from './contactStrat
 const utc=(t:number)=>new Date(t*1000).toISOString().replace('T',' ').slice(0,19)+' UTC';
 const cacheKey='orbitwatch-current-elements-v1';
 function cached():OrbitFeed|null{try{const value=localStorage.getItem(cacheKey);return value?parseFeed(JSON.parse(value)):null;}catch{return null;}}
-export default function LiveTracker(){
+export default function LiveTracker({firms,stations,imagery,onStations,onArchive}:{firms:FirmsSnapshot|null;stations:SatnogsSnapshot|null;imagery:ImageReceipt|null;onStations:(value:SatnogsSnapshot)=>void;onArchive:()=>void}){
  const [feed,setFeed]=useState<OrbitFeed|null>(cached),[id,setId]=useState<number>(43013),[now,setNow]=useState(Date.now()/1000),[loading,setLoading]=useState(false),[notice,setNotice]=useState(''),[refresh,setRefresh]=useState(0),[imported,setImported]=useState<OrbitRecord|null>(null),[size,setSize]=useState(3),[rate,setRate]=useState(.1),[receiverIndex,setReceiverIndex]=useState(0),[scenarioIndex,setScenarioIndex]=useState(0),[deadline,setDeadline]=useState(()=>Date.now()/1000+SCENARIOS[0].hours*3600),[chosenRise,setChosenRise]=useState<number|null>(null),[historyNotice,setHistoryNotice]=useState('');
  const receiver=RECEIVERS[receiverIndex],scenario=SCENARIOS[scenarioIndex];
  const selectScenario=(index:number)=>{const next=SCENARIOS[index];setScenarioIndex(index);setSize(next.size);setDeadline(Date.now()/1000+next.hours*3600);setChosenRise(null);};
@@ -118,7 +122,8 @@ export default function LiveTracker(){
 </div></details>
  <details className="instrument-disclosure"><summary>Export &amp; save</summary><div className="instrument-detail"><div className="report-buttons"><button className="secondary" disabled={!plan||!position} onClick={exportPlan}>JSON</button><button className="secondary" disabled={!plan||!position} onClick={savePlan}>Save plan</button></div><p className="report-feedback" role="status">{historyNotice}</p></div></details>
  <small>Assumed 60 s setup. Fictional receiver, geometry only; no RF, authorization or actual transfer.</small></aside></div>
- <StationObservations />
+ <StationObservations snapshot={stations} onSnapshot={onStations}/>
+ <IntelligenceBrief input={{now,deadline,size,rate,scenario:scenario.name,firms,stations,imagery,contact:usable&&next&&plan?{satellite:selected.name,receiver:receiver.name,elementEpoch:new Date(usable.epoch*1000).toISOString(),quality,rise:next.rise,set:next.set,completion:plan.completion,fits:plan.fits,capacityMB:plan.capacityMB}:null}} onArchive={onArchive}/>
  <NetworkPlanner records={request.records} size={size} rate={rate} deadline={deadline}/>
  <details className="instrument-disclosure live-windows strategy-comparison"><summary>Satellite recommendation</summary><div className="instrument-detail">
  <p>Ranked for the selected receiver, payload and briefing. Requires recent elements and a complete simulated delivery by the deadline. ISS is excluded from Earth-observation recommendations; actual sensor tasking, target coverage and stored payload availability are not evaluated.</p>
