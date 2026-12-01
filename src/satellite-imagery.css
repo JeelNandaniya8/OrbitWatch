@@ -1,0 +1,12 @@
+/* Published browse imagery: same Archive tokens, requested only on demand. */
+.studio-page[data-view=evidence] .satellite-imagery{display:grid;gap:16px;min-width:0;margin:0 auto 56px;padding:0 0 32px;border-bottom:1px solid var(--hairline)}
+.satellite-imagery header{max-width:68ch}
+.satellite-imagery h2{font-size:clamp(24px,2.5vw,32px);margin:8px 0 12px;line-height:1.2}
+.satellite-imagery p:not(.ev-kicker){color:var(--color-muted);margin:0}
+.imagery-controls{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+.imagery-controls label{display:grid;gap:8px;color:var(--color-muted)}
+.imagery-controls input{min-height:44px;max-width:100%;padding:8px 12px;background:var(--color-inset);color:var(--color-text);border:1px solid var(--color-edge);border-radius:8px;font:400 14px var(--mono)}
+.imagery-result{margin:0;display:grid;gap:16px}
+.imagery-result img{display:block;width:min(100%,768px);height:auto;aspect-ratio:1;object-fit:contain;background:var(--color-canvas);border:1px solid var(--hairline);border-radius:12px}
+.imagery-result figcaption{display:grid;gap:8px;color:var(--color-muted);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.imagery-controls{align-items:stretch}.imagery-controls label,.imagery-controls button{width:100%}.studio-page[data-view=evidence] .satellite-imagery{margin-bottom:40px}}
