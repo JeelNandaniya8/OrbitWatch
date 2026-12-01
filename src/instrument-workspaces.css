@@ -10,7 +10,7 @@
 .studio-page:is([data-view=tracker],[data-view=evidence],[data-view=cloud]) h1{font-size:clamp(32px,3vw,44px);line-height:1.15;margin:8px 0 12px}
 .studio-page:is([data-view=tracker],[data-view=evidence],[data-view=cloud]) :is(p,small,label){font-size:14px;line-height:1.6}
 .studio-page:is([data-view=tracker],[data-view=evidence],[data-view=cloud]) :is(.eyebrow,.ev-kicker,.aws-kicker){font:500 13px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.04em;color:var(--color-muted)}
-.studio-page:is([data-view=tracker],[data-view=evidence],[data-view=cloud]) :is(button,select,summary,input[type=range],.ev-switch input::before){
+.studio-page:is([data-view=tracker],[data-view=evidence],[data-view=cloud]) :is(button,select,summary,input[type=range]){
   transition:background-color var(--spring-duration) var(--spring),border-color var(--spring-duration) var(--spring),color var(--spring-duration) var(--spring),transform var(--spring-duration) var(--spring)
 }
 .studio-page:is([data-view=tracker],[data-view=evidence],[data-view=cloud]) :is(button.primary,button.secondary,.ev-action){
@@ -119,8 +119,9 @@
 .studio-page[data-view=evidence] .ev-provenance-body :is(p,code){font-size:13px}
 .studio-page[data-view=evidence] .ev-lightbox{background:var(--color-surface);border:1px solid var(--hairline);border-radius:16px;box-shadow:none}
 .studio-page[data-view=evidence] .ev-lightbox::backdrop{background:var(--color-canvas);opacity:.94}
-.studio-page[data-view=evidence] .ev-lightbox[open]{animation:archive-image-reveal var(--spring-duration) var(--spring)}
-@keyframes archive-image-reveal{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+.studio-page[data-view=evidence] .ev-lightbox[open]{animation:none}
+.studio-page[data-view=evidence] .ev-switch input,.studio-page[data-view=evidence] .ev-switch input::before{transition:background-color var(--spring-duration) var(--spring),border-color var(--spring-duration) var(--spring),transform var(--spring-duration) var(--spring)}
+.studio-page[data-view=tracker] .live-plan>.live-plan-outcome>strong{animation:outcome-settle var(--spring-duration) var(--spring) both}
 /* Cloud: two independent checks, no card grid. */
 .studio-page[data-view=cloud] .cloud-workspace{max-width:900px;margin-inline:auto}
 .studio-page[data-view=cloud] .page-intro{padding:0;margin-bottom:40px}
