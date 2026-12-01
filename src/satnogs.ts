@@ -1,3 +1,4 @@
+import {fetchEvidence,isUtcStamp as stamp} from './sourceSafety';
 export type NoradId = 43013 | 25544;
 export type ObservationStatus = 'good' | 'bad' | 'failed' | 'future' | 'unknown' | 'non-vetted';
 export type StationObservation = {
@@ -14,7 +15,6 @@ const record = (v: unknown): v is Record<string, unknown> => typeof v === 'objec
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const positive = (v: unknown): v is number => count(v) && v > 0;
 const within = (v: unknown, low: number, high: number) => typeof v === 'number' && Number.isFinite(v) && v >= low && v <= high;
-const stamp = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(v) && Number.isFinite(Date.parse(v));
 const norad = (v: unknown): v is NoradId => v === 43013 || v === 25544;
 const statuses = ['good','bad','failed','future','unknown','non-vetted'];
 
@@ -53,14 +53,5 @@ export function parseSatnogsSnapshot(value: unknown): SatnogsSnapshot {
 }
 
 export async function fetchSatnogsSnapshot(signal: AbortSignal): Promise<SatnogsSnapshot> {
-  const config = await fetch('./aws-config.json',{cache:'no-store',signal});
-  if (!config.ok) throw Error('Configuration unavailable');
-  const settings: unknown = await config.json();
-  if (!record(settings) || typeof settings.apiUrl !== 'string') throw Error('AWS backend not configured');
-  const url = new URL(settings.apiUrl);
-  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
-      !/^[a-z0-9]+[.]execute-api[.][a-z0-9-]+[.]amazonaws[.]com$/.test(url.hostname)) throw Error('Invalid AWS endpoint');
-  const response = await fetch(url.origin+'/observations/satnogs',{cache:'no-store',signal,redirect:'error'});
-  if (!response.ok) throw Error('SatNOGS service unavailable');
-  return parseSatnogsSnapshot(await response.json());
+  return parseSatnogsSnapshot(await fetchEvidence('/observations/satnogs',signal));
 }
