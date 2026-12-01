@@ -1,0 +1,8 @@
+.intelligence-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
+.intelligence-sections section{display:grid;align-content:start;gap:8px;border-top:1px solid var(--hairline);padding-top:16px;min-width:0}
+.intelligence-sections h3{margin:0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.intelligence-sections p{margin:0;overflow-wrap:anywhere}
+.intelligence-sections [data-outcome=on-time]{color:var(--color-success)}
+.intelligence-sections :is([data-outcome=late],[data-outcome=incomplete]){color:var(--color-amber)}
+.intelligence-actions{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:680px){.intelligence-sections{grid-template-columns:minmax(0,1fr)}.intelligence-actions button{width:100%}}
