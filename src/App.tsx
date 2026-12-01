@@ -9,9 +9,7 @@ import ReceiverExperiment from './ReceiverExperiment';
 import EvidenceCheck from './EvidenceCheck';
 import { validateCaseData } from './caseData';
 import ElevationChart from './ElevationChart';
-import Evidence, { type CaseData } from './Evidence';
-import RecentObservations from './RecentObservations';
-import SatelliteImagery from './SatelliteImagery';
+import type { CaseData } from './Evidence';
 import type {FirmsSnapshot} from './firms';
 import type {SatnogsSnapshot} from './satnogs';
 import type {ImageReceipt} from './intelligenceBrief';
@@ -27,6 +25,9 @@ import {
   LATE_DEADLINE, PACKAGE_SIZES, type PackageId, PASS, positionAt, REPLAY_END, REPLAY_START, SETUP_SECONDS,
 } from './mission';
 
+const Evidence=lazy(()=>import('./Evidence'));
+const RecentObservations=lazy(()=>import('./RecentObservations'));
+const SatelliteImagery=lazy(()=>import('./SatelliteImagery'));
 const LiveTracker=lazy(()=>import('./LiveTracker'));
 const MissionHistory=lazy(()=>import('./MissionHistory'));
 const Presentation=lazy(()=>import('./Presentation'));
@@ -440,8 +441,8 @@ function App() {
         </>}
 
         {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Receiver experiment</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
-        {view === 'evidence' && <><RecentObservations snapshot={firmsSnapshot} onSnapshot={setFirmsSnapshot}/><SatelliteImagery onReceipt={setImageReceipt}/><Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} /></>}
         <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
+        {view === 'evidence' && <><RecentObservations snapshot={firmsSnapshot} onSnapshot={setFirmsSnapshot}/><SatelliteImagery onReceipt={setImageReceipt}/><Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} /></>}
         {view === 'tracker' && <LiveTracker firms={firmsSnapshot} stations={stationSnapshot} imagery={imageReceipt} onStations={setStationSnapshot} onArchive={()=>changeView('evidence')}/>}
         {view === 'history' && <MissionHistory />}
         {view === 'presentation' && <Presentation onNavigate={changeView} />}
