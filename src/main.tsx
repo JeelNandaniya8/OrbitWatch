@@ -16,6 +16,7 @@ import './appearance.css';
 import './usability.css';
 import './console-layout.css';
 import './mission-workspace.css';
+import './instrument-workspaces.css';
 
 document.documentElement.dataset.theme = 'dark';
 
