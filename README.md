@@ -68,3 +68,9 @@ The browser regression suite explicitly disables WebGL for its software-renderer
 The Demo has optional original synthesized contact, transfer and completion cues, muted by default. No audio assets, permission requests or streaming services are needed. Sound is an optional stage effect, not actual receiver audio.
 
 - [Final release, event acceptance and senior AWS handoff](docs/final-handoff.md)
+
+## Published observations (on demand)
+
+Archive retrieves published NOAA-20 VIIRS near-real-time thermal detections from NASA FIRMS through the existing AWS HTTP API at GET /observations/firms. The map key remains in Lambda. The regional request covers 68–98° E and 7–37° N, with a one-day request and up to 200 returned records. Thermal detections are not confirmed individual wildfires. The historical case and simulated delivery remain independent.
+
+Tracker retrieves public SatNOGS Network records through GET /observations/satnogs. The first page is limited to 25 records each for NOAA-20 (all statuses) and ISS (good only); counts are sample counts, not global reception rates. Each record links to its original network observation. Both source connections were verified by operator-supplied AWS responses on 1 December 2026. Frontend requests are manual, with bounded backend caches and explicit timestamps. Neither service supplies a direct downlink, reserved contact, or station control. No OpenAI service or new paid subscription is required. AWS usage may incur charges.
