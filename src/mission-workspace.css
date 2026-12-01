@@ -292,3 +292,106 @@ main.studio-page[data-view=mission]{max-width:1680px;padding:32px clamp(16px,4vw
  .mission-workspace .mission-console{padding:24px}.payload-choice{padding:12px 8px}.payload-description small,.payload-forecast small{font-size:13px}.deadline-segments label{flex-wrap:wrap}.mission-command-tools .brief-trigger,.mission-focus-toggle{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.workspace-shell *, .workspace-shell *::before,.workspace-shell *::after{animation:none!important;transition:none!important}.mission-workspace button:hover,.mission-workspace button:active,.payload-choice:hover,.payload-choice:active{transform:none}}
+
+/* Refinement pass — outcome first. Existing DESIGN.md palette and spring are unchanged. */
+.mission-workspace .mission-console{padding:32px;box-sizing:border-box;position:static;margin:0;animation:none;min-width:0}
+.mission-console .decision-summary{padding:8px 0 32px;margin:0;border:0;gap:12px}
+.mission-console .decision-summary>span{font-size:14px;font-weight:400;letter-spacing:0;color:var(--color-muted)}
+.mission-console .decision-summary>strong{font-size:clamp(48px,4vw,56px);font-weight:600;letter-spacing:-.045em;line-height:1.08;display:block;overflow-wrap:normal}
+.mission-console .decision-summary[data-outcome=success]>strong{color:var(--color-success)}
+.mission-console .decision-summary[data-outcome=warning]>strong{color:var(--color-amber)}
+@keyframes outcome-settle{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.mission-console .decision-summary>strong{animation:outcome-settle var(--spring-duration) var(--spring) both}
+.mission-console .console-header{margin:0 0 32px}
+.mission-console .console-header h2{font-size:20px;font-weight:500;line-height:1.4;letter-spacing:-.02em}
+.mission-console .decision-payloads,.mission-console .decision-deadlines{margin:0 0 24px;padding:0;min-width:0}
+.mission-console .decision-payloads legend,.mission-console .decision-deadlines legend{font-size:13px;font-weight:400;color:var(--color-muted);margin:0 0 8px}
+.mission-console .payload-choice{min-height:48px;padding:12px;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;margin:0 0 8px;border-radius:8px;background:transparent;border-color:var(--hairline)}
+.mission-console .payload-choice:last-of-type{margin-bottom:0}
+.mission-console .payload-choice[data-selected=true]{background:var(--color-raised);border-color:var(--color-accent)}
+.mission-console .payload-description strong{font-size:14px;font-weight:500;line-height:1.4}
+.mission-console .payload-forecast small{font-size:13px;font-weight:400;color:var(--color-muted);line-height:1.4}
+.mission-console .payload-choice input,.mission-console .deadline-segments input{accent-color:var(--color-accent);flex:none}
+.mission-console .deadline-segments{padding:4px;gap:4px;border-color:var(--hairline);border-radius:8px;background:var(--color-inset)}
+.mission-console .deadline-segments label{min-height:44px;padding:8px;gap:8px;border-radius:8px;flex-wrap:nowrap}
+.mission-console .deadline-segments label[data-selected=true]{border-color:var(--color-accent);background:var(--color-raised)}
+.mission-console .deadline-segments strong{font-size:14px;font-weight:500}
+.mission-console .mission-actions{margin:8px 0 24px}
+.mission-console .mission-actions .primary{min-height:52px}
+.mission-console .mission-rate-disclosure,.mission-console .mission-secondary{margin:0;border-color:var(--hairline)}
+.mission-console .mission-rate-disclosure summary,.mission-console .mission-secondary summary{min-height:48px;font-size:13px;font-weight:400;color:var(--color-muted);padding:8px 0}
+.mission-console .instrument-source{font-size:13px;font-weight:400;line-height:1.5;margin:16px 0 0;padding-top:16px;color:var(--color-muted)}
+.instrument-data,.mission-console .deadline-segments strong,.mission-console .rate-label strong,.mission-console .status-heading strong,.timeline-moments time,.replay-clock strong,.orbital-readouts dd,.orbital-readouts dd small,.playback-controls select{font-family:var(--mono);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.mission-detail-content{padding:8px 0 24px;min-width:0}
+.decision-metrics{margin:0 0 24px;display:grid;gap:12px}
+.decision-metrics>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.decision-metrics dt{color:var(--color-muted);font-size:13px}
+.decision-metrics dd{margin:0;color:var(--color-text);font-size:13px}
+.comparison-detail{padding:16px 0;margin:0 0 16px;border-block:1px solid var(--hairline)}
+.comparison-detail h3{font-size:14px;font-weight:500;margin:0 0 16px}
+.comparison-detail>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:0 0 16px;align-items:baseline;font-size:13px}
+.comparison-detail>div small{font-size:13px;color:var(--color-muted);line-height:1.5}
+.comparison-detail>div .instrument-data{text-align:right}
+.comparison-detail .choice-note,.decision-rate .choice-note{color:var(--color-muted);font-size:13px;line-height:1.6}
+.mission-console .decision-rate{padding:0;margin:0}
+.mission-console .decision-rate .rate-label,.mission-console .decision-rate .range-endpoints{font-size:13px}
+.mission-secondary-content{display:grid;justify-items:start;gap:4px;padding-bottom:16px}
+.mission-console .mission-secondary-content .text-button{min-height:44px;font-size:13px}
+.mission-console .transfer-status{margin:24px 0 0}
+.mission-console .mission-result{margin:24px 0 0}
+.mission-console .status-heading,.mission-console .status-heading strong{font-size:13px}
+.mission-console .mission-result p{font-size:13px}
+.mission-brief-region{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--spring-duration) var(--spring),opacity var(--spring-duration) var(--spring)}
+.mission-brief-region[data-open=true]{grid-template-rows:1fr;opacity:1}
+.mission-brief-region>div{min-height:0;overflow:clip}
+.mission-brief-region .mission-brief{border-color:var(--hairline);box-shadow:none}
+.mission-inspector-slot{grid-area:console;min-width:0;opacity:1;transition:opacity var(--spring-duration) var(--spring)}
+.mission-inspector-inner{min-width:0;min-height:0}
+.mission-workspace[data-earth-focus=true] .mission-inspector-slot{opacity:0;pointer-events:none}
+.mission-workspace .globe-stage,.mission-workspace[data-earth-focus=true] .globe-stage{transition:height var(--spring-duration) var(--spring)}
+.mission-workspace .orbit-workspace,.mission-workspace .timeline-panel{min-width:0}
+.mission-workspace .mission-rate-disclosure[open]>.decision-rate,.mission-workspace .orbital-disclosure[open]>.orbital-readouts,.mission-workspace .timeline-disclosure[open]>.timeline-moments,.mission-workspace .mission-secondary[open]>button{animation:none}
+.mission-workspace details,.mission-utility{interpolate-size:allow-keywords}
+@supports selector(details::details-content){
+ .mission-workspace details::details-content{block-size:0;opacity:0;overflow:clip;content-visibility:hidden;transition:block-size var(--spring-duration) var(--spring),opacity var(--spring-duration) var(--spring),content-visibility var(--spring-duration) var(--spring) allow-discrete}
+ .mission-workspace details[open]::details-content{block-size:auto;opacity:1;content-visibility:visible}
+ .mission-utility::details-content{opacity:0;transform:translateY(-4px);content-visibility:hidden;transition:opacity var(--spring-duration) var(--spring),transform var(--spring-duration) var(--spring),content-visibility var(--spring-duration) var(--spring) allow-discrete}
+ .mission-utility[open]::details-content{opacity:1;transform:none;content-visibility:visible}
+ .mission-utility[open]>div{animation:none}
+}
+.mission-workspace summary::after{transition:transform var(--spring-duration) var(--spring)}
+.mission-workspace .payload-choice,.mission-workspace .deadline-segments label,.mission-workspace summary,.mission-focus-toggle,.mission-workspace .earth-focus-trigger{transition:transform var(--spring-duration) var(--spring),background-color var(--spring-duration) var(--spring),border-color var(--spring-duration) var(--spring),color var(--spring-duration) var(--spring)}
+@media(hover:hover){
+ .mission-workspace .payload-choice:not([data-selected=true]):hover,.mission-workspace .deadline-segments label:not([data-selected=true]):hover,.mission-workspace .earth-focus-trigger:hover,.mission-focus-toggle:hover{border-color:rgba(255,255,255,.09);transform:translateY(-1px) scale(1.01)}
+ .mission-workspace .payload-choice[data-selected=true]:hover,.mission-workspace .deadline-segments label[data-selected=true]:hover{transform:translateY(-1px) scale(1.01)}
+ .mission-workspace .payload-choice:active,.mission-workspace .deadline-segments label:active,.mission-workspace .earth-focus-trigger:active,.mission-focus-toggle:active{transform:scale(.98)}
+}
+.earth-focus-dialog[open]{animation:none;border-color:var(--hairline);border-radius:16px;box-shadow:none}
+.earth-focus-dialog::backdrop{background:var(--color-canvas);backdrop-filter:none}
+@media(min-width:1001px){
+ .mission-workspace,.mission-workspace[data-earth-focus=true]{grid-template-areas:"orbit console" "timeline console";grid-template-rows:auto auto;transition:grid-template-columns var(--spring-duration) var(--spring),column-gap var(--spring-duration) var(--spring)}
+ .mission-workspace{grid-template-columns:minmax(0,1fr) minmax(0,360px);column-gap:32px}
+ .mission-workspace[data-earth-focus=true]{grid-template-columns:minmax(0,1fr) minmax(0,0px);column-gap:0}
+ .mission-inspector-slot{grid-row:1/3;overflow:clip;align-self:stretch}
+ .mission-inspector-inner{width:360px;max-width:none}
+ .mission-workspace .mission-console{width:100%;position:static;grid-row:auto}
+}
+@media(max-width:1000px){
+ .mission-workspace,.mission-workspace[data-earth-focus=true]{grid-template-columns:minmax(0,1fr);grid-template-areas:"orbit" "timeline" "console";gap:0}
+ .mission-inspector-slot{grid-row:auto;display:grid;grid-template-rows:1fr;margin-top:24px;transition:grid-template-rows var(--spring-duration) var(--spring),margin-top var(--spring-duration) var(--spring),opacity var(--spring-duration) var(--spring)}
+ .mission-inspector-inner{overflow:clip}
+ .mission-workspace[data-earth-focus=true] .mission-inspector-slot{grid-template-rows:0fr;margin-top:0}
+ .mission-workspace .mission-console{width:100%;margin:0;position:static}
+}
+@media(max-width:600px){
+ .mission-workspace .mission-console{padding:24px}
+ .mission-console .decision-summary>strong{font-size:48px}
+ .mission-console .decision-summary{padding:8px 0 24px}
+ .mission-console .console-header{margin:0 0 24px}
+ .mission-console .payload-choice{padding:12px 8px}
+ .mission-console .payload-description strong{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mission-workspace,.mission-workspace *, .mission-brief-region,.mission-utility,.mission-utility::details-content,.mission-workspace details::details-content{animation:none!important;transition:none!important}
+ .mission-workspace .payload-choice:hover,.mission-workspace .deadline-segments label:hover,.mission-workspace .earth-focus-trigger:hover,.mission-focus-toggle:hover{transform:none!important}
+}
