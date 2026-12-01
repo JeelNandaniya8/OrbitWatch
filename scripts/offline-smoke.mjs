@@ -4,12 +4,12 @@ import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 
 const origin='http://127.0.0.1:4178';
-const server=spawn(process.execPath,['offline-demo/scripts/preview.mjs'],{stdio:'inherit',env:{...process.env,ORBITWATCH_PORT:'4178',ORBITWATCH_NO_OPEN:'1'}});
+const server=spawn(process.execPath,['orbitwatch-offline/start.mjs'],{stdio:'inherit',env:{...process.env,ORBITWATCH_PORT:'4178',ORBITWATCH_NO_OPEN:'1'}});
 let browser,page;
 await mkdir('test-artifacts',{recursive:true});
 try {
  for(let i=0;i<40;i++){try{if((await fetch(origin)).ok)break;}catch{}if(i===39)throw Error('Packaged preview did not start');await new Promise(r=>setTimeout(r,250));}
- const fixture=JSON.parse(await readFile('offline-demo/dist/data/current-orbits.json','utf8'));
+ const fixture=JSON.parse(await readFile('orbitwatch-offline/dist/data/current-orbits.json','utf8'));
  browser=await chromium.launch({headless:true,args:['--disable-gpu','--disable-webgl']});
  const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce',acceptDownloads:true});
  const external=[],errors=[];
@@ -23,7 +23,7 @@ try {
  await page.getByRole('button',{name:'Show result'}).click();
  await page.getByText('100% simulated file transfer').waitFor();
  await page.goto(origin+'/#mission');
- await page.getByRole('button',{name:'Skip to result'}).click();
+ await page.getByText('More actions',{exact:true}).click();await page.getByRole('button',{name:'Skip to result'}).click();
  await page.getByRole('button',{name:'Save to history'}).click();
  await page.getByText('Saved to local mission history.').waitFor();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download PDF'}).click()]);
@@ -33,11 +33,14 @@ try {
  await page.goto(origin+'/#evidence');
  await page.getByRole('heading',{name:'Historical archive',exact:true}).waitFor();
  await page.getByRole('heading',{name:'Thermal detections'}).waitFor();
- await page.getByRole('heading',{name:'Satellite imagery'}).waitFor();
+ await page.locator('.evidence-workspace img[src*="camp-fire.jpg"]').first().waitFor();
  await page.goto(origin+'/#tracker');
+ await page.getByText('Orbital data source & manual import',{exact:true}).click();
  await page.getByText('Shared feed unavailable. Using a saved orbital snapshot; check the element epoch.',{exact:true}).waitFor({timeout:30000});
- await page.getByText('Recent elements',{exact:true}).waitFor();
- assert.ok(external.some(url=>url.startsWith('https://raw.githubusercontent.com/')),'remote orbital request was blocked');
+ await page.getByText('Recent orbital elements',{exact:true}).waitFor();
+ const headers=(await fetch(origin)).headers.get('content-security-policy');
+ assert.ok(headers&&!headers.includes('https://raw.githubusercontent.com')&&!headers.includes('https://gibs.earthdata.nasa.gov')&&!headers.includes('execute-api'),'offline CSP blocks external service requests');
+ assert.ok(external.every(url=>!url.startsWith(origin+'/')));
  assert.deepEqual(errors,[]);
  await page.screenshot({path:'test-artifacts/offline-tracker.png',fullPage:true});
  console.log('Packaged offline demo passed: replay, PDF, history, archive and dated orbital fallback; all external requests blocked.');
