@@ -27,14 +27,17 @@ def granule(key):
 
 def select_pair(bands, geos, requested):
     """Return matching granule containing requested UTC time; never guess a nearby pass."""
-    def index(rows):
+    def index(rows, product):
         result = {}
         for row in rows:
+            filename = row["Key"].rsplit("/", 1)[-1]
+            if not filename.startswith(product + "_"):
+                continue
             key = granule(row["Key"])
             if key and (key not in result or row["Key"] > result[key]["Key"]):
                 result[key] = row
         return result
-    b, g = index(bands), index(geos)
+    b, g = index(bands, "SVI01"), index(geos, "GITCO")
     date = requested.strftime("%Y%m%d")
     clock = requested.strftime("%H%M%S") + "0"
     # Same-day only; midnight-spanning requests are intentionally unsupported.
@@ -58,16 +61,17 @@ def list_product(client, product, requested):
         rows.extend(result.get("Contents", []))
         if not result.get("IsTruncated"):
             return rows
-        token = result.get("NextContinuationToken")
-        if not token:
+        next_token = result.get("NextContinuationToken")
+        if not next_token or next_token == token:
             break
+        token = next_token
     raise RuntimeError("Listing exceeds configured page limit or is incomplete")
 
 
 def download(client, row, dest):
     key = row["Key"]
     size = row["Size"]
-    if not isinstance(size, int) or not 0 < size <= MAX_FILE:
+    if type(size) is not int or not 0 < size <= MAX_FILE:
         raise ValueError("Source exceeds download size limit")
     response = client.get_object(Bucket=BUCKET, Key=key)
     body = response["Body"]
