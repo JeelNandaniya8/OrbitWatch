@@ -10,6 +10,7 @@ import EvidenceCheck from './EvidenceCheck';
 import { validateCaseData } from './caseData';
 import ElevationChart from './ElevationChart';
 import Evidence, { type CaseData } from './Evidence';
+import RecentObservations from './RecentObservations';
 
 import AwsStatus from './AwsStatus';
 
@@ -432,7 +433,7 @@ function App() {
         </>}
 
         {view === 'lab' && <section className="lab-view"><div className="studio-section-heading"><p className="eyebrow">THE EXPERIMENT LAB</p><h1>Receiver experiment</h1><p>Explore receiver constraints separately from your main mission.</p></div><ReceiverExperiment /><MissionShare settings={{ payload: selectedPackage, deadline, rate }} onRestore={restoreSettings} /></section>}
-        {view === 'evidence'  && <Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} />}
+        {view === 'evidence' && <><RecentObservations /><Evidence data={caseData} failed={caseFailed} onRetry={() => setLoadKey(loadKey + 1)} /></>}
         <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
         {view === 'tracker' && <LiveTracker />}
         {view === 'history' && <MissionHistory />}
