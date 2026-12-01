@@ -39,19 +39,18 @@ export default function AwsStatus() {
   const serviceState=(index:number)=>index===0?'local':attempt==='checking'?'checking':!result?attempt: index===3&&result.archive.status!=='available'?'unavailable':'verified';
   const serviceLabel=(index:number)=>index===0?'Frontend loaded':attempt==='checking'?'Checking…':attempt==='failed'?'Unverified':attempt==='unconfigured'?'Not configured':!result?'Awaiting check':index===3&&result.archive.status!=='available'?'Unavailable':'Responded';
   return <div className="aws-status" data-check-state={attempt}>
-    <header className="cloud-overview"><div><p className="aws-kicker">Infrastructure / Mumbai</p><h2>AWS cloud services</h2><p>Two independent checks of the deployed backend. The mission simulation works locally.</p></div><span className="cloud-mode">Read-only access</span></header>
-    <div className="cloud-service-grid"><section className="cloud-archive-check" aria-label="Historical cloud archive"><p className="aws-kicker">01 / Historical evidence</p><h3>AWS cloud archive</h3><p>Retrieve the status of the independent historical archive.</p>
-    <div className="aws-check-summary" role="status"><span className="aws-check-dot" aria-hidden="true"/><strong>{statusLabel}</strong><span>Ground Station not connected</span></div>
+    <header className="cloud-overview"><div><p className="aws-kicker">Infrastructure / Mumbai</p><h2>Ground Station not connected</h2><p>Read-only checks of the AWS backend. The mission simulation works locally.</p></div></header>
+    <div className="cloud-service-grid"><section className="cloud-archive-check" aria-label="Historical cloud archive"><h3>Historical archive</h3>
+    <div className="aws-check-summary" role="status"><strong>{statusLabel}</strong></div><button className="secondary" disabled={loading} onClick={check}>{loading ? 'Checking…' : 'Check AWS services'}</button><details className="instrument-disclosure cloud-check-details"><summary>Connection details</summary><div className="instrument-detail">
     <ol className="aws-chain" aria-label="Cloud architecture">
       {['OrbitWatch', 'API Gateway', 'Lambda', 'Amazon S3'].map((service, i) => <li key={service} data-service-state={serviceState(i)}><span className="archive-node" aria-hidden="true">0{i+1}</span><strong>{service}</strong><small>{serviceLabel(i)}</small></li>)}
     </ol>
     {result?.archive.status === 'available' && <dl className="aws-numbers"><div><dt>Historical observations</dt><dd>{result.archive.observations}</dd></div><div><dt>Retained observations</dt><dd>{result.archive.retained}</dd></div></dl>}
-    <button className="secondary" disabled={loading} onClick={check}>{loading ? 'Checking…' : 'Check AWS services'}</button>
     <p className="aws-check-policy">Checks are on demand; the simulation works without AWS.</p>
-    <div aria-live="polite"><p>{message}</p>{result && <><p>Historical S3 archive: {result.archive.status === 'available' ? '303 of 350 observations retained' : 'unavailable'}</p><p>Checked {new Date(result.checkedAt).toLocaleString()} · Ground Station not connected.</p></>}</div>
+    <div><p>{message}</p>{result && <><p>Historical S3 archive: {result.archive.status === 'available' ? '303 of 350 observations retained' : 'unavailable'}</p><p>Checked <time className="instrument-data" dateTime={result.checkedAt}>{new Date(result.checkedAt).toISOString()}</time></p></>}</div></div></details>
     </section>
     <CloudMissionCheck />
     </div>
-    <div className="cloud-workflow-note"><strong>Mission validation workflow</strong><p>Authorized Lambda save → DynamoDB → EventBridge → Step Functions → SNS. The notification path was tested by the operator; these public checks do not test that workflow or a satellite contact.</p></div>
+    <details className="instrument-disclosure cloud-workflow-note"><summary>Mission validation workflow</summary><p>Authorized Lambda save → DynamoDB → EventBridge → Step Functions → SNS. The notification path was tested by the operator; these public checks do not test that workflow or a satellite contact.</p></details>
   </div>;
 }
