@@ -399,7 +399,7 @@ function App() {
                   </dl>
                   <div className="comparison-detail">
                     <h3>Payload comparison</h3>
-                    {(['brief','context'] as const).map(id=>{const forecast=calculateDelivery(PACKAGE_SIZES[id],rate,deadline);return <div key={id}><span>{id==='brief'?'Detection brief':'Brief + image'}</span><span className="instrument-data">{PACKAGE_SIZES[id]} MB</span><small>{id==='brief'?'303 retained detections':'Includes Landsat image'}</small><small className="instrument-data">{forecast.fits?formatTime(forecast.completion)+' UTC':'Incomplete'}</small><small className="comparison-outcome">{!forecast.fits?'Incomplete':forecast.onTime?'On time':'Late'}</small></div>;})}
+                    {(['brief','context'] as const).map(id=>{const forecast=calculateDelivery(PACKAGE_SIZES[id],rate,deadline);return <div key={id}><span>{id==='brief'?'Detection brief':'Brief + image'}</span><span className="instrument-data">{PACKAGE_SIZES[id]} MB</span><small>{id==='brief'?'303 retained detections':'Includes Landsat image'} · {!forecast.fits?'Incomplete':forecast.onTime?'On time':'Late'}</small><small className="instrument-data">{forecast.fits?formatTime(forecast.completion)+' UTC':'Incomplete'}</small></div>;})}
                     <p className="choice-note">Estimated completion · assumed file sizes</p>
                   </div>
                   <div className="decision-rate"><div className="rate-label"><label htmlFor="rate">Transfer rate</label><strong className="instrument-data">{rate.toFixed(2)} MB/s</strong></div><input id="rate" type="range" min={0.05} max={0.2} step={0.05} value={rate} aria-valuetext={rate.toFixed(2)+' MB/s'} onChange={event=>{setRate(Number(event.target.value));reset();}}/><div className="range-endpoints instrument-data"><span>0.05</span><span>0.20 MB/s</span></div><p className="choice-note">60 seconds of receiver setup is included.</p></div>
@@ -417,7 +417,7 @@ function App() {
                 <button className="text-button" onClick={revealDebrief}>Review both outcomes</button>
               </div>}
 
-              <p className="instrument-source">Ground Station not connected</p>
+              <p className="instrument-source">Simulation only · Ground Station not connected</p>
             </aside></div></div>
 
           </div>
