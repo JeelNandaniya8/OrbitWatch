@@ -49,13 +49,14 @@ try{
   await page.getByText('Awaiting connection check',{exact:true}).waitFor();assert.equal(await page.getByText('Awaiting check',{exact:true}).count(),3);
   assert.equal(await page.locator('canvas.software-globe').count(),0);
   if(viewport.width===1440){
-   await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Archive verified',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
+   await page.getByRole('button',{name:'Check AWS services'}).click();await page.getByText('Archive verified',{exact:true}).waitFor();await page.getByText('Connection details',{exact:true}).click();await page.getByText('AWS API responded.',{exact:true}).waitFor();await page.getByText('Archive verified',{exact:true}).waitFor();await page.getByText('Historical S3 archive: 303 of 350 observations retained',{exact:true}).waitFor();
    const cloudRecord={missionId:'12345678-1234-4234-8234-123456789abc',createdAt:'2026-11-30T16:53:19Z',satellite:'NOAA-20',receiver:'Ahmedabad',payload:'Wildfire observation',missionType:'simulation',source:'OrbitWatch',groundStation:'not-connected'};
    await page.route('https://*.execute-api.*.amazonaws.com/missions/demo',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:true,mission:cloudRecord})}));
    const cloud=page.getByRole('region',{name:'Cloud mission record'});
    await cloud.getByText('Cloud mission not checked',{exact:true}).waitFor();
    await cloud.getByRole('button',{name:'Check cloud mission'}).click();
    await cloud.getByText('DynamoDB mission verified',{exact:true}).waitFor();
+   await cloud.getByText('Record & storage details',{exact:true}).click();
    await cloud.getByText(cloudRecord.missionId,{exact:true}).waitFor();
    await page.route('https://*.execute-api.*.amazonaws.com/**',route=>route.abort('failed'));
    await cloud.getByRole('button',{name:'Check cloud mission'}).click();
