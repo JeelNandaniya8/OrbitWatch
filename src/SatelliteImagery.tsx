@@ -15,6 +15,52 @@ export function imageryURL(date: string) {
   return endpoint + '?' + params.toString();
 }
 
+type PixelWindow = {x:number;y:number;width:number;height:number};
+
+function validPixelWindow(image: HTMLImageElement): PixelWindow | null {
+  const width=image.naturalWidth, height=image.naturalHeight;
+  if(!width||!height) return null;
+  try {
+    const canvas=document.createElement('canvas');
+    canvas.width=width; canvas.height=height;
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    if(!context) return null;
+    context.drawImage(image,0,0);
+    const {data}=context.getImageData(0,0,width,height);
+    let left=width,top=height,right=-1,bottom=-1;
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+      if(data[(y*width+x)*4+3]===0) continue;
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    if(right<left||bottom<top) return null;
+    const pad=8;
+    const x=Math.max(0,left-pad),y=Math.max(0,top-pad);
+    return {x,y,width:Math.min(width,right+1+pad)-x,height:Math.min(height,bottom+1+pad)-y};
+  } catch { return null; }
+}
+
+function ProcessedGranulePreview() {
+  const [crop,setCrop]=useState<PixelWindow|null>(null);
+  const [regional,setRegional]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const cropped=!!crop&&!regional&&!failed;
+  const source=import.meta.env.BASE_URL+'images/viirs-i1-20261201.png';
+  return <div style={{display:'grid',gap:12}}>
+    <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:12}}>
+      <span className="instrument-data">{cropped?'Observation detail':'Regional extent'} · 7.66% regional coverage</span>
+      {crop&&<button className="ev-action" type="button" onClick={()=>setRegional(value=>!value)}>{regional?'Show observation detail':'Show full region'}</button>}
+    </div>
+    <div style={{position:'relative',overflow:'hidden',width:'100%',maxWidth:768,aspectRatio:cropped&&crop?crop.width+'/'+crop.height:'1',border:'1px solid var(--hairline)',borderRadius:12,background:'var(--color-canvas)'}}>
+      {!failed&&<img src={source} alt="NOAA-20 VIIRS I1 grayscale reflectance; transparent pixels have no valid data." width={768} height={768} loading="lazy"
+        onLoad={event=>setCrop(validPixelWindow(event.currentTarget))} onError={()=>setFailed(true)}
+        style={cropped&&crop?{position:'absolute',width:(768/crop.width*100)+'%',maxWidth:'none',height:'auto',left:(-crop.x/crop.width*100)+'%',top:(-crop.y/crop.height*100)+'%',border:0,borderRadius:0,aspectRatio:'1'}:{width:'100%',height:'auto',border:0,borderRadius:0}}/>}
+      {failed&&<p role="status" style={{padding:16}}>Processed image unavailable. Use the original file link below to retry.</p>}
+    </div>
+    {cropped&&crop&&<p>Detail of valid observations, enlarged for viewing. Approximate extent: {(68+crop.x*30/768).toFixed(2)}–{(68+(crop.x+crop.width)*30/768).toFixed(2)}° E / {(37-(crop.y+crop.height)*30/768).toFixed(2)}–{(37-crop.y*30/768).toFixed(2)}° N. No missing pixels have been filled.</p>}
+  </div>;
+}
+
 export default function SatelliteImagery({onReceipt}:{onReceipt:(value:ImageReceipt)=>void}) {
   const heading = useId();
   const dateId = useId();
@@ -51,8 +97,8 @@ export default function SatelliteImagery({onReceipt}:{onReceipt:(value:ImageRece
       <p>NOAA-20 · I1 reflectance · 1 December 2026, 06:28:17.8–06:29:42.3 UTC. Processed from the public NOAA archive, not received at our receiver.</p></header>
     <details className="instrument-disclosure"><summary>View processed image and provenance</summary><div className="instrument-detail">
       <figure className="imagery-result">
-        <img src={import.meta.env.BASE_URL+'images/viirs-i1-20261201.png'} alt="Independently processed NOAA-20 VIIRS I1 grayscale reflectance; partial swath in the northeastern part of the regional extent; transparent areas have no valid data." width={768} height={768} loading="lazy"/>
-        <figcaption><span className="instrument-data">768 × 768 · EPSG:4326 · 68–98° E / 7–37° N</span><p>7.66% of regional output pixels are valid (45,177 of 589,824). Transparent pixels are missing data, not zero reflectance. Grayscale represents clipped 0–100% I1 reflectance; nearest-neighbour resampling with a 4 km search radius.</p><p>Satpy 0.59.0 · Orbit 46818 · Processed 1 December 2026, 16:22 UTC. This single-band image is not a fire detection, full-colour product or evidence of the simulated downlink.</p>
+        <ProcessedGranulePreview/>
+        <figcaption><span className="instrument-data">768 × 768 · EPSG:4326 · 68–98° E / 7–37° N</span><p>7.66% of the original regional output pixels are valid (45,177 of 589,824). The observation detail is a display-only crop; the original regional PNG is unchanged. Transparent pixels are missing data, not zero reflectance. Grayscale represents clipped 0–100% I1 reflectance; nearest-neighbour resampling with a 4 km search radius.</p><p>Satpy 0.59.0 · Orbit 46818 · Processed 1 December 2026, 16:22 UTC. This single-band image is not a fire detection, full-colour product or evidence of the simulated downlink.</p>
         <a href={import.meta.env.BASE_URL+'images/viirs-i1-20261201.png'} download="noaa20-viirs-i1.png">Download processed PNG</a>
         <a href={import.meta.env.BASE_URL+'data/viirs-i1-20261201.json'} download="viirs-provenance.json">Download scientific provenance</a>
         <a href="https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/46690228246" target="_blank" rel="noreferrer">Scientific validation run</a></figcaption>
