@@ -35,7 +35,7 @@ const Methods=lazy(()=>import('./Methods'));
 
 type View = AppView;
 const viewLabels: Record<View, string> = {
-  cloud: 'Cloud', mission: 'Mission', tracker: 'Tracker', history:'History', presentation:'Demo', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
+  cloud: 'Cloud', mission: 'Replay', tracker: 'Live Tracker', history:'History', presentation:'Demo', lab: 'Lab', evidence: 'Archive', methods: 'Methods',
 };
 
 const navIcons: Record<View,string> = {"cloud":"M6 18h12a4 4 0 0 0 1-8 7 7 0 0 0-13-2 5 5 0 0 0 0 10","mission":"M12 3v4M12 17v4M3 12h4M17 12h4M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0","tracker":"M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M3 19L21 5","lab":"M9 3h6M10 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M7 15h10","evidence":"M3 5h18v4H3zM5 9v12h14V9M9 13h6","history":"M12 7v6l4 2M4 4v5h5M4 9a9 9 0 1 1 0 6","presentation":"M3 4h18v13H3zM12 17v4M8 21h8M10 8l5 3-5 3z","methods":"M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5"};
@@ -288,12 +288,12 @@ function App() {
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); const main = document.getElementById('main-content'); main?.focus(); main?.scrollIntoView(); }}>Skip to workspace</a>
     <div className="workspace-shell">
       <header className="app-header">
-        <a className="brand" href="#mission" onClick={(event) => { event.preventDefault(); changeView('mission'); }} aria-label="OrbitWatch home">
+        <a className="brand" href="#tracker" onClick={(event) => { event.preventDefault(); changeView('tracker'); }} aria-label="OrbitWatch home">
           <span className="brand-mark" aria-hidden="true"><i /></span>
-          <span className="brand-copy"><strong>OrbitWatch</strong><small>MISSION LAB</small></span>
+          <span className="brand-copy"><strong>OrbitWatch</strong><small>ORBITAL OPERATIONS</small></span>
         </a>
         <nav className="header-nav" aria-label="Main navigation">
-          {([{title:'Workspace',items:['mission','tracker','evidence','cloud']},{title:'Tools',items:['lab','history','presentation','methods']}] as {title:string;items:View[]}[]).map(group=><div className="nav-group" key={group.title}><span className="nav-group-title" aria-hidden="true">{group.title}</span>{group.items.map(item=><button key={item} data-workspace={item}
+          {([{title:'Workspace',items:['tracker','mission','evidence','cloud']},{title:'Tools',items:['lab','history','presentation','methods']}] as {title:string;items:View[]}[]).map(group=><div className="nav-group" key={group.title}><span className="nav-group-title" aria-hidden="true">{group.title}</span>{group.items.map(item=><button key={item} data-workspace={item}
             className={view===item?'active':''} aria-current={view===item?'page':undefined} onClick={()=>changeView(item)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={navIcons[item]}/></svg><span>{viewLabels[item]}</span></button>)}</div>)}
         </nav>
         <div className="header-right">
