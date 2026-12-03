@@ -10,7 +10,7 @@ export function readAppRoute(hash: string): { view: AppView; settings: MissionSe
   const knownView = APP_VIEWS.find(view => view === requested);
   const legacyView = APP_VIEWS.find(view => view === fragment);
   return {
-    view: knownView ?? legacyView ?? 'mission',
+    view: knownView ?? legacyView ?? (params.has('payload') || params.has('briefing') || params.has('rate') ? 'mission' : 'tracker'),
     settings: readMissionLink(hash),
   };
 }
