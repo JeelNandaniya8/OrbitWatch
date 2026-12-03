@@ -303,7 +303,7 @@ function App() {
       </header>
 
       <main id="main-content" tabIndex={-1} key={view} className="studio-page" data-view={view}>
-        {view === 'cloud' && <section className="cloud-workspace" aria-labelledby="cloud-heading"><header className="page-intro"><h1 id="cloud-heading">Cloud services</h1><p>Verify the deployed archive and stored simulation record. Ground Station is not connected.</p></header><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></section>}
+        {view === 'cloud' && <section className="cloud-workspace" aria-labelledby="cloud-heading"><header className="page-intro"><h1 id="cloud-heading">Cloud services</h1><p>Verify satellite data storage and mission processing services.</p></header><section className="aws-home" id="cloud-services" tabIndex={-1} aria-label="AWS cloud integration"><AwsStatus /></section></section>}
         {view === 'mission' && <>
           <header className="mission-intro page-intro mission-command">
             <div><p className="mission-eyeline">NOAA-20 / 28 NOV 2026</p><h1>Mission Lab</h1><p>Ahmedabad fictional receiver · Historical replay</p></div>
