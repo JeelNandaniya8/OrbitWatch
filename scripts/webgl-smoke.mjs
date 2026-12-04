@@ -11,7 +11,7 @@ try{
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1,reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(origin+'/#home');
+ await page.goto(origin+'/#mission');
  await page.locator('.globe-wrapper[data-renderer=webgl] canvas[role=img]').waitFor({timeout:30000});
  await page.getByRole('button',{name:'Places',exact:true}).click();
  await page.getByText(/Earth texture: 4096/).waitFor({timeout:30000});
@@ -21,7 +21,7 @@ try{
  await page.getByLabel('Show orbit guide').uncheck();
  await page.getByLabel('Show orbit guide').check();
  await page.getByRole('button',{name:'Places',exact:true}).click();
- await page.screenshot({path:'test-artifacts/webgl-home.png',fullPage:true});
+ await page.screenshot({path:'test-artifacts/webgl-replay.png',fullPage:true});
  assert.deepEqual(errors,[],'WebGL runtime errors');
  console.log('WebGL renderer smoke passed using Chromium SwiftShader (not physical GPU).');
 }catch(error){if(page)try{await page.screenshot({path:'test-artifacts/webgl-failure.png',fullPage:true});await writeFile('test-artifacts/webgl-failure.txt',String(error));}catch{}throw error;}finally{await browser?.close();server.kill();}
