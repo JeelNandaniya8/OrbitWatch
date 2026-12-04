@@ -1,26 +1,26 @@
-/* DESIGN.md: obsidian instrument palette. Faint text uses accessible secondary; quiet pigment is non-text only. */
+/* OrbitWatch: restrained deep-space instrument palette. */
 :root {
   color-scheme: dark;
-  --color-canvas: #0A0C10;
-  --color-glow: #12151C;
-  --color-surface: #12151C;
-  --color-inset: #0A0C10;
-  --color-raised: #161A22;
-  --color-hover: #1C2029;
-  --color-selected: #1B2941;
-  --color-line: #252831;
-  --color-edge: #5C657A;
-  --color-text: #F0F2F5;
-  --color-muted: #8B93A7;
-  --color-faint: #8B93A7;
-  --color-accent: #3B82F6;
-  --color-accent-hover: #3B82F6;
-  --color-inverse: #0A0C10;
+  --color-canvas: #070C17;
+  --color-glow: #122138;
+  --color-surface: #101A2B;
+  --color-inset: #090F1D;
+  --color-raised: #162338;
+  --color-hover: #20334B;
+  --color-selected: #16354E;
+  --color-line: #273B55;
+  --color-edge: #7086A1;
+  --color-text: #F0F5FC;
+  --color-muted: #B1C1D6;
+  --color-faint: #9AAFC9;
+  --color-accent: #86C8FF;
+  --color-accent-hover: #B1DEFF;
+  --color-inverse: #081321;
   --color-amber: #E8BB80;
   --color-amber-surface: #2A2119;
   --color-success: #A4D6B8;
   --color-success-surface: #17251F;
-  --color-action: #3B82F6;
-  --quiet-pigment: #5C657A;
+  --color-action: #86C8FF;
+  --quiet-pigment: #7086A1;
   --hairline: rgba(255,255,255,.08);
 }
