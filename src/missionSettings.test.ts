@@ -50,9 +50,15 @@ test('older mission links and simple workspace anchors still resolve', () => {
   assert.equal(readAppRoute('#payload=context&briefing=late&rate=0.15').view, 'mission');
   assert.deepEqual(readAppRoute('#payload=context&briefing=late&rate=0.15').settings, settings);
   for (const view of APP_VIEWS) assert.equal(readAppRoute('#' + view).view, view);
-  assert.equal(readAppRoute('#view=not-a-workspace').view, 'mission');
+  assert.equal(readAppRoute('#view=not-a-workspace').view, 'tracker');
   assert.equal(readAppRoute('#view=%3Cscript%3E&rate=-1').settings.rate, .1);
-  assert.equal(readAppRoute('').view,'mission');
-  assert.equal(readAppRoute('#home').view,'mission');
-  assert.equal(readAppRoute('#view=home').view,'mission');
+  assert.equal(readAppRoute('#view=not-a-workspace&payload=context').view,'mission');
+  assert.equal(readAppRoute('#view=tracker&payload=context').view,'tracker');
+});
+
+test('default and legacy home links open current-time tracking', () => {
+  assert.equal(readAppRoute('').view,'tracker');
+  assert.equal(readAppRoute('#home').view,'tracker');
+  assert.equal(readAppRoute('#view=home').view,'tracker');
+  assert.equal(readAppRoute('#view=mission').view,'mission');
 });
