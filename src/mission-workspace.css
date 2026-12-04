@@ -72,7 +72,7 @@ main.studio-page{max-width:1600px;padding:26px clamp(16px,3vw,44px) 24px;margin:
 @media(max-width:360px){.mission-workspace .globe-stage .globe-controls>button{padding:8px 8px;min-width:44px}.mission-workspace .globe-stage .scene-identity .catalogue-line{font-size:9px}.mission-workspace .globe-stage>.visibility-tag{font-size:9px}.mission-taskbar strong{font-size:11px}}
 
 /* Match optical stages to orbital-night palette; keep scientific imagery intact. */
-:root{--stage-background:#050914;--stage-panel:#0d1728;--stage-edge:#304967;--stage-text:#f1f6ff;--stage-muted:#b2c7e0;--glass-fill:rgba(8,15,29,.94);--glass-solid:#080f1d;--glass-edge:#253b55}
+:root{--stage-background:var(--color-canvas);--stage-panel:var(--color-surface);--stage-edge:var(--color-line);--stage-text:var(--color-text);--stage-muted:var(--color-muted);--glass-fill:rgba(8,15,29,.94);--glass-solid:#080f1d;--glass-edge:#253b55}
 .workspace-shell{background:var(--color-canvas)}
 .app-header{background:var(--color-inset)}
 .mission-workspace .globe-stage,.welcome-stage,.live-map-stage,.presentation-globe{background:radial-gradient(ellipse at 50% 52%,#10223b 0%,#050914 72%)}
@@ -171,7 +171,7 @@ main.studio-page{max-width:1680px;padding:26px clamp(16px,3vw,48px) 28px}
 
 /* DESIGN.md — Mission Lab. Spring samples solve x'' + 32x' + 360(x-1) = 0. */
 :root{
- --stage-background:#0a0c10;--stage-panel:#12151c;--stage-edge:#343945;--stage-text:#f0f2f5;--stage-muted:#8b93a7;
+ --stage-background:var(--color-canvas);--stage-panel:var(--color-surface);--stage-edge:var(--color-line);--stage-text:var(--color-text);--stage-muted:var(--color-muted);
  --glass-fill:rgba(18,21,28,.96);--glass-solid:#12151c;--glass-edge:rgba(255,255,255,.08);
  --spring:linear(0.0000, 0.0497, 0.1635, 0.3026, 0.4432, 0.5718, 0.6821, 0.7723, 0.8431, 0.8967, 0.9359, 0.9635, 0.9821, 0.9941, 1.0013, 1.0052, 1.0069, 1.0072, 1.0067, 1.0059, 1.0048, 1.0038, 1.0029, 1.0022, 1);--spring-duration:440ms;
  --mono:"SFMono-Regular","JetBrains Mono","IBM Plex Mono",monospace;
@@ -551,4 +551,26 @@ header.app-header .quick-nav-dialog :is(button,summary):active{transform:scale(.
   header.app-header .quick-nav-dialog *,header.app-header .quick-secondary::details-content,
   header.app-header .quick-secondary>summary::after{transition:none!important;animation:none!important}
   header.app-header .quick-nav-dialog :is(button,summary):is(:hover,:active){transform:none!important}
+}
+
+/* Orbital viewport: keep the Earth dominant on short laptop screens without shrinking text. */
+.mission-workspace .globe-stage,.mission-workspace[data-earth-focus=true] .globe-stage,.welcome-stage,.presentation-globe{background:var(--stage-background)}
+.mission-workspace .globe-stage>.globe-surface{inset:60px 0 64px}
+.mission-workspace .globe-stage .globe-controls{background:var(--stage-panel);border-color:var(--stage-edge)}
+@media(min-width:1001px) and (max-width:1440px){
+ main.studio-page[data-view=mission]{padding-inline:clamp(24px,3vw,48px)}
+ .mission-workspace:not([data-earth-focus=true]){grid-template-columns:minmax(0,1fr) minmax(0,320px);column-gap:24px}
+ .mission-inspector-inner{width:320px}
+ .mission-workspace .mission-console{padding:24px}
+ .mission-console .decision-summary{padding:16px 0 28px;gap:12px}
+ .mission-console .decision-summary>strong{font-size:42px}
+ .mission-console .console-header{margin-bottom:24px}
+ .mission-console .decision-payloads{margin-bottom:24px}
+ .mission-console .mission-actions{margin-top:24px}
+ .mission-workspace .globe-stage{height:clamp(480px,calc(100svh - 205px),660px)}
+ .mission-workspace[data-earth-focus=true] .globe-stage{height:clamp(480px,calc(100svh - 180px),800px)}
+}
+@media(max-width:600px){
+ .mission-workspace .globe-stage>.globe-surface{inset:96px 0 64px}
+ .mission-workspace .globe-stage,.mission-workspace[data-earth-focus=true] .globe-stage{height:clamp(420px,110vw,500px)}
 }
