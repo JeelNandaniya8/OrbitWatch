@@ -6,8 +6,8 @@ An interactive satellite mission studio combining calculated NOAA-20 orbital pos
 
 ## Workspaces
 
-- **Mission** opens directly at the interactive planning and replay workspace; **Cloud** provides the two read-only AWS verification checks.
-- **Mission** combines payload planning, briefing deadlines, orbital replay and delivery results.
+- **Live Tracker** opens by default with current-time orbital predictions; **Replay** opens the independent historical Mission Lab. **Cloud** provides the two read-only AWS verification checks.
+- **Replay** combines payload planning, briefing deadlines, orbital replay and delivery results.
 - **Lab** explores receiver elevation constraints and saves or restores validated mission settings.
 - **Archive** provides inspectable thermal detections, confidence filters, imagery and source records.
 - **Methods** documents the scientific model, assumptions and evidence provenance.
