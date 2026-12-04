@@ -574,3 +574,11 @@ header.app-header .quick-nav-dialog :is(button,summary):active{transform:scale(.
  .mission-workspace .globe-stage>.globe-surface{inset:96px 0 64px}
  .mission-workspace .globe-stage,.mission-workspace[data-earth-focus=true] .globe-stage{height:clamp(420px,110vw,500px)}
 }
+
+/* Keep the mission tools popover inside narrow viewports. Its trigger is near
+   the left edge on compact screens, so right alignment would clip the menu. */
+@media(max-width:600px){
+ .mission-command-tools{position:relative;z-index:20}
+ .mission-utility{position:static}
+ .mission-utility>div{left:0;right:auto;top:calc(100% + 8px);width:min(224px,calc(100vw - 32px));box-sizing:border-box}
+}
