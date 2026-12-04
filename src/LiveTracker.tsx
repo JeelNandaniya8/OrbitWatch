@@ -87,6 +87,8 @@ export default function LiveTracker({firms,stations,imagery,onStations,onArchive
  const chooseReceiver=(index:number)=>{setReceiverIndex(index);setChosenRise(null);};
  const chooseSatellite=(id:number)=>{setId(id);setChosenRise(null);};
  const selected=SATELLITES.find(s=>s.id===id)!;
+ const budgetExpired=now>=deadline;
+ const restartBudget=()=>{setDeadline(Date.now()/1000+scenario.hours*3600);setChosenRise(null);};
  const importFile=async(file:File|undefined)=>{if(!file)return;try{if(file.size>100000)throw Error('File too large');const raw=JSON.parse(await file.text());const row=Array.isArray(raw)?raw.find(r=>Number(r.NORAD_CAT_ID)===id):raw;const value=parseRecord(row,id,new Date().toISOString());setImported(value);setNotice('Imported elements for '+selected.name+'.');}catch{setNotice('Import failed: use CelesTrak GP JSON for the selected satellite.');}};
  const buildPlanReport=():Report|null=>!usable||!position||!next||!plan?null:{kind:'plan',title:scenario.name+' contact plan',generated:new Date().toISOString(),outcome:!plan.fits?'incomplete':plan.completion<=deadline?'on-time':'late',satellite:selected.name,receiver:receiver.name+' (fictional)',payloadMB:size,capacityMB:plan.capacityMB,rate,lines:[
   'Training exercise only. No real disaster imagery, sensor tasking or RF availability is asserted.',
@@ -110,12 +112,13 @@ export default function LiveTracker({firms,stations,imagery,onStations,onArchive
  <label>Receiver<select value={receiverIndex} onChange={e=>chooseReceiver(Number(e.target.value))}>{RECEIVERS.map((r,i)=><option key={r.name} value={i}>{r.name}</option>)}</select></label>
  <label>Training payload<select value={size} onChange={e=>setSize(Number(e.target.value))}><option value={3}>Detection brief · 3 MB</option><option value={12}>Training map · 12 MB</option><option value={27}>Brief + image · 27 MB</option></select></label>
  {plan&&<div className="live-plan-outcome" role="status" data-fits={plan.fits&&plan.completion<=deadline}><strong key={!plan.fits?'incomplete':plan.completion<=deadline?'on-time':'late'}>{plan.fits?(plan.completion<=deadline?'On time':'Late'):'Incomplete'}</strong><span>{plan.fits?(plan.completion<=deadline?'Fits window and briefing deadline':'Fits window, misses briefing'):'Does not fit predicted window'}</span></div>}
+ {budgetExpired&&<div className="live-plan-outcome" data-fits={false}><strong>Briefing deadline passed</strong><span>Restart the {scenario.hours}-hour training budget to evaluate a new contact.</span><button type="button" className="secondary" onClick={restartBudget}>Restart time budget</button></div>}
  <button className="primary tracker-primary" disabled={!plan||!position} onClick={()=>{const r=buildPlanReport();if(r)downloadReportPdf(r);}}>Download PDF</button>
  <details className="instrument-disclosure"><summary>Scenario &amp; contact details</summary><div className="instrument-detail">
  <label>Disaster exercise<select value={scenarioIndex} onChange={e=>selectScenario(Number(e.target.value))}>{SCENARIOS.map((s,i)=><option key={s.id} value={i}>{s.name}</option>)}</select></label>
  <p>{scenario.description} No live disaster data or new imagery is supplied.</p>
  <p>Receiver: <span className="instrument-data">{receiver.latitude.toFixed(2)}°, {receiver.longitude.toFixed(2)}°</span> · assumed 0 km ellipsoidal height and 10° mask.</p>
- <p>Briefing deadline: <span className="instrument-data">{utc(deadline)}</span> · {scenario.hours} hour preset</p><button className="secondary" onClick={()=>{setDeadline(Date.now()/1000+scenario.hours*3600);setChosenRise(null);}}>Restart time budget</button>
+ <p>Briefing deadline: <span className="instrument-data">{utc(deadline)}</span> · {scenario.hours} hour preset</p>{!budgetExpired&&<button type="button" className="secondary" onClick={restartBudget}>Restart time budget</button>}
  <p className="live-clock">{utc(now)}</p>{next&&<p>Sampled peak elevation <span className="instrument-data">{next.peakElevation.toFixed(1)}°</span></p>}
  <label>Assumed throughput: <span className="instrument-data">{rate.toFixed(2)} MB/s</span><input type="range" min=".05" max=".2" step=".01" value={rate} onChange={e=>setRate(Number(e.target.value))}/></label>
  {plan&&<div className="live-plan-outcome" data-fits={plan.fits&&plan.completion<=deadline}><strong>{plan.fits?(plan.completion<=deadline?'Fits window and briefing deadline':'Fits window, misses briefing'):'Does not fit predicted window'}</strong><span><span className="instrument-data">{plan.capacityMB.toFixed(2)} MB</span> estimated capacity after setup</span><span>{plan.fits?<>Estimated completion <time className="instrument-data">{utc(plan.completion)}</time></>:'No complete delivery predicted'}</span></div>}
