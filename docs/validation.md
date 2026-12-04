@@ -39,3 +39,22 @@ Browser tests use a dated CelesTrak snapshot and mocked external AWS responses; 
 - [Offline demo artifact](https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/47310302035/artifacts/15828249186) is available until 18 December 2026 (GitHub access required). [Browser screenshots and timing artifact](https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/47310302035/artifacts/15827964631) is also available. No new timing values have been transcribed or independently analyzed.
 
 Public deployment verification remains open: the public URL could not be inspected using the available page retrieval services. This is not evidence that the site is offline. Actual hardware/projector rehearsal, live source checks and release sign-off remain required. Preserve the existing v0.1.0 release as an independent fallback.
+
+## 4 December 2026 — public backend and deployment identity checks
+
+[CI run #188](https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/47314960493) passed for commit `2cee163727eaf20ab2ede10d917256adb38c1dd5`, including the generated deployment identity assertion and browser/offline acceptance.
+
+Read-only public endpoint checks (UTC):
+
+| Endpoint | Observed result |
+|---|---|
+| GET /status | 10:21:38 — Lambda response, archive available, 303 of 350 observations retained |
+| GET /missions/demo | Saved NOAA-20 Ahmedabad simulation returned, originally created 30 November |
+| GET /observations/firms | 10:21:49 — 661 observations reported, 200 returned, zero rejected rows |
+| GET /observations/satnogs | 10:21:40 — fresh NOAA-20 dataset reports 25 records, zero rejected rows; retrieval text escaping prevented complete independent JSON validation |
+
+These are direct API observations, not proof of browser CORS behavior, physical ground-station contact, or actual delivery. Thermal detections are not a count of confirmed fires. Ground Station remains not connected.
+
+The Amplify [build identity](https://main.d1vjgsdqrsx2gr.amplifyapp.com/build-info.json) returned source commit `530a3728df7bd8a1aa7dfba24938f00a9dd1d7cf`, built at 2026-12-04T10:20:45.113Z. This verifies the identity feature is publicly deployed, not that the latest CI-tested revision is deployed. Cloudflare build identity could not be retrieved by the available page reader; do not infer an outage or stale deployment from that alone.
+
+Latest verified [offline kit](https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/47314960493/artifacts/15829997596) expires 18 December 2026. [Browser screenshots and timing artifact](https://github.com/JeelNandaniya8/OrbitWatch/actions/runs/47314960493/artifacts/15831325758) is available. Use the CI-tested artifact for rehearsal and preserve the existing frozen v0.1.0 backup. Remaining acceptance: match public deployment to an approved source revision, inspect actual UI on laptop and phone, test projector/fullscreen and physical offline rehearsal, and confirm live source behavior in the deployed browser. No cloud infrastructure changes were made during these checks.
