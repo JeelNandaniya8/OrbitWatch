@@ -69,7 +69,10 @@ try{
    console.log('AWS status success and failure states passed (mocked responses).');
   }
   await visit('mission','Mission Lab');
-  await page.locator('.mission-utility summary').click();await page.getByRole('button',{name:'Quick start guide'}).click();await page.getByRole('heading',{name:'Start with the decision'}).waitFor();await page.getByRole('button',{name:'Next',exact:true}).click();await page.getByRole('heading',{name:'Explore the Earth'}).waitFor();await page.getByRole('button',{name:'Skip',exact:true}).click();
+  await page.locator('.mission-utility summary').click();
+  const menu=page.locator('.mission-utility > div');await menu.waitFor({state:'visible'});const menuBounds=await menu.boundingBox();assert.ok(menuBounds&&menuBounds.x>=-1&&menuBounds.x+menuBounds.width<=viewport.width+1,'Mission tools must fit the viewport at '+viewport.width+'px');
+  await page.getByRole('button',{name:'Quick start guide'}).click();await page.getByRole('heading',{name:'Start with the decision'}).waitFor();await page.getByRole('button',{name:'Next',exact:true}).click();await page.getByRole('heading',{name:'Explore the Earth'}).waitFor();await page.getByRole('button',{name:'Skip',exact:true}).click();
+  await page.locator('.mission-utility[open] summary').click();await menu.waitFor({state:'hidden'});
   await page.getByRole('button',{name:'Places',exact:true}).click();await page.getByLabel('Find a city').fill('Tokyo');await page.getByRole('button',{name:'Tokyo Japan'}).first().click();
   await page.getByRole('button',{name:'Recenter'}).click();
   if(viewport.width===1440){
