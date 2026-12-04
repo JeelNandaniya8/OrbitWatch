@@ -48,7 +48,7 @@ try{
   await page.getByRole('button',{name:'Refresh observations',exact:true}).click();
   await page.getByText('Refresh failed. Previous snapshot retained; check its timestamps.',{exact:true}).waitFor();
   await page.getByText('1 of 1 records returned',{exact:true}).waitFor();
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Tracker',exact:true}).click();
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Live Tracker',exact:true}).click();
   await page.getByRole('heading',{name:'Satellite tracker'}).waitFor();
   assert.equal(stationCalls,0);
   await page.getByRole('button',{name:'Load station observations'}).click();
