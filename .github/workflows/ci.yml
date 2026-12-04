@@ -22,6 +22,9 @@ jobs:
       - run: npm test
       - run: npm run imagery:prepare -- --require-hd
       - run: npm run build
+      - name: Verify deployment identity
+        run: |
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const info = JSON.parse(readFileSync("dist/build-info.json", "utf8")); assert.equal(info.schemaVersion, 1); assert.equal(info.application, "OrbitWatch"); assert.equal(info.sourceCommit, process.env.GITHUB_SHA); assert.ok(Number.isFinite(Date.parse(info.builtAt))); console.log("Verified build identity:", info.sourceCommit);'
       - name: Package offline stage preview
         run: npm run offline:kit
       - uses: actions/upload-artifact@v4
