@@ -12,7 +12,7 @@ Your highest priorities (in order):
 - Product: OrbitWatch — Mission Lab
 - Type: Satellite mission control & delivery planning tool
 - Core action: Operators evaluate satellite overpasses, compare delivery options (payload + timing), and make high-stakes decisions under time pressure
-- Aesthetic: Ultra-clean frosted obsidian / deep-space precision. Calm, dark, instrument-grade.
+- Aesthetic: Ultra-clean orbital navy / deep-space precision. Calm, dark, instrument-grade.
 
 ### 1. Role & Design Philosophy
 Treat every screen as a high-end physical instrument, not a website.
@@ -22,13 +22,13 @@ Treat every screen as a high-end physical instrument, not a website.
 
 ### 2. Exact Visual Token System
 **Color**
-- Canvas: `#0A0C10`
-- Elevated surfaces: `#12151C` → `#161A22`
+- Canvas: `#070C17`
+- Elevated surfaces: `#101A2B` → `#162338`
 - Hairline borders: `rgba(255,255,255,0.06–0.09)`
-- Primary text: `#F0F2F5`
-- Secondary text: `#8B93A7`
-- Muted text: `#5C657A`
-- Single accent: `#3B82F6` (used extremely sparingly)
+- Primary text: `#F0F5FC`
+- Secondary text: `#B1C1D6`
+- Muted text: `#9AAFC9`
+- Single accent: `#86C8FF` (used extremely sparingly)
 - Semantic only: soft green for “On time”, amber for “Late”. Never decorative.
 
 **Typography**
