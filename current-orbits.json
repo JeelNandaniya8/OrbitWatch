@@ -1,5 +1,5 @@
 {
-  "attemptedAt": "2026-12-06T20:29:01.430Z",
+  "attemptedAt": "2026-12-07T08:04:58.453Z",
   "records": [
     {
       "id": 43013,
@@ -94,5 +94,10 @@
       "fetchedAt": "2026-12-06T20:29:01.430Z"
     }
   ],
-  "errors": {}
+  "errors": {
+    "25544": "Skipped after upstream refusal",
+    "37849": "The operation was aborted due to timeout",
+    "43013": "The operation was aborted due to timeout",
+    "54234": "HTTP 503"
+  }
 }
