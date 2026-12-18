@@ -1,28 +1,28 @@
 {
-  "attemptedAt": "2026-12-17T22:03:04.596Z",
+  "attemptedAt": "2026-12-18T05:19:33.358Z",
   "records": [
     {
       "id": 43013,
       "elements": {
         "OBJECT_NAME": "NOAA 20 (JPSS-1)",
         "OBJECT_ID": "2017-073A",
-        "EPOCH": "2026-12-17T13:05:46.481568",
-        "MEAN_MOTION": 14.1955526,
-        "ECCENTRICITY": 0.00018991,
+        "EPOCH": "2026-12-17T19:51:45.840960",
+        "MEAN_MOTION": 14.1955532,
+        "ECCENTRICITY": 0.0001899,
         "INCLINATION": 98.7393,
-        "RA_OF_ASC_NODE": 289.3625,
-        "ARG_OF_PERICENTER": 91.6484,
-        "MEAN_ANOMALY": 268.491,
+        "RA_OF_ASC_NODE": 289.6407,
+        "ARG_OF_PERICENTER": 91.189,
+        "MEAN_ANOMALY": 268.9504,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 43013,
         "ELEMENT_SET_NO": 999,
-        "REV_AT_EPOCH": 47048,
-        "BSTAR": 0.000037491207,
-        "MEAN_MOTION_DOT": 3.5e-7,
+        "REV_AT_EPOCH": 47052,
+        "BSTAR": 0.000036322,
+        "MEAN_MOTION_DOT": 3.3e-7,
         "MEAN_MOTION_DDOT": 0
       },
-      "fetchedAt": "2026-12-17T22:03:04.596Z"
+      "fetchedAt": "2026-12-18T05:19:33.358Z"
     },
     {
       "id": 37849,
@@ -45,30 +45,30 @@
         "MEAN_MOTION_DOT": 0.00006069,
         "MEAN_MOTION_DDOT": 0
       },
-      "fetchedAt": "2026-12-17T22:03:04.596Z"
+      "fetchedAt": "2026-12-18T05:19:33.358Z"
     },
     {
       "id": 54234,
       "elements": {
         "OBJECT_NAME": "NOAA 21 (JPSS-2)",
         "OBJECT_ID": "2022-150A",
-        "EPOCH": "2026-12-17T13:49:15.082464",
-        "MEAN_MOTION": 14.19564039,
-        "ECCENTRICITY": 0.00025342,
+        "EPOCH": "2026-12-17T18:53:44.490336",
+        "MEAN_MOTION": 14.19564061,
+        "ECCENTRICITY": 0.000253,
         "INCLINATION": 98.7255,
-        "RA_OF_ASC_NODE": 287.4154,
-        "ARG_OF_PERICENTER": 50.1372,
-        "MEAN_ANOMALY": 310.0027,
+        "RA_OF_ASC_NODE": 287.6237,
+        "ARG_OF_PERICENTER": 49.7318,
+        "MEAN_ANOMALY": 310.4079,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 54234,
         "ELEMENT_SET_NO": 999,
-        "REV_AT_EPOCH": 21256,
-        "BSTAR": 0.000030650827,
-        "MEAN_MOTION_DOT": 2.1e-7,
+        "REV_AT_EPOCH": 21259,
+        "BSTAR": 0.000028329,
+        "MEAN_MOTION_DOT": 1.6e-7,
         "MEAN_MOTION_DDOT": 0
       },
-      "fetchedAt": "2026-12-17T22:03:04.596Z"
+      "fetchedAt": "2026-12-18T05:19:33.358Z"
     },
     {
       "id": 25544,
@@ -87,11 +87,11 @@
         "NORAD_CAT_ID": 25544,
         "ELEMENT_SET_NO": 999,
         "REV_AT_EPOCH": 60017,
-        "BSTAR": 0.000084589868,
+        "BSTAR": 0.00008459,
         "MEAN_MOTION_DOT": 0.0000436,
         "MEAN_MOTION_DDOT": 0
       },
-      "fetchedAt": "2026-12-17T22:03:04.596Z"
+      "fetchedAt": "2026-12-18T05:19:33.358Z"
     }
   ],
   "errors": {}
