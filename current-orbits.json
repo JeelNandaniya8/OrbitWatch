@@ -1,28 +1,28 @@
 {
-  "attemptedAt": "2026-12-20T17:19:39.919Z",
+  "attemptedAt": "2026-12-20T21:35:10.438Z",
   "records": [
     {
       "id": 43013,
       "elements": {
         "OBJECT_NAME": "NOAA 20 (JPSS-1)",
         "OBJECT_ID": "2017-073A",
-        "EPOCH": "2026-12-20T01:59:40.706592",
-        "MEAN_MOTION": 14.19555544,
-        "ECCENTRICITY": 0.0001919,
-        "INCLINATION": 98.7395,
-        "RA_OF_ASC_NODE": 291.8664,
-        "ARG_OF_PERICENTER": 88.3514,
-        "MEAN_ANOMALY": 271.7882,
+        "EPOCH": "2026-12-20T13:50:09.574944",
+        "MEAN_MOTION": 14.19555624,
+        "ECCENTRICITY": 0.00019171,
+        "INCLINATION": 98.7396,
+        "RA_OF_ASC_NODE": 292.3533,
+        "ARG_OF_PERICENTER": 87.7587,
+        "MEAN_ANOMALY": 272.3808,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 43013,
         "ELEMENT_SET_NO": 999,
-        "REV_AT_EPOCH": 47084,
-        "BSTAR": 0.000028009,
-        "MEAN_MOTION_DOT": 1.5e-7,
+        "REV_AT_EPOCH": 47091,
+        "BSTAR": 0.000029463277,
+        "MEAN_MOTION_DOT": 1.8e-7,
         "MEAN_MOTION_DDOT": 0
       },
-      "fetchedAt": "2026-12-20T17:19:39.919Z"
+      "fetchedAt": "2026-12-20T21:35:10.438Z"
     },
     {
       "id": 37849,
@@ -94,5 +94,9 @@
       "fetchedAt": "2026-12-20T17:19:39.919Z"
     }
   ],
-  "errors": {}
+  "errors": {
+    "25544": "Skipped after upstream refusal",
+    "37849": "HTTP 404",
+    "54234": "Skipped after upstream refusal"
+  }
 }
