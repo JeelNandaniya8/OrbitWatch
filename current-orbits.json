@@ -1,5 +1,5 @@
 {
-  "attemptedAt": "2026-12-26T21:47:52.906Z",
+  "attemptedAt": "2026-12-27T05:42:03.521Z",
   "records": [
     {
       "id": 43013,
@@ -95,8 +95,9 @@
     }
   ],
   "errors": {
-    "25544": "Skipped after upstream refusal",
-    "37849": "HTTP 404",
-    "54234": "Skipped after upstream refusal"
+    "25544": "fetch failed",
+    "37849": "fetch failed",
+    "43013": "fetch failed",
+    "54234": "fetch failed"
   }
 }
