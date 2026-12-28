@@ -1,28 +1,28 @@
 {
-  "attemptedAt": "2026-12-27T22:14:43.524Z",
+  "attemptedAt": "2026-12-28T06:25:46.428Z",
   "records": [
     {
       "id": 43013,
       "elements": {
         "OBJECT_NAME": "NOAA 20 (JPSS-1)",
         "OBJECT_ID": "2017-073A",
-        "EPOCH": "2026-12-27T13:18:23.409504",
-        "MEAN_MOTION": 14.19556476,
-        "ECCENTRICITY": 0.00019067,
-        "INCLINATION": 98.7406,
-        "RA_OF_ASC_NODE": 299.2395,
-        "ARG_OF_PERICENTER": 78.9781,
-        "MEAN_ANOMALY": 281.161,
+        "EPOCH": "2026-12-27T21:45:52.583040",
+        "MEAN_MOTION": 14.1955655,
+        "ECCENTRICITY": 0.00019009,
+        "INCLINATION": 98.7407,
+        "RA_OF_ASC_NODE": 299.5873,
+        "ARG_OF_PERICENTER": 78.5115,
+        "MEAN_ANOMALY": 281.6275,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 43013,
         "ELEMENT_SET_NO": 999,
-        "REV_AT_EPOCH": 47190,
-        "BSTAR": 0.000033124156,
-        "MEAN_MOTION_DOT": 2.6e-7,
+        "REV_AT_EPOCH": 47195,
+        "BSTAR": 0.000033765416,
+        "MEAN_MOTION_DOT": 2.7e-7,
         "MEAN_MOTION_DDOT": 0
       },
-      "fetchedAt": "2026-12-27T22:14:43.524Z"
+      "fetchedAt": "2026-12-28T06:25:46.428Z"
     },
     {
       "id": 37849,
